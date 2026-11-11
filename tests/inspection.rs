@@ -146,6 +146,58 @@ fn the_messages_of_the_fixtures_are_shown_and_written_by_name_to_any_depth() {
     assert_eq!(pdu.to_tree(), reset(&connection));
 }
 
+/// `set` through `*` at an optional member gives it to every entry that lacks it, as to
+/// one; `select` and `remove` act where it is there. Here the NAS-PDU of the bearers of an
+/// INITIAL CONTEXT SETUP REQUEST, which three bearers of seven have, through the IE that
+/// each entry of the list is and by its name.
+#[test]
+fn an_edit_through_each_entry_reaches_every_entry_that_lacks_an_optional_member() {
+    let mut tree = S1APPDU::decode(&fixture("InitialContextSetupRequest"))
+        .unwrap()
+        .to_tree();
+    let list = "/s1ap/E-RABToBeSetupListCtxtSUReq";
+    let first = select(&tree, &format!("{list}/0/E-RABToBeSetupItemCtxtSUReq")).remove(0);
+    let bearer = |at: usize| {
+        let mut bearer = first.clone();
+        bearer["e-RAB-ID"] = tree!(at);
+        let bearer = bearer.as_object_mut().unwrap();
+        bearer.shift_remove("nAS-PDU");
+        if at.is_multiple_of(3) {
+            bearer.insert("nAS-PDU".into(), tree!(format!("07600{at}")));
+        }
+        tree!({"E-RABToBeSetupItemCtxtSUReq": (Value::Object(bearer.clone()))})
+    };
+    let bearers = Value::Array((0..7).map(bearer).collect());
+    inspect::set(&mut tree, list, bearers).unwrap();
+    let tree = sent(&tree).unwrap();
+    for nas in [
+        format!("{list}/*/nAS-PDU"),
+        format!("{list}/*/E-RABToBeSetupItemCtxtSUReq/nAS-PDU"),
+    ] {
+        let three = [tree!("076000"), tree!("076003"), tree!("076006")];
+        assert_eq!(select(&tree, &nas), three, "{nas}");
+
+        let mut set = tree.clone();
+        inspect::set(&mut set, &nas, tree!("0760ff")).unwrap();
+        let set = sent(&set).unwrap();
+        assert_eq!(select(&set, &nas), vec![tree!("0760ff"); 7], "{nas}");
+        for at in 0..7 {
+            let mut one = tree.clone();
+            let path = format!("{list}/{at}/nAS-PDU");
+            inspect::set(&mut one, &path, tree!("0760ff")).unwrap();
+            let entry = format!("{list}/{at}");
+            assert_eq!(select(&set, &entry), select(&one, &entry), "{path}");
+        }
+
+        let mut removed = tree.clone();
+        inspect::remove(&mut removed, &nas).unwrap();
+        let removed = sent(&removed).unwrap();
+        assert_eq!(select(&removed, &nas), Vec::<Value>::new(), "{nas}");
+        let ids = format!("{list}/*/e-RAB-ID");
+        assert_eq!(select(&removed, &ids), select(&tree, &ids), "{ids}");
+    }
+}
+
 /// Each value of `shown`, a tree or a part of one, with the JSON pointer of the tree that
 /// joins the names and the positions on the way to it. A list of plain values is one
 /// value.
