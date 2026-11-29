@@ -78,7 +78,7 @@ doc-scrape-examples = false
 # have them.
 [patch.crates-io]
 oxirush-aper = { git = "https://github.com/linouxis9/oxirush-aper", rev = "0f07f625a0f0b492386e250f212f6d92e28edd0c" }
-oxirush-ngap = { git = "https://github.com/linouxis9/oxirush-ngap", rev = "b6a2e60f9f8933634bb3cf83d1d141afc6e35231" }
+oxirush-ngap = { git = "https://github.com/linouxis9/oxirush-ngap", rev = "0e0aff698ecb1938281878109186b13ad9768b28" }
 
 # A test build has no debug information, as in CI: with it, a test build of the crate
 # took a quarter more time and three times the disk. A panic still names its line.
