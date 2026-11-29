@@ -77,8 +77,8 @@ doc-scrape-examples = false
 # same change, whose tests take the handover containers of S1AP, until the releases that
 # have them.
 [patch.crates-io]
-oxirush-aper = { git = "https://github.com/linouxis9/oxirush-aper", rev = "8ac0d6946e1ec8198c5d3e38a414191cd14a5c92" }
-oxirush-ngap = { git = "https://github.com/linouxis9/oxirush-ngap", rev = "7fe650f38d5608d2acbc2db2943cb69e17f535b6" }
+oxirush-aper = { git = "https://github.com/linouxis9/oxirush-aper", rev = "eac730e7f37d02cceb1f1b99f418c9d0c71e16fa" }
+oxirush-ngap = { git = "https://github.com/linouxis9/oxirush-ngap", rev = "b6a2e60f9f8933634bb3cf83d1d141afc6e35231" }
 
 # A test build has no debug information, as in CI: with it, a test build of the crate
 # took a quarter more time and three times the disk. A panic still names its line.
