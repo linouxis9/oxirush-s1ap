@@ -6,6 +6,11 @@ All notable changes to `oxirush-s1ap` are recorded here.
 
 ### Added
 
+- `select_at()` and `set_at()` of `S1APPDU`, with the `inspect` feature: `select` and
+  `set` of a path read once (`tree::Path`) in the tree of the PDU, which decode the IE of
+  the message that the path names alone, with what it holds inside a transfer. `set_at`
+  writes the PDU that `from_tree` writes from the edited tree; each other IE keeps its
+  octets, its criticality and its place.
 - `initiating()` of `S1apPduKind`: the initiating message of the procedure of a
   successful or an unsuccessful outcome, which the outcome answers, by the registry. A
   HANDOVER REQUEST ACKNOWLEDGE and a HANDOVER FAILURE answer the HANDOVER REQUEST, and
