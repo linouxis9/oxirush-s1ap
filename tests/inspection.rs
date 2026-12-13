@@ -630,6 +630,23 @@ fn select_at_and_set_at_read_and_write_what_the_tree_of_the_pdu_does() {
                 .map(str::to_owned)
         });
         texts.extend(ies.map(|ie| format!("/s1ap/{}", tree::escape(&ie))));
+        // Each path into an IE, with the IE named by its identifier.
+        let by_id = texts.clone().into_iter().filter_map(|text| {
+            let path = tree::Path::new(&text).ok()?;
+            let [_, ie, rest @ ..] = path.segments() else {
+                return None;
+            };
+            let id = (oxirush_s1ap::S1ap::ie_names().iter())
+                .find(|(_, name)| tree::same_name(name, ie))?
+                .0;
+            let rest: String = rest
+                .iter()
+                .map(|part| format!("/{}", tree::escape(part)))
+                .collect();
+            Some(format!("/s1ap/@id={id}{rest}"))
+        });
+        texts.extend(by_id.collect::<Vec<_>>());
+        texts.extend(["/s1ap/@id=", "/s1ap/@id=x", "/s1ap/@id=99999"].map(String::from));
         texts.extend(
             ["/s1ap/*", "/s1ap/0", "/s1ap", "", "/s1ap/Nothing", "/other"].map(String::from),
         );
