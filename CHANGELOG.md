@@ -19,6 +19,19 @@ All notable changes to `oxirush-s1ap` are recorded here.
 
 ### Changed
 
+- Decoding and encoding are faster. The number of instructions for the six PDUs of the
+  benchmarks together, counted on x86-64:
+
+  | Operation | Instructions |
+  |---|---|
+  | Decode a PDU | 1,546 → 968 |
+  | Decode its message | 4,288 → 4,194 |
+  | Decode the value of each IE | 12,439 → 9,732 |
+  | Encode a message | 13,317 → 4,585 |
+  | `check` | 39,135 → 23,566 |
+  | `to_tree` | 150,093 → 127,987 |
+
+  `encode` allocates once for a message, where it allocated four or five times.
 - Built on oxirush-utils 0.6: the trees and the paths of the module `inspect` are those
   of oxirush-utils 0.6.0, whose trees and paths are those of 0.3.
 - A value whose extension additions are in a form that X.691 does not give them, and
