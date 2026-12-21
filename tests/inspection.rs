@@ -549,6 +549,21 @@ fn every_pdu_is_its_octets_through_its_tree_whatever_its_ies_hold() {
     assert!(octets > 50, "{octets}");
 }
 
+/// KillAllWarningMessages has the value `true` alone, which takes no bit: its open type has
+/// an octet of padding. An IE of no octet has no value.
+#[test]
+fn an_ie_of_no_octet_is_its_octets() {
+    for (last, shown) in [("0100", tree!("true")), ("00", tree!({"octets": ""}))] {
+        // A KILL REQUEST: a Message-Identifier, a Serial-Number and the IE
+        let message = format!("000003006f0002111200700002000100bf00{last}");
+        let octets = hex::decode(format!("002b00{:02x}{message}", message.len() / 2)).unwrap();
+        let mut tree = S1APPDU::decode(&octets).unwrap().to_tree();
+        assert_eq!(*ie(&mut tree, "KillAllWarningMessages"), shown);
+        let written = S1APPDU::from_tree(&tree).unwrap();
+        assert_eq!(written.encode().unwrap(), octets);
+    }
+}
+
 #[test]
 fn the_identifiers_of_the_registry_are_the_constants_of_the_bindings() {
     use std::collections::BTreeMap;
