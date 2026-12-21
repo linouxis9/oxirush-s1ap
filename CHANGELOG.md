@@ -24,14 +24,17 @@ All notable changes to `oxirush-s1ap` are recorded here.
 
   | Operation | Instructions |
   |---|---|
-  | Decode a PDU | 1,546 → 968 |
-  | Decode its message | 4,288 → 4,194 |
+  | Decode a PDU | 1,546 → 401 |
+  | Decode its message | 4,288 → 3,226 |
   | Decode the value of each IE | 12,439 → 9,732 |
-  | Encode a message | 13,317 → 4,585 |
-  | `check` | 39,135 → 23,566 |
-  | `to_tree` | 150,093 → 127,987 |
+  | Encode a message | 13,317 → 4,332 |
+  | `check` | 39,135 → 18,089 |
+  | `check_structure` | 11,193 → 4,171 |
+  | `to_tree` | 150,093 → 73,112 |
+  | `from_tree` | 162,803 → 71,404 |
 
-  `encode` allocates once for a message, where it allocated four or five times.
+  `encode` allocates once for a message, where it allocated four or five times, and
+  `check_structure` allocates nothing.
 - Built on oxirush-utils 0.6: the trees and the paths of the module `inspect` are those
   of oxirush-utils 0.6.0, whose trees and paths are those of 0.3.
 - A value whose extension additions are in a form that X.691 does not give them, and
