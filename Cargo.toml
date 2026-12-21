@@ -80,7 +80,7 @@ doc-scrape-examples = false
 # oxirush-ngap of the same change, whose tests take the handover containers of S1AP, until
 # the releases that have them.
 [patch.crates-io]
-oxirush-aper = { git = "https://github.com/linouxis9/oxirush-aper", rev = "24c4e1cdbea29610751dff5fc2c572e9b20d9ae7" }
+oxirush-aper = { git = "https://github.com/linouxis9/oxirush-aper", rev = "b573d1d8b1348c31826be8d38295a8863f793ed5" }
 oxirush-utils = { git = "https://github.com/linouxis9/oxirush-utils", rev = "25c07d4b27d1cc88da3ae8cc1b1e28f416c5f34a" }
 oxirush-ngap = { git = "https://github.com/linouxis9/oxirush-ngap", rev = "1351b38fe20187ca18d3e416d0892253fa4d59c3" }
 

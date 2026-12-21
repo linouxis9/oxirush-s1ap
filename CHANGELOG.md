@@ -34,7 +34,7 @@ All notable changes to `oxirush-s1ap` are recorded here.
   | `from_tree` | 162,803 → 71,404 |
 
   `encode` allocates once for a message, where it allocated four or five times, and
-  `check_structure` allocates nothing.
+  `check_structure` allocates nothing for a message without a deviation.
 - Built on oxirush-utils 0.6: the trees and the paths of the module `inspect` are those
   of oxirush-utils 0.6.0, whose trees and paths are those of 0.3.
 - A value whose extension additions are in a form that X.691 does not give them, and
