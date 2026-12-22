@@ -95,7 +95,7 @@
 //! for (path, value) in inspect::paths(&tree) {
 //!     println!("{path} = {value}");
 //! }
-//! # assert_eq!(printed, r##"this IE is MME-UE-S1AP-ID, not eNB-UE-S1AP-ID: "eNB-UE-S1AP-ID" is not a member of this value, which has none, at /s1ap/2/eNB-UE-S1AP-ID
+//! # assert_eq!(printed, r##"this IE is MME-UE-S1AP-ID, not eNB-UE-S1AP-ID: "eNB-UE-S1AP-ID" is not a member of this value, which has none at /s1ap/2/eNB-UE-S1AP-ID
 //! # /s1ap/0 = 1
 //! # /s1ap/eNB-UE-S1AP-ID = 7
 //! # /s1ap/2 = 3
@@ -103,7 +103,7 @@
 //! ```
 //!
 //! ```text
-//! this IE is MME-UE-S1AP-ID, not eNB-UE-S1AP-ID: "eNB-UE-S1AP-ID" is not a member of this value, which has none, at /s1ap/2/eNB-UE-S1AP-ID
+//! this IE is MME-UE-S1AP-ID, not eNB-UE-S1AP-ID: "eNB-UE-S1AP-ID" is not a member of this value, which has none at /s1ap/2/eNB-UE-S1AP-ID
 //! /s1ap/0 = 1
 //! /s1ap/eNB-UE-S1AP-ID = 7
 //! /s1ap/2 = 3
@@ -240,16 +240,16 @@
 //! for wrong in ["/s1ap/Cause/radioNetwrok", "/s1ap/eNB-UE-S1AP-ID/value", "/s1ap/GUMMEI-ID"] {
 //!     println!("{}", check(wrong).unwrap_err());
 //! }
-//! # assert_eq!(printed, r##""radioNetwrok" is not a member of Cause, which has radioNetwork, transport, nas, protocol, misc, at /s1ap/Cause/radioNetwrok
-//! # a path is the tree's names joined: write `/s1ap/eNB-UE-S1AP-ID`, at /s1ap/eNB-UE-S1AP-ID/value
-//! # "GUMMEI-ID" is not an IE of UEContextReleaseRequest, which has MME-UE-S1AP-ID, eNB-UE-S1AP-ID, Cause, GWContextReleaseIndication, SecondaryRATDataUsageReportList, at /s1ap/GUMMEI-ID
+//! # assert_eq!(printed, r##""radioNetwrok" is not a member of Cause, which has radioNetwork, transport, nas, protocol, misc at /s1ap/Cause/radioNetwrok
+//! # a path is the tree's names joined: write `/s1ap/eNB-UE-S1AP-ID` at /s1ap/eNB-UE-S1AP-ID/value
+//! # "GUMMEI-ID" is not an IE of UEContextReleaseRequest, which has MME-UE-S1AP-ID, eNB-UE-S1AP-ID, Cause, GWContextReleaseIndication, SecondaryRATDataUsageReportList at /s1ap/GUMMEI-ID
 //! # "##);
 //! ```
 //!
 //! ```text
-//! "radioNetwrok" is not a member of Cause, which has radioNetwork, transport, nas, protocol, misc, at /s1ap/Cause/radioNetwrok
-//! a path is the tree's names joined: write `/s1ap/eNB-UE-S1AP-ID`, at /s1ap/eNB-UE-S1AP-ID/value
-//! "GUMMEI-ID" is not an IE of UEContextReleaseRequest, which has MME-UE-S1AP-ID, eNB-UE-S1AP-ID, Cause, GWContextReleaseIndication, SecondaryRATDataUsageReportList, at /s1ap/GUMMEI-ID
+//! "radioNetwrok" is not a member of Cause, which has radioNetwork, transport, nas, protocol, misc at /s1ap/Cause/radioNetwrok
+//! a path is the tree's names joined: write `/s1ap/eNB-UE-S1AP-ID` at /s1ap/eNB-UE-S1AP-ID/value
+//! "GUMMEI-ID" is not an IE of UEContextReleaseRequest, which has MME-UE-S1AP-ID, eNB-UE-S1AP-ID, Cause, GWContextReleaseIndication, SecondaryRATDataUsageReportList at /s1ap/GUMMEI-ID
 //! ```
 //!
 //! [`S1ap::object_set`](crate::S1ap::object_set) gives what the ASN.1 says of each

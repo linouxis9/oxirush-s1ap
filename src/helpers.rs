@@ -30,13 +30,13 @@
 //! // What is no MCC, and a cell that does not fit in the 8 bits after a macro eNB ID
 //! println!("{}", plmn("20", "93").unwrap_err());
 //! println!("{}", eutran_cgi(network, &enb, 0x100).unwrap_err());
-//! # assert_eq!(printed, r##"`mcc` has 2 digits, and must have 3
+//! # assert_eq!(printed, r##"invalid mcc: expected 3 digits, found 2
 //! # the cell of the eNB 256 does not fit in 8 bits
 //! # "##);
 //! ```
 //!
 //! ```text
-//! `mcc` has 2 digits, and must have 3
+//! invalid mcc: expected 3 digits, found 2
 //! the cell of the eNB 256 does not fit in 8 bits
 //! ```
 //!

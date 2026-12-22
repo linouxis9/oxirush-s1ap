@@ -163,7 +163,7 @@ fn an_edit_through_each_entry_reaches_every_entry_that_lacks_an_optional_member(
         let bearer = bearer.as_object_mut().unwrap();
         bearer.shift_remove("nAS-PDU");
         if at.is_multiple_of(3) {
-            bearer.insert("nAS-PDU".into(), tree!(format!("07600{at}")));
+            bearer.insert("nAS-PDU", tree!(format!("07600{at}")));
         }
         tree!({"E-RABToBeSetupItemCtxtSUReq": (Value::Object(bearer.clone()))})
     };
@@ -295,7 +295,7 @@ fn a_path_is_the_names_of_the_tree_and_value_after_an_ie_is_refused() {
         ),
     ] {
         let mut tree = S1APPDU::decode(&fixture(name)).unwrap().to_tree();
-        let joined = format!("a path is the tree's names joined: write `{written}`, at {path}");
+        let joined = format!("a path is the tree's names joined: write `{written}` at {path}");
         let error = inspect::select(&tree, &path).unwrap_err();
         assert_eq!(error.kind(), oxirush_s1ap::ErrorKind::Path, "{path}");
         assert_eq!(error.to_string(), joined);
