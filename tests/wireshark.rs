@@ -15,26 +15,16 @@
    limitations under the License.
 */
 
-//! The PDUs of `tests/wireshark/corpus.tsv` as Wireshark reads them and as
-//! this crate reads them, compared field by field.
+//! Compares the fields of the S1AP corpus with TShark 4.6.4.
 //!
-//! The crate's reading of each PDU is its tree and what `check()` finds, written here
-//! as one line of JSON, with the container of a handover decoded where the message says
-//! that it is an eNB's (see [`containers`]); `compare.py` of
-//! `protocols/tests/wireshark/` in the checkout of oxirush-aper beside the repository
-//! has tshark dissect the same octets as S1AP and compares the two along
-//! `tests/wireshark/mapping.tsv`. A difference that `tests/wireshark/known.tsv` does
-//! not explain fails the test. Without tshark, without Python 3 or without that
-//! checkout, the test says that it is skipped and passes; with a tshark other than the
-//! one that known.tsv was triaged with, compare.py says so and passes.
-//!
-//! Other PDUs are compared with `S1AP_WIRESHARK_CORPUS=<rows>`, rows as those
-//! of the corpus, and `S1AP_WIRESHARK_OUTPUT=<directory>` keeps the report:
-//! `cargo test --features inspect --test wireshark`.
+//! Run `cargo test --features inspect --test wireshark -- --ignored --nocapture`.
+//! Set `S1AP_WIRESHARK_CORPUS` to compare another TSV file and
+//! `S1AP_WIRESHARK_OUTPUT` to keep the report in a directory of your choice.
 
 #![cfg(feature = "inspect")]
 
 use std::fmt::Write as _;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -42,13 +32,6 @@ use oxirush_s1ap::inspect;
 use oxirush_s1ap::s1ap::S1APPDU;
 use oxirush_utils::tree::Value as Tree;
 use serde_json::{Value, json};
-
-fn found(program: &str, argument: &str) -> bool {
-    Command::new(program)
-        .arg(argument)
-        .output()
-        .is_ok_and(|output| output.status.success())
-}
 
 /// The containers of a handover in the tree, decoded where the message says which
 /// type their octets carry: TS 36.413 gives them by reference (§9.2.1.56, §9.2.1.57),
@@ -97,12 +80,11 @@ fn containers(tree: &mut Tree) {
     }
 }
 
-/// What the crate reads of `octets`, as one line of JSON. The tree is
-/// written as the crate prints it, whose objects keep the order of the PDU.
-fn reading(octets: &[u8]) -> String {
+/// Writes one JSON line per PDU. A failed decode is also a result for the comparison.
+fn reading(octets: &[u8], pdu: Result<S1APPDU<'_>, oxirush_s1ap::Error>) -> String {
     let head = json!({"octets": hex::encode(octets)}).to_string();
     let head = head.trim_end_matches('}');
-    match S1APPDU::decode(octets) {
+    match pdu {
         Ok(pdu) => {
             let check: Value = match pdu.check() {
                 Ok(deviations) => deviations.iter().map(ToString::to_string).collect(),
@@ -117,24 +99,16 @@ fn reading(octets: &[u8]) -> String {
 }
 
 #[test]
+#[ignore = "requires TShark 4.6.4, Python 3 and the sibling oxirush-aper checkout"]
 fn wireshark_reads_the_pdus_as_the_crate_does() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/wireshark");
-    if !found("tshark", "--version") {
-        eprintln!("skipped: tshark is not installed, so the PDUs are not compared with Wireshark");
-        return;
-    }
-    if !found("python3", "--version") {
-        eprintln!("skipped: python3 is not installed, which compares the PDUs with Wireshark");
-        return;
-    }
     let compare = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../oxirush-aper/protocols/tests/wireshark/compare.py");
-    if !compare.exists() {
-        eprintln!(
-            "skipped: the checkout of oxirush-aper beside the repository, which compares the PDUs with Wireshark, is not there"
-        );
-        return;
-    }
+    assert!(
+        compare.is_file(),
+        "missing comparison script {}",
+        compare.display()
+    );
     let corpus = std::env::var_os("S1AP_WIRESHARK_CORPUS")
         .map_or_else(|| here.join("corpus.tsv"), PathBuf::from);
     let output = std::env::var_os("S1AP_WIRESHARK_OUTPUT").map_or_else(
@@ -145,18 +119,24 @@ fn wireshark_reads_the_pdus_as_the_crate_does() {
 
     let rows = std::fs::read_to_string(&corpus).expect("the corpus");
     let mut lines = String::new();
-    for row in rows
-        .lines()
-        .filter(|row| !row.is_empty() && !row.starts_with('#'))
-    {
-        let octets = row.split('\t').next_back().expect("a column");
-        let octets = hex::decode(octets).unwrap_or_else(|error| panic!("{row}: {error}"));
-        writeln!(lines, "{}", reading(&octets)).expect("a line");
+    let mut decoded = 0;
+    for (index, row) in rows.lines().enumerate() {
+        if row.trim().is_empty() || row.starts_with('#') {
+            continue;
+        }
+        let octets = row.split('\t').next_back().unwrap();
+        let octets = hex::decode(octets)
+            .unwrap_or_else(|error| panic!("invalid hex on line {}: {error}", index + 1));
+        let pdu = S1APPDU::decode(&octets);
+        decoded += usize::from(pdu.is_ok());
+        writeln!(lines, "{}", reading(&octets, pdu)).unwrap();
     }
-    let readings = output.join("crate.jsonl");
-    std::fs::write(&readings, lines).expect("the crate's readings");
-
-    let status = Command::new("python3")
+    assert!(
+        decoded > 0,
+        "no S1AP PDUs decoded from {}",
+        corpus.display()
+    );
+    let mut comparison = Command::new("python3")
         .arg("-I")
         .arg(&compare)
         .arg("--protocol")
@@ -164,21 +144,21 @@ fn wireshark_reads_the_pdus_as_the_crate_does() {
         .arg("--corpus")
         .arg(&corpus)
         .arg("--crate")
-        .arg(&readings)
+        .arg("-")
         .arg("--mapping")
         .arg(here.join("mapping.tsv"))
         .arg("--known")
         .arg(here.join("known.tsv"))
         .arg("--output")
         .arg(&output)
-        // A standard input of its own: tshark reads each capture from its
-        // standard input, which a descriptor 0 left closed would take
-        .stdin(Stdio::null())
-        .status()
-        .expect("python3 runs");
+        .stdin(Stdio::piped())
+        .spawn()
+        .expect("cannot start python3 for the Wireshark comparison");
+    let written = comparison.stdin.take().unwrap().write_all(lines.as_bytes());
+    let status = comparison.wait().expect("cannot wait for the comparison");
     assert!(
-        status.success(),
-        "Wireshark and the crate differ: {}",
+        status.success() && written.is_ok(),
+        "Wireshark comparison failed, see {}",
         output.display()
     );
 }

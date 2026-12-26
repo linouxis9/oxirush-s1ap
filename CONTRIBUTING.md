@@ -7,6 +7,19 @@ licence of the crate. This page is for those who change the generated code,
 the fixtures of the tests or the pinned revisions; the README is for those
 who use the crate.
 
+## Compare decoded fields with Wireshark
+
+Install TShark 4.6.4 and Python 3. Check out the oxirush-aper revision from `build/revisions`
+beside this repository. Then run the comparison explicitly.
+
+```sh
+cargo test --features inspect --test wireshark -- --ignored --nocapture
+```
+
+The test compares `tests/wireshark/corpus.tsv` field by field. It fails if no PDU decodes or a
+difference is missing from `tests/wireshark/known.tsv`. Set `S1AP_WIRESHARK_OUTPUT` to keep the
+report and the field counts.
+
 ## Generated code
 
 Cargo compiles three checked-in files, and two more for the tests. A build,
