@@ -72,7 +72,7 @@ oxirush_aper::__procedures! {
     67 S1Removal reject { InitiatingMessage S1RemovalRequest "S1RemovalRequest" [59 reject mandatory]; SuccessfulOutcome S1RemovalResponse "S1RemovalResponse" [61 ignore optional, 58 ignore optional]; UnsuccessfulOutcome S1RemovalFailure "S1RemovalFailure" [2 ignore mandatory, 58 ignore optional]; }
 }
 oxirush_aper::__ies! {
-    protocol S1ap "S1AP";
+    protocol S1ap "S1AP", bindings s1ap;
     0 "MME-UE-S1AP-ID" crate::s1ap::MMEUES1APID => MME_UE_S1AP_ID;
     1 "HandoverType" crate::s1ap::HandoverType => HandoverType;
     2 "Cause" crate::s1ap::Cause => Cause;
