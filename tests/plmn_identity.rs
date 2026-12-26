@@ -258,28 +258,42 @@ fn the_notation_of_a_plmn_identity_has_the_octets_of_the_clause() {
 #[test]
 #[ignore = "needs text2pcap and tshark of Wireshark"]
 fn tshark_reads_the_identities_of_the_s1_setup() {
-    let tshark = |pdu: &str| -> String {
-        let directory = std::env::temp_dir().join(format!("plmn-identity-{}", std::process::id()));
-        std::fs::create_dir_all(&directory).unwrap();
-        let (text, capture) = (directory.join("pdu.txt"), directory.join("pdu.pcap"));
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    // Keep the synthetic capture in the pipe. A restricted TShark process
+    // may not be able to read a private temporary directory.
+    fn output(program: &str, args: &[&str], input: &[u8]) -> Vec<u8> {
+        let mut child = Command::new(program)
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap_or_else(|error| panic!("cannot start {program}: {error}"));
+        child.stdin.take().unwrap().write_all(input).unwrap();
+        let result = child.wait_with_output().unwrap();
+        assert!(
+            result.status.success(),
+            "{program} returned {}",
+            result.status
+        );
+        assert!(!result.stdout.is_empty(), "{program} returned no output");
+        result.stdout
+    }
+
+    fn tshark(pdu: &str) -> String {
         let octets: Vec<&str> = (0..pdu.len() / 2)
             .map(|at| &pdu[2 * at..2 * at + 2])
             .collect();
-        std::fs::write(&text, format!("0000 {}\n", octets.join(" "))).unwrap();
-        let converted = std::process::Command::new("text2pcap")
-            .args(["-q", "-S", "36412,36412,18"])
-            .args([&text, &capture])
-            .status();
-        assert!(converted.expect("text2pcap runs").success());
-        let read = std::process::Command::new("tshark")
-            .arg("-r")
-            .arg(&capture)
-            .arg("-V")
-            .output();
-        let read = read.expect("tshark runs");
-        std::fs::remove_dir_all(&directory).unwrap();
-        String::from_utf8(read.stdout).unwrap()
-    };
+        let text = format!("0000 {}\n", octets.join(" "));
+        let capture = output(
+            "text2pcap",
+            &["-q", "-S", "36412,36412,18", "-", "-"],
+            text.as_bytes(),
+        );
+        let decoded = output("tshark", &["-r", "-", "-V"], &capture);
+        String::from_utf8(decoded).unwrap()
+    }
     assert_eq!(networks(&tshark(S1_SETUP)), networks(TSHARK));
     let nas_order = S1_SETUP.replace("134001", "130014");
     assert_eq!(
