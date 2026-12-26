@@ -29,8 +29,8 @@ fn debug_of_a_message_with_a_key_shows_the_length_of_its_octets() -> Result<(), 
     let octets = pdu.encode()?;
     assert!(hex::encode(&octets).contains(&"5a".repeat(32)));
     let printed = format!("{:?} {:?}", S1APPDU::decode(&octets)?, pdu.protocol_ies()?);
-    assert!(has_no_key(&printed), "{printed}");
-    assert!(printed.contains("value: 32 octets"), "{printed}");
+    assert!(has_no_key(&printed));
+    assert!(printed.contains("value: 32 octets"));
     Ok(())
 }
 
@@ -49,10 +49,41 @@ fn debug_of_a_message_with_a_security_context_shows_no_next_hop() -> Result<(), 
     )?;
     assert!(hex::encode(pdu.encode()?).contains(&"a5".repeat(32)));
     let printed = format!("{pdu:?} {:?}", pdu.protocol_ies()?);
-    assert!(has_no_key(&printed), "{printed}");
-    assert!(
-        printed.contains("id: ProtocolIEID(40), criticality: Reject, value: 33 octets"),
-        "{printed}"
-    );
+    assert!(has_no_key(&printed));
+    assert!(printed.contains("id: ProtocolIEID(40), criticality: Reject, value: 33 octets"));
     Ok(())
+}
+
+/// Debug hides opaque bodies even when the procedure does not allow the IE.
+#[test]
+fn an_unexpected_key_stays_out_of_debug_output() -> Result<(), Error> {
+    let pdu = build_s1ap!(S1SetupRequest,
+        REJECT SecurityKey(SecurityKey::from(KENB)),
+    )?;
+    let fields = pdu.protocol_ies()?;
+    assert_eq!(fields.0.len(), 1);
+    let value = &fields.0[0].value;
+    assert_eq!(value.len(), 32);
+    assert!(has_no_key(&format!("{pdu:?} {fields:?} {value:?}")));
+    Ok(())
+}
+
+#[cfg(feature = "inspect")]
+#[test]
+fn an_invalid_hex_digit_never_quotes_the_key_prefix() {
+    use oxirush_s1ap::tree;
+    let input = |text: String| {
+        tree!({
+            "message": "InitialContextSetupRequest",
+            "ies": [{"SecurityKey": text}],
+        })
+    };
+    let mut value = hex::encode(KENB);
+    assert!(S1APPDU::from_tree(&input(value.clone())).is_ok());
+    value.pop();
+    value.push('g');
+    let Err(error) = S1APPDU::from_tree(&input(value)) else {
+        panic!("invalid hexadecimal input was accepted");
+    };
+    assert!(has_no_key(&format!("{error} {error:?}")));
 }

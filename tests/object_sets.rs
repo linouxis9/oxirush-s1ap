@@ -104,37 +104,81 @@ fn the_messages_of_the_fixtures_are_checked_against_their_object_sets() {
     assert_eq!(deviating, Vec::<String>::new(), "{deviating:#?}");
 }
 
-/// The vectors with content have the IEs of the object sets as pycrate has them from
-/// the ASN.1: each IE that a set has, in the order of the set and with its criticality.
-/// The vectors that cover the extension of a constraint hold a value outside its root,
-/// which is their one deviation.
+/// The pycrate fixtures intentionally cover extension values outside the
+/// root constraint. Pin all six nested positions as well as the root IEs.
 #[test]
 fn the_vectors_with_content_are_checked_against_their_object_sets() {
-    let (mut checked, mut outside) = (0, 0);
+    let mut checked = 0;
+    let mut roots = Vec::new();
+    let mut extensions = Vec::new();
     for (name, wire) in vectors(include_str!("fixtures/vectors.tsv")) {
         let pdu = S1APPDU::decode(&wire).unwrap();
-        let found = pdu
+        for deviation in pdu
             .check()
-            .unwrap_or_else(|error| panic!("{name}: {error}"));
-        for deviation in &found {
-            assert!(
-                matches!(deviation, Deviation::OutsideRoot { .. }),
-                "{name}: {deviation}"
-            );
-            // An encoding that is strict refuses what the vector holds.
-            assert!(
-                deviation
-                    .to_string()
-                    .contains("outside the root of its constraint")
-            );
+            .unwrap_or_else(|error| panic!("{name}: {error}"))
+        {
+            let Deviation::OutsideRoot { id, position, .. } = deviation.inner() else {
+                panic!("{name}: {deviation}");
+            };
+            match &deviation {
+                Deviation::OutsideRoot { .. } => {
+                    assert!(
+                        deviation
+                            .to_string()
+                            .contains("outside the root of its constraint")
+                    );
+                    roots.push((*id, *position));
+                }
+                Deviation::InExtensions { extended, .. } => {
+                    extensions.push((name, *extended, *id, *position));
+                }
+                _ => panic!("{name}: {deviation}"),
+            }
         }
-        outside += found.len();
         checked += 1;
     }
-    assert!(checked > 101, "{checked} vectors");
+    assert_eq!(checked, 284);
     assert_eq!(
-        outside, 11,
-        "the IEs of the vectors that are outside a root"
+        roots,
+        [
+            (107, 6),
+            (196, 20),
+            (269, 26),
+            (278, 30),
+            (308, 35),
+            (60, 1),
+            (291, 7),
+            (61, 0),
+            (211, 8),
+            (304, 15),
+            (61, 0),
+        ]
+    );
+    assert_eq!(
+        extensions,
+        [
+            (
+                "HandoverRequest/cover-0",
+                "UEAggregateMaximumBitrate",
+                259,
+                0
+            ),
+            ("HandoverRequest/cover-0", "HandoverRestrictionList", 336, 5),
+            ("HandoverRequest/cover-0", "TraceActivation", 221, 5),
+            ("TraceStart/cover-0", "TraceActivation", 197, 0),
+            (
+                "ENBConfigurationTransfer/cover-0",
+                "SONConfigurationTransfer",
+                209,
+                1
+            ),
+            (
+                "ENBConfigurationTransfer/cover-0",
+                "SONInformationReply",
+                208,
+                1
+            ),
+        ]
     );
 }
 
