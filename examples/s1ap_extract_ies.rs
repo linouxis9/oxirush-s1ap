@@ -4,10 +4,12 @@
 //! IEs, custom expressions, nested handover choices, and an EPS NAS PDU carried
 //! inside the Initial Context Setup E-RAB list.
 
-use oxirush_s1ap::helpers::*;
+mod common;
+
+use oxirush_s1ap::helpers::ue_security_capabilities;
 use oxirush_s1ap::identity::Plmn;
 use oxirush_s1ap::s1ap::*;
-use oxirush_s1ap::{Bits, Error, build_s1ap, extract_s1ap_ies};
+use oxirush_s1ap::{Error, build_s1ap, extract_s1ap_ies, ie};
 
 // ── 1. Simple extraction: required IDs + optional cause ────────────────────
 
@@ -46,10 +48,10 @@ fn handle_handover_required(pdu: &S1APPDU<'_>) -> Result<Vec<String>, Error> {
         req mme_id: u32 = MME_UE_S1AP_ID(id),
         req enb_id: u32 = eNB_UE_S1AP_ID(id),
 
-        opt ho_type: HandoverType = HandoverType(value),
+        req ho_type: HandoverType = HandoverType(value),
         opt cause_str: String = Cause(cause) => format!("{cause:?}"),
 
-        opt target: String = TargetID(target_value) => match target_value {
+        req target: String = TargetID(target_value) => match target_value {
             TargetID::targeteNB_ID(value) => {
                 match Plmn::try_from(value.global_enb_id.plmn_identity) {
                     Ok(plmn) => format!("target eNB in PLMN {plmn}"),
@@ -59,7 +61,7 @@ fn handle_handover_required(pdu: &S1APPDU<'_>) -> Result<Vec<String>, Error> {
             _ => "non-eNB target".to_string(),
         },
 
-        opt container_len: usize =
+        req container_len: usize =
             Source_ToTarget_TransparentContainer(container) => container.0.len(),
     );
 
@@ -82,21 +84,22 @@ fn handle_initial_context_setup(pdu: &S1APPDU<'_>) -> Result<Vec<String>, Error>
         req mme_id: u32 = MME_UE_S1AP_ID(id),
         req enb_id: u32 = eNB_UE_S1AP_ID(id),
 
-        opt erabs: ERABToBeSetupListCtxtSUReq =
-            E_RABToBeSetupListCtxtSUReq(list) => list,
-
-        opt ambr_dl: u64 = uEaggregateMaximumBitrate(ambr) =>
+        req ambr_dl: u64 = uEaggregateMaximumBitrate(ambr) =>
             ambr.ue_aggregate_maximum_bit_rate_dl.0,
     );
 
-    let erab_count = erabs.as_ref().map_or(0, |list| list.0.len());
-    let nas_len = erabs.as_ref().and_then(nested_nas_len).unwrap_or(0);
+    let mut bearers = msg.items::<ie::E_RABToBeSetupListCtxtSUReq>();
+    let bearer = bearers.next().expect("the fixture requests one bearer")?;
+    assert!(bearers.next().is_none());
+    let nas = bearer
+        .nas_pdu
+        .expect("the fixture carries an ATTACH ACCEPT");
 
     Ok(vec![
         format!("MME-UE-S1AP-ID: {mme_id}"),
         format!("eNB-UE-S1AP-ID: {enb_id}"),
-        format!("E-RABs: {erab_count}"),
-        format!("EPS NAS PDU: {nas_len} bytes"),
+        format!("E-RAB ID: {}", bearer.e_rab_id.0),
+        format!("EPS NAS PDU: {} bytes", nas.0.len()),
         format!("DL AMBR: {ambr_dl:?} bps"),
     ])
 }
@@ -113,15 +116,16 @@ fn main() -> Result<(), Error> {
 
     // 2. HandoverRequired
     let cause = Cause::radioNetwork(CauseRadioNetwork::handover_desirable_for_radio_reason);
+    let (target, container) = common::handover_target()?;
     let handover_pdu = build_s1ap!(REJECT HandoverRequired,
         REJECT MME_UE_S1AP_ID(100u32),
         REJECT eNB_UE_S1AP_ID(50u32),
 
         REJECT HandoverType(HandoverType::intralte),
         IGNORE Cause(cause),
-        REJECT TargetID(target_enb()?),
+        REJECT TargetID(target),
 
-        REJECT Source_ToTarget_TransparentContainer(vec![0xDE, 0xAD, 0xBE, 0xEF]),
+        REJECT Source_ToTarget_TransparentContainer(container),
     )?;
 
     // 3. InitialContextSetupRequest. The NAS PDU is nested in its E-RAB item,
@@ -131,7 +135,7 @@ fn main() -> Result<(), Error> {
         ue_aggregate_maximum_bit_rate_ul: BitRate(500_000_000),
         ie_extensions: None,
     };
-    let erabs = erab_to_be_setup_list(vec![0x07, 0x41, 0x00, 0x01]);
+    let erabs = common::bearers()?;
     let ics_pdu = build_s1ap!(REJECT InitialContextSetupRequest,
         REJECT MME_UE_S1AP_ID(200u32),
         REJECT eNB_UE_S1AP_ID(10u32),
@@ -139,8 +143,8 @@ fn main() -> Result<(), Error> {
         REJECT uEaggregateMaximumBitrate(bit_rate),
         REJECT E_RABToBeSetupListCtxtSUReq(erabs),
 
-        REJECT UESecurityCapabilities(ue_security_capabilities(&[0xf0, 0xf0])),
-        REJECT SecurityKey([0; 32]),
+        REJECT UESecurityCapabilities(ue_security_capabilities(&[0xe0, 0xe0])),
+        REJECT SecurityKey([0u8; 32]), // Placeholder for this codec example.
     )?;
 
     // Encode → decode round-trip, then extract.
@@ -164,13 +168,9 @@ fn main() -> Result<(), Error> {
         let decoded = S1APPDU::decode(&bytes)?;
 
         println!("=== {name} ({decoded}) ===");
-        match handler(&decoded) {
-            Ok(lines) => {
-                for line in &lines {
-                    println!("  {line}");
-                }
-            }
-            Err(error) => eprintln!("  Error: {error}"),
+        assert!(decoded.check()?.is_empty(), "{decoded}");
+        for line in handler(&decoded)? {
+            println!("  {line}");
         }
         println!();
     }
@@ -178,59 +178,4 @@ fn main() -> Result<(), Error> {
     // The `s1ap_decode_manually` example reads the IEs of a message by hand, which is
     // what `extract_s1ap_ies!` does for each field.
     Ok(())
-}
-
-fn target_enb() -> Result<TargetID, Error> {
-    let network = plmn("208", "93")?;
-    let enb = GlobalENBID {
-        plmn_identity: network,
-        enb_id: ENBID::macroENB_ID(Bits::new(0x12345, 20)?),
-        ie_extensions: None,
-    };
-    let area = tai(network, [0x00, 0x01]);
-
-    Ok(TargetID::targeteNB_ID(TargeteNBID {
-        global_enb_id: enb,
-        selected_tai: area,
-        ie_extensions: None,
-    }))
-}
-
-fn erab_to_be_setup_list(nas: Vec<u8>) -> ERABToBeSetupListCtxtSUReq<'static> {
-    let qos = ERABLevelQoSParameters {
-        qci: QCI(9),
-        allocation_retention_priority: AllocationAndRetentionPriority {
-            priority_level: PriorityLevel(15),
-            pre_emption_capability: PreEmptionCapability::shall_not_trigger_pre_emption,
-            pre_emption_vulnerability: PreEmptionVulnerability::not_pre_emptable,
-            ie_extensions: None,
-        },
-        gbr_qos_information: None,
-        ie_extensions: None,
-    };
-
-    let item = ERABToBeSetupItemCtxtSUReq {
-        e_rab_id: ERABID(5),
-        e_rab_level_qos_parameters: qos,
-        transport_layer_address: TransportLayerAddress([10, 0, 0, 1].into()),
-        gtp_teid: GTPTEID::from([0, 0, 0, 1]),
-        nas_pdu: Some(NASPDU::from(nas)),
-        ie_extensions: None,
-    };
-
-    // An item of the list is an IE itself, alone in its container.
-    ERABToBeSetupListCtxtSUReq(vec![ProtocolIEField {
-        id: ID_E_RABTO_BE_SETUP_ITEM_CTXT_SUREQ,
-        criticality: Criticality::Reject,
-        value: oxirush_s1ap::encode(&item)
-            .expect("encode E-RAB item")
-            .into(),
-    }])
-}
-
-fn nested_nas_len(list: &ERABToBeSetupListCtxtSUReq) -> Option<usize> {
-    list.0.iter().find_map(|entry| {
-        let item: ERABToBeSetupItemCtxtSUReq = oxirush_s1ap::decode(&entry.value).ok()?;
-        item.nas_pdu.map(|nas| nas.0.len())
-    })
 }

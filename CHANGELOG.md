@@ -26,6 +26,8 @@ All notable changes to `oxirush-s1ap` are recorded here.
 
 ### Fixed
 
+- The context setup example now carries the protected ATTACH ACCEPT and the UE's
+  advertised algorithms. The S1 SETUP example considers all errors before replying.
 - `helpers::eutran_cgi` rejects an eNB ID with the wrong bit length for its type.
   A wrong length could produce a different cell identity or cause a panic.
 

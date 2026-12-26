@@ -1,13 +1,10 @@
-//! Build S1AP PDUs using `build_s1ap!` and `Ie::field`.
-//!
-//! The examples cover simple and complex context setup, UE release, handover
-//! outcomes, failure handling, and standalone IE construction. The macro
-//! invocations hide numeric IDs and open-type encoding; the commented
-//! construction at the end shows the equivalent generated types.
+//! Build S1AP PDUs with `build_s1ap!` and an individual IE with `Ie::field`.
+
+mod common;
 
 use oxirush_s1ap::helpers::*;
 use oxirush_s1ap::s1ap::*;
-use oxirush_s1ap::{Bits, Error, Ie, build_s1ap, ie};
+use oxirush_s1ap::{Error, Ie, build_s1ap, ie};
 
 fn main() -> Result<(), Error> {
     // ── 1. Simple: InitialContextSetupResponse ─────────────────────────────
@@ -37,14 +34,10 @@ fn main() -> Result<(), Error> {
     println!("\n=== 2. UEContextReleaseRequest ===");
     print_and_encode(&pdu)?;
 
-    // ── 3. Complex: InitialContextSetupRequest with EPS bearer + security ──
-    //
-    // S1AP carries the optional EPS NAS PDU inside an E-RAB item rather than as
-    // a top-level InitialContextSetupRequest IE. This demonstrates that nested
-    // open container, fixed-size security key, GUMMEI, and LTE capabilities.
-
+    // The protected NAS message belongs to the bearer. The security key here
+    // is a placeholder for this codec example.
     let network = plmn("208", "93")?;
-    let erabs = erab_to_be_setup_list(vec![0x07, 0x41, 0x00]);
+    let erabs = common::bearers()?;
     let bit_rate = UEAggregateMaximumBitrate {
         ue_aggregate_maximum_bit_rate_dl: BitRate(1_000_000_000),
         ue_aggregate_maximum_bit_rate_ul: BitRate(500_000_000),
@@ -61,8 +54,8 @@ fn main() -> Result<(), Error> {
         REJECT E_RABToBeSetupListCtxtSUReq(erabs),
 
         // Its security capabilities and its key
-        REJECT UESecurityCapabilities(ue_security_capabilities(&[0xf0, 0xf0])),
-        REJECT SecurityKey([0; 32]),
+        REJECT UESecurityCapabilities(ue_security_capabilities(&[0xe0, 0xe0])),
+        REJECT SecurityKey([0u8; 32]),
 
         // Its MME
         IGNORE GUMMEI_ID(gummei(network, 1, 1)),
@@ -77,17 +70,7 @@ fn main() -> Result<(), Error> {
     // identity is mandatory in S1AP, and the transparent container uses the
     // ASN.1-derived underscore spelling accepted by the macro.
 
-    let target_enb = GlobalENBID {
-        plmn_identity: network,
-        enb_id: ENBID::macroENB_ID(Bits::new(0x12345, 20)?),
-        ie_extensions: None,
-    };
-    let target_area = tai(network, [0x00, 0x01]);
-    let target = TargetID::targeteNB_ID(TargeteNBID {
-        global_enb_id: target_enb,
-        selected_tai: target_area,
-        ie_extensions: None,
-    });
+    let (target, container) = common::handover_target()?;
     let cause = Cause::radioNetwork(CauseRadioNetwork::handover_desirable_for_radio_reason);
 
     let pdu = build_s1ap!(REJECT HandoverRequired,
@@ -100,7 +83,7 @@ fn main() -> Result<(), Error> {
         REJECT TargetID(target),
 
         // The container that goes to the target
-        REJECT Source_ToTarget_TransparentContainer(vec![0x00, 0x01, 0x02]),
+        REJECT Source_ToTarget_TransparentContainer(container),
     )?;
 
     println!("\n=== 4. HandoverRequired (procedure=HandoverPreparation) ===");
@@ -108,12 +91,16 @@ fn main() -> Result<(), Error> {
 
     // ── 5. SuccessfulOutcome + UnsuccessfulOutcome ─────────────────────────
 
+    let response = TargeteNBToSourceeNBTransparentContainer {
+        rrc_container: RRCContainer(vec![3, 4].into()),
+        ie_extensions: None,
+    };
     let pdu = build_s1ap!(REJECT HandoverRequestAcknowledge,
         IGNORE MME_UE_S1AP_ID(mme_ue_id),
         IGNORE eNB_UE_S1AP_ID(enb_ue_id),
 
         IGNORE E_RABAdmittedList(erab_admitted_list()),
-        REJECT Target_ToSource_TransparentContainer(vec![0xAA, 0xBB]),
+        REJECT Target_ToSource_TransparentContainer(oxirush_s1ap::encode(&response)?),
     )?;
 
     println!("\n=== 5. HandoverRequestAcknowledge (SuccessfulOutcome) ===");
@@ -123,49 +110,22 @@ fn main() -> Result<(), Error> {
         IGNORE Cause(Cause::misc(CauseMisc::unknown_PLMN)),
     )?;
 
-    println!("\n=== 5. S1SetupFailure (UnsuccessfulOutcome) ===");
+    println!("\n=== 6. S1SetupFailure (UnsuccessfulOutcome) ===");
     print_and_encode(&pdu)?;
 
-    // ── 6. Ie::field for an IE built apart ──────────────────
+    // ── 7. Ie::field for an IE built apart ──────────────────
 
     let cause_ie = ie::Cause::field(
         Criticality::Ignore,
         Cause::radioNetwork(CauseRadioNetwork::user_inactivity),
     )?;
 
-    println!("\n=== 6. Single IE (via Ie::field) ===");
+    println!("\n=== 7. Single IE (via Ie::field) ===");
     println!(
         "IE ID: {}, Criticality: {:?}",
         cause_ie.id.0, cause_ie.criticality
     );
 
-    // ── Equivalent hand-written code (for comparison) ──────────────────────
-    // Without macros, the same InitialContextSetupResponse (example 1) is:
-    //
-    //   let response = InitialContextSetupResponse {
-    //       protocol_ies: ProtocolIEContainer(vec![
-    //           ProtocolIEField {
-    //               id: ProtocolIEID(0),
-    //               criticality: Criticality::Ignore,
-    //               value: oxirush_s1ap::encode(&MMEUES1APID(1))?,
-    //           },
-    //           ProtocolIEField {
-    //               id: ProtocolIEID(8),
-    //               criticality: Criticality::Ignore,
-    //               value: oxirush_s1ap::encode(&ENBUES1APID(0))?,
-    //           },
-    //           ProtocolIEField {
-    //               id: ProtocolIEID(51),
-    //               criticality: Criticality::Ignore,
-    //               value: oxirush_s1ap::encode(&erab_setup_list())?,
-    //           },
-    //       ]),
-    //   };
-    //   let pdu = S1APPDU::successfulOutcome(SuccessfulOutcome {
-    //       procedure_code: ProcedureCode(9),
-    //       criticality: Criticality::Reject,
-    //       value: oxirush_s1ap::encode(&response)?,
-    //   });
     Ok(())
 }
 
@@ -208,39 +168,8 @@ fn erab_admitted_list() -> ERABAdmittedList<'static> {
     }])
 }
 
-fn erab_to_be_setup_list(nas: Vec<u8>) -> ERABToBeSetupListCtxtSUReq<'static> {
-    let qos = ERABLevelQoSParameters {
-        qci: QCI(9),
-        allocation_retention_priority: AllocationAndRetentionPriority {
-            priority_level: PriorityLevel(15),
-            pre_emption_capability: PreEmptionCapability::shall_not_trigger_pre_emption,
-            pre_emption_vulnerability: PreEmptionVulnerability::not_pre_emptable,
-            ie_extensions: None,
-        },
-        gbr_qos_information: None,
-        ie_extensions: None,
-    };
-
-    let item = ERABToBeSetupItemCtxtSUReq {
-        e_rab_id: ERABID(5),
-        e_rab_level_qos_parameters: qos,
-        transport_layer_address: TransportLayerAddress([10, 0, 0, 1].into()),
-        gtp_teid: GTPTEID::from([0, 0, 0, 1]),
-        nas_pdu: Some(NASPDU::from(nas)),
-        ie_extensions: None,
-    };
-
-    ERABToBeSetupListCtxtSUReq(vec![ProtocolIEField {
-        id: ID_E_RABTO_BE_SETUP_ITEM_CTXT_SUREQ,
-        criticality: Criticality::Reject,
-        value: oxirush_s1ap::encode(&item)
-            .expect("encode E-RAB item")
-            .into(),
-    }])
-}
-
 fn print_and_encode(pdu: &S1APPDU<'_>) -> Result<(), Error> {
-    // Display example: "S1SetupRequest (procedure 17, initiating message)".
+    assert!(pdu.check()?.is_empty(), "{pdu}");
     println!("{pdu}");
     println!(
         "  message: {:?}  direction: {}  code: {}",
@@ -250,6 +179,7 @@ fn print_and_encode(pdu: &S1APPDU<'_>) -> Result<(), Error> {
     );
 
     let bytes = pdu.encode()?;
-    println!("  APER ({} bytes): {}", bytes.len(), hex::encode(&bytes));
+    // A PDU can contain security keys. Avoid printing the encoded bytes.
+    println!("  APER length: {} bytes", bytes.len());
     Ok(())
 }

@@ -61,11 +61,14 @@ oxirush-aper that it is built on as `oxirush_s1ap::aper`.
 
 ## Answer an eNB, from S1 SETUP to INITIAL CONTEXT SETUP
 
-The MME's side of an eNB and its first UE. The eNB sets up the S1 interface,
-then forwards the UE's first NAS message. The MME answers the UE in a
-DOWNLINK NAS TRANSPORT, and once NAS security is on, sets up the UE's
-default bearer in an INITIAL CONTEXT SETUP REQUEST, with its security
-context and KeNB. S1AP carries each NAS message as octets, in a NAS-PDU.
+The base station (eNB) sets up the S1 interface and forwards the phone's ATTACH REQUEST.
+The MME sends an AUTHENTICATION REQUEST, then sets up the default bearer after NAS security starts.
+The example omits the intermediate exchanges.
+
+S1AP carries NAS messages as bytes. The protected ATTACH ACCEPT comes from
+[`protected_attach_accept_keeps_the_inner_message`](https://github.com/linouxis9/oxirush-nas/blob/79107315a4306891723ca95bc07f78aa948809b5/src/nas_eps/security.rs)
+in oxirush-nas. That test verifies the message at the receiver. This example checks that S1AP
+forwards the same bytes. The security key here is a placeholder for the codec example.
 
 ```rust
 use oxirush_s1ap::helpers::*;
@@ -132,7 +135,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         received.to_string(),
         "InitialUEMessage (procedure 12, initiating message), eNB-UE-S1AP-ID 7",
     );
-    assert_eq!(nas.0.len(), 21);
+    // In this fixture, the two UE network capability octets follow the mobile identity.
+    // Use a NAS decoder to locate the IE in other requests.
+    let advertised = &nas.0[13..15];
+    assert_eq!(advertised, [0xe0, 0xe0]);
+    let capabilities = ue_security_capabilities(advertised);
 
     // It gives the UE an MME UE S1AP ID, and answers with an AUTHENTICATION REQUEST
     let authentication = hex::decode(
@@ -149,18 +156,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
          eNB-UE-S1AP-ID 7",
     );
 
-    // After the security mode: the default bearer, whose item carries the
-    // ATTACH ACCEPT, and the UE's security capabilities and KeNB. The capabilities
-    // are the EEA and EIA octets of the UE's NAS UE network capability IE: here
-    // EEA0 to 128-EEA3 and EIA0 to 128-EIA3
+    // After security mode completes, the MME sends the default bearer to the eNB.
     let priority = AllocationAndRetentionPriority {
         priority_level: PriorityLevel(8),
         pre_emption_capability: PreEmptionCapability::shall_not_trigger_pre_emption,
         pre_emption_vulnerability: PreEmptionVulnerability::not_pre_emptable,
         ie_extensions: None,
     };
-    let accept = "07420121060002f839000100155201c101090908696e7465726e657405010a000001";
-    let accept = hex::decode(accept)?;
+    let protected = hex::decode(
+        "27c90952d500deb5e3760a28f0eb1367191ed6608ca313644c686023d0b4d64b645aa108a8134e4a",
+    )?;
     let bearer = ERABToBeSetupItemCtxtSUReq {
         e_rab_id: ERABID(5),
         e_rab_level_qos_parameters: ERABLevelQoSParameters {
@@ -171,7 +176,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         transport_layer_address: TransportLayerAddress(BitString::from([10, 0, 0, 1])),
         gtp_teid: GTPTEID([0, 0, 0, 1]),
-        nas_pdu: Some(NASPDU::from(accept)),
+        nas_pdu: Some(NASPDU::from(protected.clone())),
         ie_extensions: None,
     };
     let bearers = vec![ie::E_RABToBeSetupItemCtxtSUReq::field(Criticality::Reject, bearer)?];
@@ -180,32 +185,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ue_aggregate_maximum_bit_rate_ul: BitRate(50_000_000),
         ie_extensions: None,
     };
-    let mut k_enb = [0; 32];
-    let key = "cd49a4ae7001cf3c810a89f47ced1b130f7b3f9b42bc9707431b3fb4e62b20fc";
-    hex::decode_to_slice(key, &mut k_enb)?;
     let setup = build_s1ap!(InitialContextSetupRequest,
         MME_UE_S1AP_ID(1u32),
         eNB_UE_S1AP_ID(enb_id),
         uEaggregateMaximumBitrate(rates),
         E_RABToBeSetupListCtxtSUReq(ERABToBeSetupListCtxtSUReq(bearers)),
-        UESecurityCapabilities(ue_security_capabilities(&[0xf0, 0xf0])),
-        SecurityKey(k_enb),
+        UESecurityCapabilities(capabilities),
+        SecurityKey([0u8; 32]),
     )?;
 
-    // The eNB checks the message against the specification, and takes the key
+    // The eNB reads the two 16-bit masks. S1AP omits EEA0 and EIA0.
     let octets = setup.encode()?;
     let received = S1APPDU::decode(&octets)?;
-    let deviations = received.check()?;
-    extract_s1ap_ies!(received, InitialContextSetupRequest,
-        req key: SecurityKey = SecurityKey(key),
-    );
-    assert_eq!(
-        received.to_string(),
-        "InitialContextSetupRequest (procedure 9, initiating message), MME-UE-S1AP-ID 1, \
-         eNB-UE-S1AP-ID 7",
-    );
-    assert!(deviations.is_empty());
-    assert_eq!(key.0.as_octets(), k_enb);
+    assert!(received.check()?.is_empty());
+    let radio = received.ie::<ie::UESecurityCapabilities>().ok_or("missing capabilities")??;
+    assert_eq!(radio.encryption_algorithms.0.as_octets(), [0xc0, 0]);
+    assert_eq!(radio.integrity_protection_algorithms.0.as_octets(), [0xc0, 0]);
+
+    // The request sets up one bearer, E-RAB 5, with QoS class (QCI) 9.
+    let mut items = received.items::<ie::E_RABToBeSetupListCtxtSUReq>();
+    let bearer = items.next().ok_or("missing bearer")??;
+    assert!(items.next().is_none());
+    assert_eq!((bearer.e_rab_id.0, bearer.e_rab_level_qos_parameters.qci.0), (5, 9));
+    let nas = bearer.nas_pdu.ok_or("missing NAS-PDU")?;
+    assert_eq!(&nas.0[..], protected.as_slice());
     Ok(())
 }
 ```
@@ -318,104 +321,82 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-## Read E-RAB lists and handover containers
+## Read each bearer in an E-RAB SETUP RESPONSE
 
-An item of an E-RAB list is an IE alone in its container: `ie::X::field`
-builds it without naming a message, and `items::<L>()` reads each item of a
-list where it is in the PDU. A handover container carries another encoded
-value (TS 36.413, 9.2.1.56): `oxirush_s1ap::decode` reads it as the type you
-name, and `oxirush_s1ap::encode` writes it.
+An E-RAB carries the phone's traffic. Each list item has its own identifier and criticality.
+`items` returns the recognized items. An absent list produces an empty iterator.
 
 ```rust
-use oxirush_s1ap::{BitString, build_s1ap, Ie, ie, s1ap::*};
+use oxirush_s1ap::{ie, s1ap::S1APPDU};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // One E-RAB to set up, as the item of its list
-    let priority = AllocationAndRetentionPriority {
-        priority_level: PriorityLevel(1),
-        pre_emption_capability: PreEmptionCapability::shall_not_trigger_pre_emption,
-        pre_emption_vulnerability: PreEmptionVulnerability::not_pre_emptable,
-        ie_extensions: None,
-    };
-    let bearer = ERABToBeSetupItemCtxtSUReq {
-        e_rab_id: ERABID(5),
-        e_rab_level_qos_parameters: ERABLevelQoSParameters {
-            qci: QCI(9),
-            allocation_retention_priority: priority,
-            gbr_qos_information: None,
-            ie_extensions: None,
-        },
-        transport_layer_address: TransportLayerAddress(BitString::from([10, 0, 0, 1])),
-        gtp_teid: GTPTEID([0, 0, 0, 1]),
-        nas_pdu: None,
-        ie_extensions: None,
-    };
-    let item = ie::E_RABToBeSetupItemCtxtSUReq::field(Criticality::Reject, bearer)?;
-    let pdu = build_s1ap!(InitialContextSetupRequest,
-        MME_UE_S1AP_ID(1u32),
-        eNB_UE_S1AP_ID(7u32),
-        E_RABToBeSetupListCtxtSUReq(vec![item]),
+    // Captured E-RAB SETUP RESPONSE from tests/wireshark/corpus.tsv.
+    let wire = hex::decode(
+        "20050022000003000040020007000840020006001c400f000027400a0c1fac18002e00000009",
     )?;
+    let pdu = S1APPDU::decode(&wire)?;
+    assert!(pdu.check()?.is_empty());
+    let mut items = pdu.items::<ie::E_RABSetupListBearerSURes>();
+    let bearer = items.next().ok_or("missing setup item")??;
+    assert_eq!(bearer.e_rab_id.0, 6);
+    assert_eq!(bearer.gtp_teid.0, [0, 0, 0, 9]);
+    assert!(items.next().is_none());
+    Ok(())
+}
+```
 
-    // Each item of the list, read in the PDU without building the list
-    for bearer in pdu.items::<ie::E_RABToBeSetupListCtxtSUReq>() {
-        let bearer = bearer?;
-        assert_eq!((bearer.e_rab_id.0, bearer.e_rab_level_qos_parameters.qci.0), (5, 9));
-    }
+## Decode a handover container
 
-    // A Source-ToTarget-TransparentContainer, as the type it carries
+For a handover within LTE, the source eNB encodes the target cell and UE history in
+`Source-ToTarget-TransparentContainer` (TS 36.413 §9.2.1.56).
+
+```rust
+use oxirush_s1ap::s1ap::SourceeNBToTargeteNBTransparentContainer;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let octets = hex::decode("000201020002f83900012340200100")?;
     let container: SourceeNBToTargeteNBTransparentContainer = oxirush_s1ap::decode(&octets)?;
-    assert_eq!(
-        format!("{:?}", container.target_cell_id),
-        "EUTRANCGI { plmn_identity: PLMNidentity(208-93), cell_id: CellIdentity(0x1234/28), \
-         ie_extensions: None }",
-    );
+    assert_eq!(container.target_cell_id.cell_id.0.value(), 0x1234);
     assert_eq!(oxirush_s1ap::encode(&container)?, octets);
     Ok(())
 }
 ```
 
-## Check a message, and answer a faulty one
+## Diagnose an S1 SETUP REQUEST
 
-`check()` compares a message with the object set that the ASN.1 gives it,
-and lists every deviation. It refuses nothing, so a faulty message can still
-be read and answered. Clause 10 of TS 36.413 says how: `cause()` gives the
-protocol cause of a deviation, and `criticality_diagnostics_for_response()`
-the Criticality Diagnostics of the response.
+`check` reports deviations from the message's object set. For this initiating request,
+`answer` chooses a rejecting error ahead of an error that only requires notification.
+The MME reports the errors in an S1 SETUP FAILURE when it rejects this request.
+
+Responses, transfer syntax errors and ERROR INDICATION have separate rules (TS 36.413 §§10.2–10.5).
+Never answer an ERROR INDICATION with another ERROR INDICATION.
 
 ```rust
-use oxirush_s1ap::{Deviation, build_s1ap, s1ap::*};
+use oxirush_s1ap::{aper::check::answer, build_s1ap, s1ap::*};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // An S1 SETUP REQUEST with the wrong criticality, an IE it cannot have,
-    // and none of its mandatory IEs but the paging DRX
-    let request = build_s1ap!(IGNORE S1SetupRequest,
-        IGNORE DefaultPagingDRX(PagingDRX::v128),
-        REJECT TimeToWait(TimeToWait::v5s),
+    // TimeToWait is unexpected. Global-ENB-ID and SupportedTAs are missing.
+    let request = build_s1ap!(S1SetupRequest,
+        DefaultPagingDRX(PagingDRX::v128),
+        NOTIFY TimeToWait(TimeToWait::v5s),
     )?;
     let octets = request.encode()?;
     let received = S1APPDU::decode(&octets)?;
     let deviations = received.check()?;
-    let listed: Vec<String> = deviations.iter().map(ToString::to_string).collect();
-    assert_eq!(listed, [
-        "the criticality of the PDU is ignore, and that of its procedure is reject",
-        "TimeToWait (IE 65), at position 1, is not an IE of the message",
-        "Global-ENB-ID (IE 59) is mandatory, and the message does not have it",
-        "SupportedTAs (IE 64) is mandatory, and the message does not have it",
-    ]);
-
-    // The MME rejects the procedure, and reports the IEs at fault
-    let cause = deviations.iter().find_map(Deviation::cause).ok_or("no cause")?;
+    assert_eq!(deviations.len(), 3);
+    assert_eq!(
+        answer(&deviations[..1]),
+        Some((CauseProtocol::abstract_syntax_error_ignore_and_notify, false)),
+    );
+    let (cause, rejected) = answer(&deviations).ok_or("no cause")?;
+    assert!(rejected);
+    assert_eq!(cause, CauseProtocol::abstract_syntax_error_reject);
     let failure = build_s1ap!(S1SetupFailure,
         Cause(Cause::protocol(cause)),
         CriticalityDiagnostics(received.criticality_diagnostics_for_response(&deviations)),
     )?;
     assert_eq!(failure.to_string(), "S1SetupFailure (procedure 17, unsuccessful outcome)");
-    assert_eq!(
-        hex::encode(failure.encode()?),
-        "401100180000020002400131003a400c190200004100003b40004040",
-    );
+    assert!(failure.check()?.is_empty());
     Ok(())
 }
 ```
