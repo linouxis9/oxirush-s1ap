@@ -15,80 +15,77 @@
    limitations under the License.
 */
 
-//! A codec for S1AP, the S1 Application Protocol of 3GPP TS 36.413, in aligned PER.
+//! Decode, build and check S1AP messages, which an eNB and an MME exchange over SCTP
+//! (3GPP TS 36.413, aligned PER).
+//!
+//! Each protocol data unit (PDU) carries one message. A message contains information
+//! elements (IEs) such as a UE identifier or a cause. An IE's criticality says how
+//! to handle an unknown IE. The receiver can reject the message, ignore the IE or
+//! ignore it and notify the sender.
 //!
 //! ```rust
-//! use oxirush_s1ap::{Direction, build_s1ap, extract_s1ap_ies, s1ap::*};
+//! use oxirush_s1ap::{build_s1ap, extract_s1ap_ies, s1ap::*};
 //!
 //! fn main() -> Result<(), Box<dyn std::error::Error>> {
 //!     // Decode a UE CONTEXT RELEASE REQUEST
 //!     let bytes = hex::decode("0012401500000300000002002a000800020007000240020280")?;
 //!     let pdu = S1APPDU::decode(&bytes)?;
-//!     assert_eq!((pdu.procedure_code(), pdu.direction()), (18, Direction::Initiating));
-//!     assert_eq!(pdu.kind(), S1apPduKind::UEContextReleaseRequest);
-//!
-//!     // Read its IEs by name: an `opt` field is `None` when its IE is not there
-//!     let request: UEContextReleaseRequest = pdu.decode_value()?;
-//!     extract_s1ap_ies!(request, UEContextReleaseRequest,
-//!         opt mme_id: u32 = MME_UE_S1AP_ID(id),
-//!         opt enb_id: u32 = eNB_UE_S1AP_ID(id),
-//!         opt cause: Cause = Cause(cause),
+//!     assert_eq!(
+//!         pdu.to_string(),
+//!         "UEContextReleaseRequest (procedure 18, initiating message), MME-UE-S1AP-ID 42, \
+//!          eNB-UE-S1AP-ID 7",
 //!     );
-//!     assert_eq!((mme_id, enb_id), (Some(42), Some(7)));
-//!     assert_eq!(cause, Some(Cause::radioNetwork(CauseRadioNetwork::user_inactivity)));
 //!
-//!     // Build it with another cause: the message, after the criticality of the PDU
-//!     // where it is not that of its procedure, then each IE with its criticality
-//!     let rebuilt = build_s1ap!(IGNORE UEContextReleaseRequest,
-//!         REJECT MME_UE_S1AP_ID(42u32),
-//!         REJECT eNB_UE_S1AP_ID(7u32),
-//!         IGNORE Cause(Cause::radioNetwork(CauseRadioNetwork::radio_connection_with_ue_lost)),
+//!     // Each mandatory IE must be present and decode successfully.
+//!     extract_s1ap_ies!(pdu, UEContextReleaseRequest,
+//!         req mme_id: u32 = MME_UE_S1AP_ID(id),
+//!         req enb_id: u32 = eNB_UE_S1AP_ID(id),
+//!         req cause: Cause = Cause(cause),
+//!     );
+//!     assert_eq!((mme_id, enb_id), (42, 7));
+//!     assert_eq!(cause, Cause::radioNetwork(CauseRadioNetwork::user_inactivity));
+//!
+//!     // Build the same message with another cause, and encode it
+//!     let pdu = build_s1ap!(UEContextReleaseRequest,
+//!         MME_UE_S1AP_ID(42),
+//!         eNB_UE_S1AP_ID(7),
+//!         Cause(CauseRadioNetwork::radio_connection_with_ue_lost),
 //!     )?;
-//!
-//!     // Encode it
-//!     let encoded = hex::encode(rebuilt.encode()?);
-//!     assert_eq!(encoded, "0012401500000300000002002a0008000200070002400202a0");
+//!     let octets = "0012401500000300000002002a0008000200070002400202a0";
+//!     assert_eq!(hex::encode(pdu.encode()?), octets);
 //!     Ok(())
 //! }
 //! ```
 //!
-//! The types of [`s1ap`] are generated from the ASN.1 modules of the specification and
-//! checked in: `rasn-compiler` resolves the modules, and the generator of the crate
-//! writes each type with its codec on [`oxirush-aper`](aper). The documentation of a
-//! generated type is its ASN.1 definition, and its members, alternatives and values
-//! follow the ASN.1 names: the member `pLMNidentity` is the field `plmn_identity`, the
-//! alternative `radioNetwork` the variant `radioNetwork`, and the value
-//! `om-intervention` the variant `om_intervention`. Only the hand-written items of the
-//! crate have documentation of their own.
+//! The [README](https://github.com/linouxis9/oxirush-s1ap#readme) has an example of each
+//! task.
 //!
-//! # Tasks
+//! # Which function do I use?
 //!
-//! The [README](https://github.com/linouxis9/oxirush-s1ap#readme) has an example of
-//! each.
+//! | To | Use |
+//! |---|---|
+//! | Read some IEs | [`extract_s1ap_ies!`], or [`S1APPDU::ie`](s1ap::S1APPDU::ie) for one |
+//! | Keep or change a message | [`S1APPDU::decode_value`](s1ap::S1APPDU::decode_value): a struct with the list of its IEs. They stay octets until you read them |
+//! | Read the IEs of any message, also unknown IEs | [`S1APPDU::protocol_ies`](s1ap::S1APPDU::protocol_ies) |
+//! | Read or build a list, such as E-RABs | [`S1APPDU::items`](s1ap::S1APPDU::items), and `from_items` of the list |
+//! | Build a message | [`build_s1ap!`] |
+//! | Create an identity, such as a PLMN or a cell | [`helpers`] |
+//! | Change or add an IE | [`S1APPDU::put_ie`](s1ap::S1APPDU::put_ie) |
+//! | Decode the octets of a handover container | [`decode`] and [`encode`] |
+//! | Find deviations and choose a protocol cause | [`S1APPDU::check`](s1ap::S1APPDU::check) and [`answer`] |
+//! | Find encoding errors of a peer | [`S1APPDU::check`](s1ap::S1APPDU::check), and [`aper::decode_with_faults`] for the octets around the message |
+//! | Print or edit a message as JSON (feature `inspect`) | [`S1APPDU::to_tree`](s1ap::S1APPDU::to_tree) and [`inspect`] |
 //!
-//! | Task | Items |
-//! |------|-------|
-//! | Answer an eNB, from S1 SETUP to the INITIAL CONTEXT SETUP | [`build_s1ap!`], [`extract_s1ap_ies!`], [`helpers`], [`S1APPDU::ie`](s1ap::S1APPDU::ie) |
-//! | Decode a PDU | [`S1APPDU::decode`](s1ap::S1APPDU::decode), [`S1APPDU::kind`](s1ap::S1APPDU::kind), [`S1APPDU::decode_value`](s1ap::S1APPDU::decode_value) |
-//! | Build a PDU | [`build_s1ap!`], [`S1APPDU::of_message`](s1ap::S1APPDU::of_message) |
-//! | Read the IEs of a message | [`extract_s1ap_ies!`], [`ie`], [`Ie::field`], `set_ie` |
-//! | Read E-RAB lists and handover containers | [`S1APPDU::items`](s1ap::S1APPDU::items), [`decode`], [`encode`] |
-//! | Check a message, and answer one that is faulty | [`S1APPDU::check`](s1ap::S1APPDU::check), [`S1APPDU::check_structure`](s1ap::S1APPDU::check_structure), [`Deviation`], [`S1APPDU::criticality_diagnostics_for_response`](s1ap::S1APPDU::criticality_diagnostics_for_response) |
-//! | Edit a PDU as JSON | [`S1APPDU::to_tree`](s1ap::S1APPDU::to_tree), [`S1APPDU::from_tree`](s1ap::S1APPDU::from_tree), [`inspect`] |
-//! | Find the type at a path (in [`inspect`]) | [`inspect::at`], [`inspect::tree_at`], [`inspect::value_tree`], [`inspect::value_from_tree`] |
-//! | Write a message from its tree | [`S1APPDU::from_tree`](s1ap::S1APPDU::from_tree) |
+//! # Errors
 //!
-// Without `inspect` the items of the JSON forms in the tasks are no links: the links are
-// checked in the build of every feature, which docs.rs makes.
-#![cfg_attr(not(feature = "inspect"), allow(rustdoc::broken_intra_doc_links))]
-//! Every function and macro that can fail returns an [`Error`]: its [`ErrorKind`] is
-//! what a caller matches on, and its `Display` says what is wrong. `error.ie()` names
-//! the IE of an error of the macros.
+//! Match on [`ErrorKind`]. [`Error::ie`] identifies the affected IE when known.
+//! [`ErrorKind::Limit`] means that the value exceeds a local decoder limit.
+//! This error alone does not establish a fault at the peer.
 //!
 //! ```
 //! use oxirush_s1ap::{ErrorKind, s1ap::*};
 //!
-//! // A UE CONTEXT RELEASE REQUEST is not decoded as an S1 SETUP REQUEST
+//! // Read a UE CONTEXT RELEASE REQUEST as an S1 SETUP REQUEST
 //! let bytes = hex::decode("0012401500000300000002002a000800020007000240020280").unwrap();
 //! let pdu = S1APPDU::decode(&bytes).unwrap();
 //! let wrong = pdu.decode_value::<S1SetupRequest>().unwrap_err();
@@ -99,7 +96,7 @@
 //!      kind() says which message a PDU holds",
 //! );
 //!
-//! // Octets that end early
+//! // The octets end too early
 //! let short = S1APPDU::decode(&bytes[..10]).unwrap_err();
 //! assert_eq!(short.kind(), ErrorKind::Decode);
 //! assert_eq!(
@@ -108,178 +105,107 @@
 //! );
 //! ```
 //!
-//! The codec builds, encodes and decodes a message whatever its IEs are. `check()` of
-//! a PDU reports how it deviates from what the ASN.1 assigns its message, each as a
-//! [`Deviation`]: a criticality of the PDU or of an IE that is not the assigned one, an
-//! IE that the message cannot have, has twice or has out of order, a mandatory IE that
-//! is missing, an IE whose value does not decode or is of a later version of its type,
-//! an encoding in another form than the canonical one, and a procedure that the
-//! specification does not have. `criticality_diagnostics()` of the PDU gathers them
-//! into the Criticality Diagnostics IE of the answer.
+//! Decoding a PDU reads the outer envelope. A message can still lack a mandatory IE
+//! or contain an invalid value. [`S1APPDU::check`](s1ap::S1APPDU::check) reports those
+//! [deviations](Deviation). A receiver must also enforce the rules of the procedure.
 //!
-//! # Values that borrow, and values that are kept
+//! # Borrowed and owned values
 //!
-//! A value that is decoded borrows the octets that it holds from what it was decoded
-//! from: the NAS-PDU of a message is a slice of the PDU, and nothing is copied. A type
-//! that holds octets has a lifetime for that, as `InitialUEMessage<'a>` and
-//! `NASPDU<'a>`. A type that holds none, as `Cause`, `TAI`, `EUTRANCGI` or `GUMMEI`,
-//! has no lifetime. The extension container of a value owns its octets, as a peer
-//! seldom sends one, so that it gives the value no lifetime.
+//! A decoded value borrows its octets from the buffer. For example, a NAS-PDU is a slice
+//! of the received PDU. The type of such a value has a lifetime, such as `NASPDU<'a>`. A
+//! type without octets has none, such as `Cause`.
 //!
 //! | To | Write |
-//! | --- | --- |
-//! | Read a message where it was received | `let pdu = S1APPDU::decode(&octets)?;` then `pdu.decode_value()?`: the message borrows from `pdu`, which is a variable of its own |
-//! | Keep a value after the PDU is gone | `value.into_owned()`, which gives the same type with the lifetime `'static`, as `NASPDU<'static>`: this is the type to write in a struct |
-//! | Build a value | From data that it owns: `NASPDU::from(vec)` is a `NASPDU<'static>` |
-//! | Keep a PDU after the buffer that it was received in | `pdu.into_owned()`, a `S1APPDU<'static>`: [`S1APPDU::decode`](s1ap::S1APPDU::decode) copies nothing, and the PDU borrows from the buffer |
+//! |---|---|
+//! | Read a message | `let pdu = S1APPDU::decode(&octets)?;`, then `pdu.decode_value()?`. The message borrows from `pdu`, so keep `pdu` in a variable |
+//! | Keep a value after the PDU is dropped | `value.into_owned()`. In a struct, the type is `NASPDU<'static>` |
+//! | Keep a PDU after the buffer is dropped | `pdu.into_owned()`, an `S1APPDU<'static>` |
+//! | Create a value that owns its octets | `NASPDU::from(vec)`, a `NASPDU<'static>` |
 //!
 //! ```
 //! use oxirush_s1ap::{Error, build_s1ap, extract_s1ap_ies, s1ap::*};
 //!
-//! /// What a node keeps of a UE after its first message.
+//! // What a program keeps of a UE after the first message.
 //! struct Ue {
 //!     enb_id: u32,
-//!     // The context owns these octets: `'static`, and no lifetime on `Ue`
+//!     // `'static`: the struct owns the octets
 //!     nas: NASPDU<'static>,
 //! }
 //!
 //! fn admit(pdu: &S1APPDU<'_>) -> Result<Ue, Error> {
-//!     // `message` borrows from `pdu`, and `nas` from `message`
-//!     let message: InitialUEMessage = pdu.decode_value()?;
-//!     extract_s1ap_ies!(message, InitialUEMessage,
+//!     // `nas` borrows from `pdu`
+//!     extract_s1ap_ies!(pdu, InitialUEMessage,
 //!         req enb_id: u32 = eNB_UE_S1AP_ID(id),
 //!         req nas: NASPDU = NAS_PDU(nas),
 //!     );
-//!     // Kept beyond the PDU: the octets are copied here, once
+//!     // Copy the octets
 //!     Ok(Ue { enb_id, nas: nas.into_owned() })
 //! }
 //!
-//! let pdu = build_s1ap!(IGNORE InitialUEMessage,
-//!     REJECT eNB_UE_S1AP_ID(7u32),
-//!     REJECT NAS_PDU(vec![0x07, 0x41, 0x71]),
+//! use oxirush_s1ap::helpers::{eutran_cgi, plmn, tai};
+//! let network = plmn("208", "93")?;
+//! let enb = ENBID::macroENB_ID(oxirush_s1ap::Bits::new(0x12345, 20)?);
+//! let attach = hex::decode("07410108298039000000001002e0e000040201d031").unwrap();
+//! let pdu = build_s1ap!(InitialUEMessage,
+//!     eNB_UE_S1AP_ID(7),
+//!     NAS_PDU(attach.clone()),
+//!     TAI(tai(network, [0, 1])),
+//!     EUTRAN_CGI(eutran_cgi(network, &enb, 1)?),
+//!     RRC_Establishment_Cause(RRCEstablishmentCause::mo_Signalling),
 //! )?;
+//! assert!(pdu.check()?.is_empty());
 //! let ue = admit(&pdu)?;
 //! drop(pdu);
-//! assert_eq!((ue.enb_id, &ue.nas.0[..]), (7, &[0x07, 0x41, 0x71][..]));
+//! assert_eq!(ue.enb_id, 7);
+//! assert_eq!(ue.nas.0.as_ref(), attach.as_slice());
 //! # Ok::<(), Error>(())
 //! ```
 //!
-//! A message may be held across an `.await`. The future of this handler owns the
-//! buffer, the PDU borrows from the buffer, the message from the PDU and the NAS-PDU
-//! from the message. The future is `Send`, as every value of the bindings is.
+//! Messages implement `Send` and can be held across an `.await`.
 //!
-//! ```
-//! use oxirush_s1ap::{Error, build_s1ap, extract_s1ap_ies, s1ap::*};
+//! # Names
 //!
-//! async fn deliver(nas: &[u8]) {
-//!     assert_eq!(nas, [0x07, 0x5e, 0x03]);
-//! }
-//!
-//! async fn handle(received: Vec<u8>) -> Result<(), Error> {
-//!     let pdu = S1APPDU::decode(&received)?;
-//!     let message: UplinkNASTransport = pdu.decode_value()?;
-//!     extract_s1ap_ies!(message, UplinkNASTransport,
-//!         req nas: NASPDU = NAS_PDU(nas),
-//!     );
-//!     // `nas` is a slice of `received`, here and after the await
-//!     deliver(&nas.0).await;
-//!     assert!(nas.0.is_borrowed());
-//!     Ok(())
-//! }
-//!
-//! let transport = build_s1ap!(IGNORE UplinkNASTransport,
-//!     REJECT MME_UE_S1AP_ID(1u32),
-//!     REJECT eNB_UE_S1AP_ID(7u32),
-//!     REJECT NAS_PDU(vec![0x07, 0x5e, 0x03]),
-//! )?;
-//! let handler = handle(transport.encode()?);
-//!
-//! // A runtime may move the handler to another thread
-//! fn is_send(_: &impl Send) {}
-//! is_send(&handler);
-//! # let mut handler = std::pin::pin!(handler);
-//! # let mut context = std::task::Context::from_waker(std::task::Waker::noop());
-//! # assert!(handler.as_mut().poll(&mut context).is_ready());
-//! # Ok::<(), Error>(())
-//! ```
-//!
-//! # The names of the fields
-//!
-//! A field has the words of the identifier that ASN.1 gives its member, in lower case
-//! with `_` between them, as a reader of the specification says them: `pLMNidentity` is
-//! `plmn_identity`, `tAC` is `tac`, `iE-Extensions` is `ie_extensions`, `eNB-ID` is
-//! `enb_id`, `mME-Code` is `mme_code`, `gTP-TEID` is `gtp_teid`.
-//!
-//! 1. A hyphen ends a word, and so does a lower-case letter or a digit before a
-//!    capital: `procedureCode` is `procedure_code`.
-//! 2. The first letter of an identifier belongs to the capitals after it: the
-//!    identifier starts in lower case whatever its first word is.
-//! 3. Capitals in a row are an abbreviation, and the last of them starts a word when a
-//!    lower-case letter follows. When the capitals without it are no abbreviation of
-//!    the list and the capitals with it are one, they end the abbreviation:
-//!    `nRCellIdentity` is `nr_cell_identity`, and `pLMNIdentity` is `plmn_identity` as
-//!    `pLMNidentity` is. An `s` after them is their plural: `protocolIEs` is
-//!    `protocol_ies`.
-//! 4. Capitals that are several abbreviations of the list are these:
-//!    `eNBX2TransportLayerAddresses` is `enb_x2_transport_layer_addresses`.
-//! 5. An abbreviation that the specifications write with a lower-case letter is one
-//!    word wherever it is: `a2X`, `AIoT`, `IoT`, `QoS`, `QoE`, `ProSe`, `eNB`, `gNB`,
-//!    `IPsec`, `IPv4`, `IPv6`, `NRPPa`, `LPPa`, `n3IWF`, `eDRX`, `eCGI`. `gNB-ID` is
-//!    `gnb_id`.
-//! 6. `fiveG` and `fiveGS` are `five_g` and `five_gs`, and `5GS` is one word.
-//!
-//! The list of the abbreviations is `ABBREVIATIONS` of `generator/src/names.rs` in
-//! oxirush-aper, with the identifiers that the specifications write otherwise than
-//! their others, as `parentTImeSource`. The JSON forms keep the identifiers of ASN.1.
-//!
-//! A `SEQUENCE` is a struct that a literal builds, with its members by their names. An
-//! extensible `CHOICE` or `ENUMERATED` is `#[non_exhaustive]`: a later version of the
-//! specification adds alternatives and values to it, which a `match` leaves room for
-//! with a `_` arm. A member that a later version adds to a `SEQUENCE` changes its
-//! struct, and comes with a breaking release of the crate.
-//!
-//! # The types of the values
+//! The names come from the ASN.1 of the specification:
 //!
 //! | ASN.1 | Rust |
-//! | --- | --- |
-//! | `INTEGER` with a constraint | The native number that holds its range: `MMEUES1APID(pub u32)` for `(0..4294967295)` |
-//! | `INTEGER` whose constraint has an extension marker | `u64`: `ERABID(pub u64)` for `(0..15, ...)` |
-//! | `OCTET STRING (SIZE (n))` | `[u8; n]`: `TAC(pub [u8; 2])` |
+//! |---|---|
+//! | `id-MME-UE-S1AP-ID` (an IE) | [`ie::MME_UE_S1AP_ID`] |
+//! | `Pre-emptionCapability` (a type) | `PreEmptionCapability` |
+//! | `pLMNidentity`, `iE-Extensions`, `eNB-ID`, `gTP-TEID` (fields) | `plmn_identity`, `ie_extensions`, `enb_id`, `gtp_teid` |
+//! | `radioNetwork` (an alternative) | `radioNetwork` |
+//! | `om-intervention` (a value) | `om_intervention` |
+//!
+//! In the name of a field, an abbreviation is one word: `eNBX2TransportLayerAddresses`
+//! is `enb_x2_transport_layer_addresses`, and `protocolIEs` is `protocol_ies`. A tree
+//! has the names of the ASN.1.
+//!
+//! The documentation of a type shows its ASN.1. That of a message lists its IEs.
+//!
+//! A later version of the specification can add alternatives and values to some types.
+//! These enums are `#[non_exhaustive]`, so a `match` needs a `_` arm.
+//!
+//! # Types
+//!
+//! | ASN.1 | Rust |
+//! |---|---|
+//! | `INTEGER` | The smallest unsigned or signed integer that fits: `MMEUES1APID(pub u32)` |
+//! | `INTEGER` with an extension marker | `u64` or `i64`: `ERABID(pub u64)` |
+//! | `OCTET STRING` of one size | An array: `TAC(pub [u8; 2])` |
 //! | Another `OCTET STRING`, and an open type | [`Octets`]: `NASPDU<'a>(pub Octets<'a>)` |
-//! | `BIT STRING` of 64 bits at most, without an extension marker | [`Bits`], a number with a length, which is `Copy`. A type of one size is made of the number: `CellIdentity::new(0x1234507)?` |
-//! | Another `BIT STRING` | [`BitString`], which borrows its octets when it is longer than 64 bits |
-//! | `PrintableString`, `VisibleString`, `UTF8String` | `Cow<'a, str>`: `MMEname<'a>` |
-//! | `ENUMERATED`, `CHOICE`, `SEQUENCE`, `SEQUENCE OF` | An enum, an enum, a struct, and a `Vec` in a struct |
+//! | `BIT STRING` of up to 64 bits | [`Bits`], a number with a length: `CellIdentity::new(0x1234507)?` |
+//! | Another `BIT STRING`, or one with an extension marker | [`BitString`]: `SecurityKey`, `TransportLayerAddress`, `EncryptionAlgorithms` |
+//! | A character string | `Cow<'a, str>`: `MMEname<'a>` |
+//! | `ENUMERATED`, `CHOICE` | An enum |
+//! | `SEQUENCE` | A struct |
+//! | `SEQUENCE OF` | A struct with a `Vec` |
 //!
-//! A bit string is a [`Bits`] when its type says that 64 bits hold it. A string that
-//! may be longer, and one whose size has an extension marker, which a later release
-//! may send longer, is a [`BitString`]:
+//! Rust integer bindings hold at most 64 bits. An extensible ASN.1 integer can be
+//! larger. Reading a larger value returns [`ErrorKind::Limit`].
 //!
-//! | [`Bits`] | [`BitString`] |
-//! | --- | --- |
-//! | `ENBID::macroENB_ID` (20 bits), `ENBID::homeENB_ID` (28) | `TransportLayerAddress` (1 to 160, ...) |
-//! | `CellIdentity` (28), `NRCellIdentity` (36), `CSGId` (27) | `SecurityKey` (256) |
-//! | `MaskedIMEISV` (64), `GNBID` (22 to 32) | `EncryptionAlgorithms`, `IntegrityProtectionAlgorithms`, `NRencryptionAlgorithms` and `NRintegrityProtectionAlgorithms` (16, ...) |
-//! | `UEIdentityIndexValue` (10), `MessageIdentifier`, `SerialNumber` (16), `InterfacesToTrace` (8) | `EnGNBID` (22 to 32, ...), `ReceiveStatusofULPDCPSDUs` (4096) |
-//!
-//! The bindings hold an `INTEGER` in 64 bits. A number that an extension marker lets
-//! a later release send beyond that does not decode, with an error of the kind
-//! `Decode` that says `the number does not fit in 64 bits`. The PDU still decodes:
-//! its IEs are octets until one is read, and the JSON forms of the `inspect` feature
-//! show an IE that does not decode as the octets received, and write them back.
-//!
-//! # The OxiRush family
-//!
-//! - [oxirush-utils](https://docs.rs/oxirush-utils): the 3GPP identities, the JSON tree with its paths, and the fields and tables that the codecs are laid out on.
-//! - [oxirush-aper](https://docs.rs/oxirush-aper): aligned PER, the runtime of the NGAP and S1AP codecs.
-//! - [oxirush-nas](https://docs.rs/oxirush-nas): the NAS messages of 5GS and EPS.
-//! - [oxirush-security](https://docs.rs/oxirush-security): NAS security, AKA and the derivation of keys.
-//! - [oxirush-ngap](https://docs.rs/oxirush-ngap): NGAP, between a gNB and an AMF.
-//! - [oxirush-s1ap](https://docs.rs/oxirush-s1ap): S1AP, between an eNB and an MME.
-//! - [oxirush-gtp-u](https://docs.rs/oxirush-gtp-u): GTP-U tunnels, with a user-plane test peer.
-//! - [oxirush-pfcp](https://docs.rs/oxirush-pfcp): PFCP, between the control plane and the user plane.
-//! - [oxirush-sctp](https://docs.rs/oxirush-sctp): SCTP sockets, which carry NGAP and S1AP.
-
+//! Use [`aper`] for the aligned PER codec, [`identity`] for 3GPP identities and
+//! [oxirush-nas](https://docs.rs/oxirush-nas) to decode a NAS-PDU.
+// The links to the items of the feature `inspect` are checked in a build with this feature.
+#![cfg_attr(not(feature = "inspect"), allow(rustdoc::broken_intra_doc_links))]
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
@@ -291,21 +217,22 @@ pub mod inspect;
 #[cfg(feature = "inspect")]
 mod inspect_registry;
 pub mod macros;
-/// The types of the ASN.1 modules of TS 36.413, as the generator writes them:
-/// [`S1APPDU`](s1ap::S1APPDU) and its three directions, each message, each IE and
-/// each type of a value, which decode and encode themselves in aligned PER.
+// The bindings are formatted where they are generated, by the rustfmt of the toolchain
+// that the generator runs with: a later one breaks some of their long lines otherwise.
+/// The types of TS 36.413, generated from its ASN.1 modules.
+///
+/// Start at [`S1APPDU`](s1ap::S1APPDU). [`decode`] and [`encode`] also work on each type
+/// alone:
 ///
 /// ```
 /// use oxirush_s1ap::{decode, encode, s1ap::MMEUES1APID};
 ///
-/// // `MME-UE-S1AP-ID ::= INTEGER (0..4294967295)`, as the value of its IE holds it
+/// // `MME-UE-S1AP-ID ::= INTEGER (0..4294967295)`
 /// let octets = encode(&MMEUES1APID(42))?;
 /// assert_eq!(octets, [0x00, 0x2a]);
 /// assert_eq!(decode::<MMEUES1APID>(&octets)?, MMEUES1APID(42));
 /// # Ok::<(), oxirush_s1ap::Error>(())
 /// ```
-// The bindings are formatted where they are generated, by the rustfmt of the toolchain
-// that the generator runs with: a later one breaks some of their long lines otherwise.
 #[rustfmt::skip]
 pub mod s1ap;
 #[doc(hidden)]
@@ -320,20 +247,20 @@ oxirush_aper::__pdu! {
     pair UE_S1AP_IDs UES1APIDs uE_S1AP_ID_pair(mme_ue_s1ap_id, enb_ue_s1ap_id) mME_UE_S1AP_ID
 }
 
-/// The aligned PER runtime that the bindings are made of, at the version that this
-/// crate is built with. The values of the bindings are its types, such as
-/// [`Octets`], [`Bits`] and [`BitString`],
-/// and the error of the crate is its error: a crate that names them takes them from
-/// here, and needs no dependency on `oxirush-aper` of its own.
+/// The aligned PER codec behind this crate, in the version that it uses.
 pub use oxirush_aper as aper;
-/// The identities of 3GPP networks as values, of the `oxirush-utils` that this crate
-/// is built with: a `PLMNidentity` converts to and from its `Plmn`, which has the MCC and
-/// the MNC.
+/// 3GPP identities, from the version of `oxirush-utils` that this crate uses.
+///
+/// A `PLMNidentity` converts to and from [`identity::Plmn`], which has the MCC and the
+/// MNC.
 pub use oxirush_utils::identity;
-/// The trees of `oxirush-utils`, of the version that this crate is built with: a PDU and
-/// each value of the bindings as JSON whose members keep the order of the specification,
-/// [`tree::Value`], and `tree!`, which writes one in the code as `serde_json::json!` does.
-/// A crate that reads or writes them takes them from here.
+/// JSON trees, from the version of `oxirush-utils` that this crate uses.
+///
+/// [`tree::Value`] is a JSON value that keeps the order of its members. The macro
+/// [`tree!`] writes one, as `serde_json::json!` does.
+///
+/// To read and edit the tree of a PDU, use [`inspect`]. The functions of this module take
+/// plain paths, such as `/ies/0`.
 #[cfg(feature = "inspect")]
 pub use oxirush_utils::tree;
 
@@ -343,11 +270,14 @@ pub use oxirush_aper::{
     AsnType, BitString, Bits, Criticality, Decode, Direction, Encode, Error, ErrorKind, Fault,
     Faults, ObjectSet, Octets, Presence, decode, encode,
 };
+/// A difference between a PDU and its specification. `check()` of a PDU returns a list of
+/// them.
+///
 /// ```
 /// use oxirush_s1ap::{Deviation, build_s1ap, s1ap::*};
 ///
-/// // An INITIAL UE MESSAGE of its first IE alone
-/// let pdu = build_s1ap!(InitialUEMessage, eNB_UE_S1AP_ID(7u32))?;
+/// // An INITIAL UE MESSAGE with only one of its IEs
+/// let pdu = build_s1ap!(InitialUEMessage, eNB_UE_S1AP_ID(7))?;
 /// let deviations: Vec<Deviation> = pdu.check()?;
 /// assert!(matches!(deviations[0], Deviation::MissingIe { id: 26, .. }));
 /// assert_eq!(deviations[0].to_string(), "NAS-PDU (IE 26) is mandatory, and the message does not have it");
@@ -355,14 +285,14 @@ pub use oxirush_aper::{
 /// ```
 pub use registry::Deviation;
 pub use registry::S1ap;
-/// The IEs of the protocol, one marker type each, by the names that the macros take:
-/// `ies::<T>()` and `ie::<T>()` of a PDU and of a message take them, as
-/// `pdu.ie::<ie::Cause>()`. Each implements [`aper::protocol::Ie`], which gives its
-/// identifier and the type of its value.
+/// The IEs of S1AP, by the names that the macros use.
+///
+/// Each is a type to name an IE with, such as in `pdu.ie::<ie::Cause>()`. It implements
+/// [`Ie`], which has the number of the IE and the type of its value.
 pub use registry::ie;
 pub use s1ap::S1apPduKind;
 
-/// The examples of the README, which the documentation tests compile and run.
+/// Compiles and runs the examples of the README.
 #[cfg(all(doctest, feature = "inspect"))]
 #[doc = include_str!("../README.md")]
 struct Readme;

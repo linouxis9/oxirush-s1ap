@@ -1,18 +1,16 @@
 # Security policy
 
-## Reporting a vulnerability
+## Report a vulnerability
 
-Report a vulnerability in private, through **Report a vulnerability** on the
-[Security tab](https://github.com/linouxis9/oxirush-s1ap/security) of the
-repository. Please do not open a public issue for it.
+Use **Report a vulnerability** on the
+[Security tab](https://github.com/linouxis9/oxirush-s1ap/security). Keep the report private.
 
-Say what the input is and what happens: the octets of the PDU, the call that
-was made on them, and the version or the commit of the crate. Octets that make
-the crate panic, loop, or take time or memory out of proportion to their size
-are a vulnerability. So are octets that the crate reads as another message
-than they are, a message that it writes as octets which it reads back as
-another, and a key that `Debug` or `Display` prints.
+Include the crate version, the function you called and the behavior you observed.
+Use synthetic, minimal input. Remove subscriber identifiers, keys and sensitive payloads
+from reports and logs.
+
+Report panics, unbounded resource use, incorrect decoding or disclosure of key material.
 
 ## Supported versions
 
-The latest version on crates.io receives the fixes.
+Only the latest version on crates.io receives fixes.

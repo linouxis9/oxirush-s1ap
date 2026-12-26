@@ -1,77 +1,19 @@
-//! Ergonomic macros for building, extracting, and mutating S1AP protocol IEs.
+//! Read, build and change messages by the names of their IEs.
 //!
-//! The bindings have the value of an IE as the octets of an open type: the object
-//! set of a message does not show in its type. The macros keep that inside: callers
-//! construct and receive concrete S1AP types, while values are APER-encoded into
-//! and decoded from the open type at the protocol boundary.
+//! | To | Use |
+//! |---|---|
+//! | Read IEs | [`extract_s1ap_ies!`](crate::extract_s1ap_ies) |
+//! | Build a message | [`build_s1ap!`](crate::build_s1ap) |
+//! | Build one IE | [`Ie::field`](crate::Ie::field) or [`Ie::field_of`](crate::Ie::field_of) |
+//! | Change one IE | `set_ie` or `put_ie` |
 //!
-//! # Builder macros
+//! # Names of the IEs
 //!
-//! ## `build_s1ap!` — build a complete S1AP PDU
+//! The name of an IE is its ASN.1 name without `id-`, and with `_` for `-`. For example,
+//! `id-MME-UE-S1AP-ID` is `MME_UE_S1AP_ID`.
 //!
-//! IE IDs and procedure codes are those of `src/registry.rs`, the list generated
-//! from the ASN.1 object sets, which the `inspect` feature reads too. Values
-//! are converted with `.into()`, so primitive values such as `u32` can be passed
-//! directly for generated newtypes.
-//!
-//! ```
-//! use oxirush_s1ap::{build_s1ap, s1ap::*};
-//!
-//! let pdu = build_s1ap!(IGNORE UEContextReleaseRequest,
-//!     REJECT MME_UE_S1AP_ID(1u32),
-//!     REJECT eNB_UE_S1AP_ID(7u32),
-//!     IGNORE Cause(Cause::radioNetwork(CauseRadioNetwork::user_inactivity)),
-//! )?;
-//! assert_eq!(pdu.kind(), S1apPduKind::UEContextReleaseRequest);
-//! # Ok::<(), oxirush_s1ap::Error>(())
-//! ```
-//!
-//! The macro gives a `Result`. A value that does not encode, as an integer outside
-//! its constraint, is an [`Error`](crate::Error) of the kind `Encode`, and no panic.
-//!
-//! The arguments: the criticality of the PDU, `REJECT`, `IGNORE` or `NOTIFY`, or none,
-//! then the name of the type of the message, which gives the direction and the
-//! procedure code, then each IE as its criticality, or none, and its name with its
-//! value: `REJECT MME_UE_S1AP_ID(1u32)`.
-//!
-//! A criticality that is left out is the one that the specification assigns: that of
-//! the procedure for the PDU, which is [`Message::CRITICALITY`](crate::Message) of its
-//! message, and that of the object set of the message for an IE. An IE that the set does
-//! not have has none, and is an error of the kind `Argument`.
-//!
-//! ```
-//! use oxirush_s1ap::{Message, build_s1ap, s1ap::*};
-//!
-//! let pdu = build_s1ap!(UEContextReleaseRequest,
-//!     MME_UE_S1AP_ID(1u32),
-//!     eNB_UE_S1AP_ID(7u32),
-//!     Cause(Cause::radioNetwork(CauseRadioNetwork::user_inactivity)),
-//! )?;
-//! assert_eq!(pdu.criticality(), UEContextReleaseRequest::CRITICALITY);
-//! assert!(pdu.check()?.is_empty());
-//! # Ok::<(), oxirush_s1ap::Error>(())
-//! ```
-//!
-//! ## One IE: `Ie::field` and `Ie::field_of`
-//!
-//! The marker type of an IE builds the entry of a container that holds it, for an IE
-//! that a message has on a condition or that is built apart: with a criticality, or
-//! with the one that the object set of a message or of a transfer assigns it.
-//!
-//! ```
-//! use oxirush_s1ap::{Ie, ie, s1ap::*};
-//!
-//! let ie = ie::MME_UE_S1AP_ID::field(Criticality::Reject, 1u32)?;
-//! assert_eq!(ie.criticality, Criticality::Reject);
-//! let ie = ie::MME_UE_S1AP_ID::field_of::<UEContextReleaseRequest>(1u32)?;
-//! assert_eq!(ie.criticality, Criticality::Reject);
-//! # Ok::<(), oxirush_s1ap::Error>(())
-//! ```
-//!
-//! IEs are named after their `id-` constant. The name of a type is an alias
-//! only for the one IE of that type: id-eNB-UE-S1AP-ID is `eNB_UE_S1AP_ID` and
-//! `ENBUES1APID`. The type of both id-GUMMEI-ID and id-SourceMME-GUMMEI is
-//! addressed by the IE names.
+//! The name of its type can be different. For example, the type of the IE
+//! `SourceMME_GUMMEI` is `GUMMEI`:
 //!
 //! ```
 //! use oxirush_s1ap::{Ie, ie, s1ap::*};
@@ -81,6 +23,8 @@
 //! }
 //! ```
 //!
+//! The name of the type does not compile here:
+//!
 //! ```compile_fail
 //! use oxirush_s1ap::{Ie, ie, s1ap::*};
 //!
@@ -89,128 +33,108 @@
 //! }
 //! ```
 //!
-//! # Extraction macro
+//! # Build one IE
 //!
-//! ## `extract_s1ap_ies!` — extract IEs from a decoded S1AP message
-//!
-//! The macro iterates through `protocol_ies`, matches generated ASN.1 IE IDs,
-//! and APER-decodes each matching open type into its concrete generated type.
-//! A `req` field is the value, and an `opt` or a `lax` field an `Option` of it:
-//!
-//! | The IE | A `req` field | An `opt` field | A `lax` field |
-//! |--------|---------------|----------------|---------------|
-//! | is in the message | the value | `Some` of the value | `Some` of the value |
-//! | is not in the message | an error of the kind `MissingIe` | `None` | `None` |
-//! | is there and does not decode | an error of the kind `UndecodableIe` | the same error | `None` |
-//!
-//! Which kind a field is says what the receiver does without the IE:
-//!
-//! - `req`: it cannot go on. The IE is one that the message always has, or one that
-//!   the handling needs.
-//! - `opt`: it goes on without an IE that was not sent, and not with one that it
-//!   could not read.
-//! - `lax`: it goes on as if the IE had not been received, whether it was not sent
-//!   or was not read: the field takes the IE if it decodes.
-//!
-//! A `lax` field is for an IE that the receiver may ignore. TS 36.413 clause 10.3.4.2
-//! has a receiver ignore the content of an IE that it does not comprehend and that
-//! was received with the criticality `ignore`, and go on as if the IE had not been
-//! received. With `notify` it does the same and reports the IE, and with `reject`
-//! it rejects the procedure. The macro does not look at the criticality of an IE:
-//! the caller reads it in `protocol_ies`, and takes with `lax` what it may ignore.
-//!
-//! The error is that of the enclosing function, which returns a `Result` whose
-//! error is [`Error`](crate::Error) or has a `From` of it, as
-//! `Box<dyn std::error::Error>` does: the macro converts the error as `?`
-//! converts one. A call with `lax` fields alone has no error, and its function
-//! returns what it likes. Without `=> expression`, extraction uses `binding.0`,
-//! which unwraps the usual single-field generated newtype.
-//!
-//! What a field holds of octets is borrowed from the message: a NAS-PDU is a slice of
-//! the PDU, and is not copied. A value that outlives the message is made with
-//! `into_owned()`, or copied as the example below copies its NAS-PDU.
+//! `field` takes the criticality. `field_of` uses the criticality that the specification
+//! gives the IE in a message:
 //!
 //! ```
-//! use oxirush_s1ap::{Error, ErrorKind, Ie, extract_s1ap_ies, ie, s1ap::*};
+//! use oxirush_s1ap::{Ie, ie, s1ap::*};
 //!
-//! fn handle(msg: &UplinkNASTransport) -> Result<Vec<u8>, Error> {
-//!     extract_s1ap_ies!(msg, UplinkNASTransport,
-//!         req mme_id: u32 = MME_UE_S1AP_ID(id),
-//!         req nas_pdu: Vec<u8> = NAS_PDU(pdu) => pdu.0.to_vec(),
-//!         opt enb_id: u32 = eNB_UE_S1AP_ID(id),
-//!     );
-//!     let _ = (mme_id, enb_id);
-//!     Ok(nas_pdu)
-//! }
-//!
-//! let mut message = UplinkNASTransport { protocol_ies: ProtocolIEContainer(vec![
-//!     ie::MME_UE_S1AP_ID::field(Criticality::Reject, 1u32)?,
-//!     ie::NAS_PDU::field(Criticality::Reject, vec![0x07, 0x6a])?,
-//! ]) };
-//! assert_eq!(handle(&message)?, [0x07, 0x6a]);
-//!
-//! // Without the NAS-PDU, which a field requires
-//! message.protocol_ies.0.pop();
-//! assert_eq!(handle(&message).unwrap_err().kind(), ErrorKind::MissingIe);
-//! # Ok::<(), Error>(())
+//! let ie = ie::MME_UE_S1AP_ID::field(Criticality::Reject, 1)?;
+//! assert_eq!(ie.criticality, Criticality::Reject);
+//! let ie = ie::MME_UE_S1AP_ID::field_of::<UEContextReleaseRequest>(1)?;
+//! assert_eq!(ie.criticality, Criticality::Reject);
+//! # Ok::<(), oxirush_s1ap::Error>(())
 //! ```
 //!
-//! ## `set_ie` — change one IE of a message
+//! # Change one IE
 //!
-//! `set_ie::<T>(value)` of a message or of a transfer makes `value` the value of the IE
-//! `T`, in its place and with its criticality, and says whether the message has it. It
-//! gives an error for a value that does not encode (`Encode`).
+//! A message has the methods `set_ie` and `put_ie`. A PDU has `put_ie`:
 //!
-//! When a message has the same IE twice, `extract_s1ap_ies!` reads the first and `set_ie`
-//! changes it. `check()` of the PDU reports the second as `Deviation::RepeatedIe`, and
-//! `ies::<T>()` of the message gives every one.
+//! | The message | `set_ie::<T>(value)` | `put_ie::<T>(value)` |
+//! |---|---|---|
+//! | has the IE | Changes the value, and returns `true` | Changes the value |
+//! | does not have the IE | Returns `false` | Adds the IE |
+//! | cannot have the IE, and does not have it | Returns `false` | Returns an error (`Argument`) |
+//!
+//! A changed IE keeps its criticality and its position. A new IE gets those of the
+//! specification. If the message has the IE twice, only the first one changes.
+//!
+//! Both return an error (`Encode`) if the value does not encode.
 //!
 //! ```
 //! use oxirush_s1ap::{Ie, ie, s1ap::*};
 //!
 //! let mut message = UplinkNASTransport { protocol_ies: ProtocolIEContainer(vec![
-//!     ie::MME_UE_S1AP_ID::field(Criticality::Reject, 1u32)?,
+//!     ie::MME_UE_S1AP_ID::field(Criticality::Reject, 1)?,
 //! ]) };
-//! assert_eq!(message.set_ie::<ie::MME_UE_S1AP_ID>(42u32), Ok(true));
+//! assert_eq!(message.set_ie::<ie::MME_UE_S1AP_ID>(42), Ok(true));
+//!
+//! // The message has no eNB UE S1AP ID
+//! assert_eq!(message.set_ie::<ie::eNB_UE_S1AP_ID>(7), Ok(false));
+//! message.put_ie::<ie::eNB_UE_S1AP_ID>(7)?;
+//! assert_eq!(message.protocol_ies.0.len(), 2);
 //! # Ok::<(), oxirush_s1ap::Error>(())
 //! ```
 
-/// Extract typed S1AP protocol IEs into `req`, `opt` and `lax` fields.
+/// Reads IEs into variables, by name.
 ///
-/// | The IE | A `req` field | An `opt` field | A `lax` field |
-/// |--------|---------------|----------------|---------------|
-/// | is in the message | the value | `Some` of the value | `Some` of the value |
-/// | is not in the message | an error of the kind `MissingIe` | `None` | `None` |
-/// | is there and does not decode | an error of the kind `UndecodableIe` | the same error | `None` |
+/// ```text
+/// extract_s1ap_ies!(source, Message,
+///     KEYWORD variable: Type = IE_NAME(value),
+///     KEYWORD variable: Type = IE_NAME(value) => expression,
+/// );
+/// ```
 ///
-/// The enclosing function returns the error, converted as `?` converts one. An `opt`
-/// field is `None` only when its IE is not in the message. A `lax` field takes the IE
-/// if it decodes, and is `None` otherwise: it is for an IE that the receiver may
-/// ignore, as TS 36.413 clause 10.3.4.2 has it ignore one that it does not comprehend
-/// and that was received with the criticality `ignore`. The macro does not look at
-/// the criticality, which the caller reads in `protocol_ies`. A call with `lax`
-/// fields alone has no error, and its function need not return a `Result`.
+/// `source` is a PDU or a message. `Message` is the type of the message. Each line reads
+/// one IE:
 ///
-/// A character string is checked when it is decoded: a name with a character that a
-/// PrintableString does not have, as `_` or `@`, does not decode, where a decoder
-/// that does not check its alphabet reads it. Such a name is an error for an `opt`
-/// field and `None` for a `lax` one.
+/// - Without `=>`, `Type` is the type of the IE. If that type wraps one value, the type
+///   of the value works too, such as `u32` for an identifier.
+/// - With `=>`, the variable is the result of the expression.
 ///
-/// A field has the type of the IE, or the type of the one value that the IE is a name
-/// for, as a number for an identifier. After `=>` comes an expression of the value of
-/// the IE, which the field is then.
+/// The keyword says what happens if the IE is missing or wrong:
 ///
-/// The IEs are read in one pass over the IEs of the message, which stops once each that
-/// a field asks for is found, and only those are decoded. A PDU is taken too,
-/// as the message that it holds, without `decode_value` first: the octets of its message
-/// are read where they are, and a PDU of another message is an error of the kind
-/// `WrongMessage` for a `req` and an `opt` field, as octets that are no container of
-/// protocol IEs are an error of the kind `Decode`; `lax` fields are then `None`.
+/// | Keyword | Variable | The IE is missing | The IE does not decode |
+/// |---|---|---|---|
+/// | `req` | `Type` | Error `MissingIe` | Error `UndecodableIe` |
+/// | `opt` | `Option<Type>` | `None` | Error `UndecodableIe` |
+/// | `lax` | `Option<Type>` | `None` | `None` |
 ///
-/// When the message has the IE twice, the field is the first one, which is the one
-/// that `set_ie` changes, and the second is not decoded. `check()` of the PDU
-/// reports it as `Deviation::RepeatedIe`, and `ies::<T>()` of the message gives every
-/// one.
+/// Use `lax` for best-effort reads such as a trace summary. The macro does
+/// not check criticality or report a discarded IE. A receiver must check the
+/// whole PDU before deciding whether to ignore an IE, reject the message or
+/// notify the sender (TS 36.413 §§10.2–10.3).
+///
+/// An [`ErrorKind::Limit`](crate::ErrorKind::Limit) reports a local decoder
+/// limit. With `lax` this error also becomes `None`.
+///
+/// An IE that the message cannot have does not compile. The method `ie` of a PDU or a message
+/// reads one.
+///
+/// Only the IEs in the call are decoded. If the message has an IE twice, the variable
+/// has the first one. `ies` of the message returns all of them.
+///
+/// A value borrows its octets from the source. Call `into_owned()` to keep it longer.
+///
+/// # Errors
+///
+/// The macro returns an error from the enclosing function, as `?` does. The function
+/// must return a `Result` whose error implements `From<Error>`.
+///
+/// If every keyword is `lax`, there is no error, and the function can return anything.
+/// With another message, every variable is then `None`: look at `kind()` first.
+///
+/// - `MissingIe`: an IE with `req` is missing.
+/// - `UndecodableIe`: an IE with `req` or `opt` does not decode.
+/// - `WrongMessage`: the PDU has another message.
+/// - `Decode`: the list of IEs cannot be read, for example because the octets end too
+///   early.
+///
+/// [`Error::ie`](crate::Error::ie) returns the IE.
+///
+/// # Examples
 ///
 /// ```
 /// use oxirush_s1ap::{Error, build_s1ap, extract_s1ap_ies, s1ap::*};
@@ -218,27 +142,27 @@
 /// fn released(pdu: &S1APPDU<'_>) -> Result<(u32, bool, Option<GWContextReleaseIndication>), Error> {
 ///     let message: UEContextReleaseRequest = pdu.decode_value()?;
 ///     extract_s1ap_ies!(message, UEContextReleaseRequest,
-///         // The one value that the IE is a name for
+///         // The number in the identifier
 ///         req mme: u32 = MME_UE_S1AP_ID(id),
-///         // An expression of the value after `=>`, which the field is
+///         // The result of an expression
 ///         req inactive: bool = Cause(cause) =>
 ///             cause == Cause::radioNetwork(CauseRadioNetwork::user_inactivity),
-///         // An IE that the message may not have
+///         // An optional IE
 ///         opt gateway: GWContextReleaseIndication = GWContextReleaseIndication(indication),
 ///     );
 ///     Ok((mme, inactive, gateway))
 /// }
 ///
-/// let pdu = build_s1ap!(IGNORE UEContextReleaseRequest,
-///     REJECT MME_UE_S1AP_ID(1u32),
-///     REJECT eNB_UE_S1AP_ID(7u32),
-///     IGNORE Cause(Cause::radioNetwork(CauseRadioNetwork::user_inactivity)),
+/// let pdu = build_s1ap!(UEContextReleaseRequest,
+///     MME_UE_S1AP_ID(1),
+///     eNB_UE_S1AP_ID(7),
+///     Cause(CauseRadioNetwork::user_inactivity),
 /// )?;
 /// assert_eq!(released(&pdu)?, (1, true, None));
 /// # Ok::<(), Error>(())
 /// ```
 ///
-/// A `lax` field, on a message whose Cause decodes and on one whose Cause does not:
+/// A `lax` variable is `None` if the IE is wrong:
 ///
 /// ```
 /// # use std::fmt::Write as _;
@@ -246,7 +170,7 @@
 /// # macro_rules! println { ($($argument:tt)*) => { writeln!(printed, $($argument)*).unwrap() } }
 /// use oxirush_s1ap::{extract_s1ap_ies, s1ap::*};
 ///
-/// // The cause of a request, when it has one that is read
+/// // Returns the cause, if the message has one that decodes
 /// fn cause(request: &UEContextReleaseRequest) -> Option<Cause> {
 ///     extract_s1ap_ies!(request, UEContextReleaseRequest,
 ///         lax cause: Cause = Cause(value),
@@ -254,7 +178,7 @@
 ///     cause
 /// }
 ///
-/// // A UE CONTEXT RELEASE REQUEST, then the same with an octet of its Cause spoiled
+/// // A UE CONTEXT RELEASE REQUEST, then the same message with a wrong Cause
 /// for octets in [
 ///     "0012401500000300000002002a000800020007000240020280",
 ///     "0012401500000300000002002a000800020007000240027280",
@@ -271,6 +195,47 @@
 /// Some(radioNetwork(user_inactivity))
 /// None
 /// ```
+///
+/// A message without an IE that `req` reads:
+///
+/// ```
+/// use oxirush_s1ap::{Error, ErrorKind, Ie, extract_s1ap_ies, ie, s1ap::*};
+///
+/// fn handle(msg: &UplinkNASTransport) -> Result<Vec<u8>, Error> {
+///     extract_s1ap_ies!(msg, UplinkNASTransport,
+///         req mme_id: u32 = MME_UE_S1AP_ID(id),
+///         req nas_pdu: Vec<u8> = NAS_PDU(pdu) => pdu.0.to_vec(),
+///         opt enb_id: u32 = eNB_UE_S1AP_ID(id),
+///     );
+///     let _ = (mme_id, enb_id);
+///     Ok(nas_pdu)
+/// }
+///
+/// // A partial message for testing field extraction only.
+/// let mut message = UplinkNASTransport { protocol_ies: ProtocolIEContainer(vec![
+///     ie::MME_UE_S1AP_ID::field(Criticality::Reject, 1)?,
+///     ie::NAS_PDU::field(Criticality::Reject, vec![0x07, 0x6a])?,
+/// ]) };
+/// assert_eq!(handle(&message)?, [0x07, 0x6a]);
+///
+/// // Without the NAS-PDU
+/// message.protocol_ies.0.pop();
+/// assert_eq!(handle(&message).unwrap_err().kind(), ErrorKind::MissingIe);
+/// # Ok::<(), Error>(())
+/// ```
+///
+/// This does not compile, because a UE CONTEXT RELEASE REQUEST cannot have this IE:
+///
+/// ```compile_fail
+/// use oxirush_s1ap::{Error, extract_s1ap_ies, s1ap::*};
+///
+/// fn time_to_wait(pdu: &S1APPDU<'_>) -> Result<Option<TimeToWait>, Error> {
+///     extract_s1ap_ies!(pdu, UEContextReleaseRequest,
+///         opt wait: TimeToWait = TimeToWait(wait),
+///     );
+///     Ok(wait)
+/// }
+/// ```
 #[macro_export]
 macro_rules! extract_s1ap_ies {
     ($($arguments:tt)*) => {
@@ -278,26 +243,93 @@ macro_rules! extract_s1ap_ies {
     };
 }
 
-/// Build a complete `S1APPDU` from a direction, procedure, message, and IEs.
+/// Builds a PDU from the names and the values of its IEs.
 ///
-/// Gives a `Result<S1APPDU<'static>, Error>`: a value that does not encode into its open type,
-/// such as an integer outside its constraint, is an error of the kind `Encode`. A
-/// criticality that a call leaves out is the one that the specification assigns: that of
-/// the procedure for the PDU, and that of the object set of the message for an IE, which
-/// an IE that the set does not have has not: an error of the kind `Argument`.
+/// ```text
+/// build_s1ap!(Message,
+///     IE_NAME(value),
+///     OPT IE_NAME(option),
+///     IGNORE IE_NAME(value),
+/// )
+/// ```
+///
+/// `Message` is the type of the message. It gives the PDU its procedure code and its
+/// direction. The macro returns a `Result<S1APPDU<'static>, Error>`.
+///
+/// | Write | To |
+/// |---|---|
+/// | `Name(value)` | Add an IE with the criticality of the specification |
+/// | `OPT Name(option)` | Add an IE if the `Option` has a value |
+/// | `REJECT`, `IGNORE` or `NOTIFY` before an IE | Add the IE with this criticality |
+/// | `REJECT`, `IGNORE` or `NOTIFY` before the message | Give the PDU this criticality |
+///
+/// A value is converted with `into()`: write a number, a text, a `Vec` for a list, or the
+/// value of one alternative for a CHOICE.
+///
+/// The IEs are in the order of the call. An IE that the message cannot have does not
+/// compile without a criticality. If you write one, `check()` reports the IE.
+///
+/// # Errors
+///
+/// `Encode`: a value does not encode, such as an integer outside its constraint.
+///
+/// A value outside a constraint with an extension marker, such as the length of a name, is
+/// not an error: `check()` reports it.
+///
+/// # Examples
 ///
 /// ```
 /// use oxirush_s1ap::{build_s1ap, s1ap::*};
 ///
-/// // The direction, the procedure and the message, then each IE: the criticalities
-/// // are those of the specification, or written before what they are of
 /// let pdu = build_s1ap!(UEContextReleaseRequest,
-///     MME_UE_S1AP_ID(42u32),
-///     eNB_UE_S1AP_ID(7u32),
-///     IGNORE Cause(Cause::radioNetwork(CauseRadioNetwork::user_inactivity)),
+///     MME_UE_S1AP_ID(42),
+///     eNB_UE_S1AP_ID(7),
+///     Cause(CauseRadioNetwork::user_inactivity),
 /// )?;
+/// // The PDU and each IE have the criticality of the specification
+/// assert!(pdu.check()?.is_empty());
 /// assert_eq!(hex::encode(pdu.encode()?), "0012401500000300000002002a000800020007000240020280");
 /// # Ok::<(), oxirush_s1ap::Error>(())
+/// ```
+///
+/// With a criticality for the PDU and for each IE:
+///
+/// ```
+/// use oxirush_s1ap::{build_s1ap, s1ap::*};
+///
+/// let pdu = build_s1ap!(IGNORE UEContextReleaseRequest,
+///     REJECT MME_UE_S1AP_ID(1),
+///     REJECT eNB_UE_S1AP_ID(7),
+///     IGNORE Cause(CauseRadioNetwork::user_inactivity),
+/// )?;
+/// assert_eq!(pdu.kind(), S1apPduKind::UEContextReleaseRequest);
+/// # Ok::<(), oxirush_s1ap::Error>(())
+/// ```
+///
+/// An IE that is there only if the option has a value:
+///
+/// ```
+/// use oxirush_s1ap::{Error, build_s1ap, ie, s1ap::*};
+///
+/// fn error_indication(enb_id: Option<u32>, cause: Cause) -> Result<S1APPDU<'static>, Error> {
+///     build_s1ap!(ErrorIndication,
+///         OPT eNB_UE_S1AP_ID(enb_id),
+///         Cause(cause),
+///     )
+/// }
+///
+/// let cause = Cause::misc(CauseMisc::unspecified);
+/// assert!(error_indication(None, cause.clone())?.ie::<ie::eNB_UE_S1AP_ID>().is_none());
+/// assert!(error_indication(Some(7), cause)?.ie::<ie::eNB_UE_S1AP_ID>().is_some());
+/// # Ok::<(), Error>(())
+/// ```
+///
+/// This does not compile, because a UE CONTEXT RELEASE REQUEST cannot have this IE:
+///
+/// ```compile_fail
+/// use oxirush_s1ap::{build_s1ap, s1ap::*};
+///
+/// let pdu = build_s1ap!(UEContextReleaseRequest, TimeToWait(TimeToWait::v10s));
 /// ```
 #[macro_export]
 macro_rules! build_s1ap {

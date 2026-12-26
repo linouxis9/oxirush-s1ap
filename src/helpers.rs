@@ -1,49 +1,43 @@
-//! Convenience helpers for building common S1AP types.
-//!
-//! These helpers cover PLMN/TBCD encoding, E-UTRAN identifiers, security
-//! bit strings, and common MME/eNB identities used by S1AP consumers, and the
-//! seconds of a Time to Wait ([`TimeToWait::seconds`]).
-//!
-//! None of them panics. One that takes a number for a field of a fixed size
-//! gives an [`Error`] of the kind `Argument` for a number that does not fit,
-//! and cuts none short.
+//! Create the identities, addresses and capabilities that many messages contain.
 //!
 //! ```
 //! # use std::fmt::Write as _;
 //! # let mut printed = String::new();
 //! # macro_rules! println { ($($argument:tt)*) => { writeln!(printed, $($argument)*).unwrap() } }
 //! use oxirush_s1ap::helpers::*;
-//! use oxirush_s1ap::{Bits, s1ap::ENBID};
+//! use oxirush_s1ap::{Bits, s1ap::{ENBID, TransportLayerAddress}};
 //!
-//! // A PLMN from its MCC and its MNC, and what is identified within it
+//! // A PLMN, and identities in it
 //! let network = plmn("208", "93").unwrap();
 //! let mme = gummei(network, 1, 1); // group, code
 //! let tracking_area = tai(network, [0x00, 0x01]); // TAC
 //! let enb = ENBID::macroENB_ID(Bits::new(0x12345, 20).unwrap());
 //! let cell = eutran_cgi(network, &enb, 7).unwrap(); // eNB, cell
 //!
-//! // A bit string from octets, and the algorithms of a UE: the value of its
-//! // NAS UE network capability IE
+//! // A bit string from octets, and the algorithms of a UE from its NAS message
 //! let algorithm_mask = oxirush_s1ap::BitString::from([0xe0]);
 //! let capabilities = ue_security_capabilities(&[0xf0, 0xf0]);
 //!
-//! // What is no MCC, and a cell that does not fit in the 8 bits after a macro eNB ID
+//! // An IP address. IPv6 works too, and a pair of both
+//! let address = std::net::Ipv4Addr::new(10, 0, 0, 1);
+//! let held = TransportLayerAddress::from(address);
+//! assert_eq!(held.ip_addresses(), (Some(address), None));
+//!
+//! // Wrong values: an MCC of 2 digits, and a cell number of 9 bits
 //! println!("{}", plmn("20", "93").unwrap_err());
 //! println!("{}", eutran_cgi(network, &enb, 0x100).unwrap_err());
 //! # assert_eq!(printed, r##"invalid mcc: expected 3 digits, found 2
-//! # the cell of the eNB 256 does not fit in 8 bits
+//! # the cell number 256 does not fit in 8 bits
 //! # "##);
 //! ```
 //!
 //! ```text
 //! invalid mcc: expected 3 digits, found 2
-//! the cell of the eNB 256 does not fit in 8 bits
+//! the cell number 256 does not fit in 8 bits
 //! ```
 //!
-//! A PLMN identity has its digits in the order of TS 36.413 clause 9.2.3.8:
-//! `plmn("310", "410")` is the octets `13 40 01`, where a NAS message has
-//! `13 00 14`. The `Plmn` of [`identity`](crate::identity) reads the MCC and the
-//! MNC of a PLMN identity.
+//! A PLMN has another order of digits than in NAS. `plmn("310", "410")` is the octets
+//! `13 40 01` here (TS 36.413 §9.2.3.8), and `13 00 14` in NAS.
 
 use oxirush_aper::{BitString, Bits};
 use oxirush_utils::identity::Plmn;
@@ -51,13 +45,15 @@ use oxirush_utils::identity::Plmn;
 use crate::s1ap::*;
 use crate::{Error, ErrorKind};
 
-/// The PLMN identity of an MCC and an MNC, in the order of TS 36.413 clause 9.2.3.8:
-/// `plmn("310", "410")` is `13 40 01`, and `plmn("208", "93")` is `02 f8 39`. The
-/// `Plmn` of oxirush-utils converts to and from a `PLMNidentity`, and reads its MCC and
-/// its MNC.
+/// Creates the identity of a network (PLMN) from its MCC and its MNC.
 ///
-/// An error of the kind `Argument` unless `mcc` is three decimal digits and `mnc` two
-/// or three.
+/// To get the MCC and the MNC back, use [`Plmn`].
+///
+/// # Errors
+///
+/// `Argument`: `mcc` does not have 3 decimal digits, or `mnc` does not have 2 or 3.
+///
+/// # Examples
 ///
 /// ```
 /// use oxirush_s1ap::helpers::plmn;
@@ -75,7 +71,9 @@ pub fn plmn(mcc: &str, mnc: &str) -> Result<PLMNidentity, Error> {
     Ok(PLMNidentity::from(plmn))
 }
 
-/// Build a Globally Unique MME Identifier: a PLMN, an MME Group ID and an MME Code.
+/// Creates the identity of an MME (GUMMEI).
+///
+/// # Examples
 ///
 /// ```
 /// use oxirush_s1ap::helpers::{gummei, plmn};
@@ -94,7 +92,9 @@ pub fn gummei(plmn_identity: PLMNidentity, mme_group_id: u16, mme_code: u8) -> G
     }
 }
 
-/// Build an LTE Tracking Area Identity: a PLMN and the two octets of a TAC.
+/// Creates the identity of a tracking area (TAI) from its PLMN and its code (TAC).
+///
+/// # Examples
 ///
 /// ```
 /// use oxirush_s1ap::helpers::{plmn, tai};
@@ -113,20 +113,23 @@ pub fn tai(plmn_identity: PLMNidentity, tac: [u8; 2]) -> TAI {
     }
 }
 
-/// Builds an E-UTRAN Cell Global Identifier from an eNB ID and a cell number.
+/// Creates the identity of an LTE cell from its eNB and its number.
 ///
-/// The eNB ID occupies the high bits of the 28-bit cell identity (TS 36.413 §§9.2.1.37–38).
+/// An E-UTRAN cell identity has 28 bits: the eNB ID, then the cell number.
 ///
-/// | eNB ID | Width in bits | Cell numbers |
+/// | eNB ID | Its length | Bits for the cell number |
 /// |---|---|---|
-/// | Macro | 20 | 0–255 |
+/// | Macro | 20 | 8 |
 /// | Home | 28 | 0 |
-/// | Short macro | 18 | 0–1023 |
-/// | Long macro | 21 | 0–127 |
+/// | Short macro | 18 | 10 |
+/// | Long macro | 21 | 7 |
 ///
 /// # Errors
 ///
-/// Returns [`ErrorKind::Argument`] if the eNB ID has the wrong width or the cell number is out of range.
+/// `Argument`:
+///
+/// - `enb_id` does not have the length of its kind.
+/// - `cell_id` does not fit in the other bits.
 ///
 /// # Examples
 ///
@@ -134,14 +137,14 @@ pub fn tai(plmn_identity: PLMNidentity, tac: [u8; 2]) -> TAI {
 /// use oxirush_s1ap::helpers::{eutran_cgi, plmn};
 /// use oxirush_s1ap::{Bits, s1ap::ENBID};
 ///
-/// // Cell 1 of the macro eNB 0x12345, of 20 bits: 8 bits are left for the cell
+/// // Cell 1 of the macro eNB 0x12345
 /// let enb = ENBID::macroENB_ID(Bits::new(0x12345, 20)?);
 /// let cell = eutran_cgi(plmn("208", "93")?, &enb, 1)?;
 /// assert_eq!(cell.cell_id.0.value(), 0x1234_501);
 ///
-/// // A cell of 9 bits beside a macro eNB ID
+/// // A cell number of 9 bits
 /// let error = eutran_cgi(plmn("208", "93")?, &enb, 0x100).unwrap_err();
-/// assert_eq!(error.to_string(), "the cell of the eNB 256 does not fit in 8 bits");
+/// assert_eq!(error.to_string(), "the cell number 256 does not fit in 8 bits");
 /// # Ok::<(), oxirush_s1ap::Error>(())
 /// ```
 pub fn eutran_cgi(
@@ -165,7 +168,7 @@ pub fn eutran_cgi(
     if cell_id >= 1 << cell_bits {
         return Err(Error::new(
             ErrorKind::Argument,
-            format!("the cell of the eNB {cell_id} does not fit in {cell_bits} bits"),
+            format!("the cell number {cell_id} does not fit in {cell_bits} bits"),
         ));
     }
     let eci = (id.value() << cell_bits) | u64::from(cell_id);
@@ -176,20 +179,25 @@ pub fn eutran_cgi(
     })
 }
 
-/// Build the UE Security Capabilities of a UE from the value of its NAS UE
-/// network capability IE (TS 24.301 §9.9.3.34), whose first two octets are
-/// its EPS encryption and integrity algorithms.
+/// Creates the security capabilities of a UE from its NAS message.
 ///
-/// A NAS octet leads with EEA0 or EIA0, which an S1AP bitmap leaves out: bits
-/// 7 to 1 of the octet are the first to seventh bits of the bitmap, which
-/// starts at 128-EEA1 or 128-EIA1 (TS 36.413 §9.2.1.40). An octet that the
-/// value does not have gives a bitmap of no algorithm. Each bitmap has sixteen
-/// bits.
+/// `nas` is the value of the NAS IE "UE network capability" (TS 24.301 §9.9.3.34),
+/// without its header. Two octets are read, each with the algorithms 0 to 7:
+///
+/// | Octet | Algorithms |
+/// |---|---|
+/// | 1 | EPS encryption (EEA) |
+/// | 2 | EPS integrity (EIA) |
+///
+/// A missing octet gives a zero mask. Validate the NAS IE separately.
+/// The result omits algorithm 0 because S1AP assigns it no bit (TS 36.413 §9.2.1.40).
+///
+/// # Examples
 ///
 /// ```
 /// use oxirush_s1ap::helpers::ue_security_capabilities;
 ///
-/// // EEA0 to 128-EEA3 and EIA0 to 128-EIA3, then the UMTS algorithms
+/// // The algorithms 0 to 3 of each kind, then two octets that are not read
 /// let capabilities = ue_security_capabilities(&[0xf0, 0xf0, 0x80, 0x80]);
 /// assert_eq!(capabilities.encryption_algorithms.0.as_octets(), [0xe0, 0x00]);
 /// assert_eq!(capabilities.integrity_protection_algorithms.0.as_octets(), [0xe0, 0x00]);
@@ -204,9 +212,12 @@ pub fn ue_security_capabilities(nas: &[u8]) -> UESecurityCapabilities<'static> {
 }
 
 impl TimeToWait {
-    /// The time that the node is to wait at least before it starts the procedure again,
-    /// in seconds (TS 36.413 clause 9.2.1.61): that of an S1 SETUP FAILURE, an ENB
-    /// CONFIGURATION UPDATE FAILURE or an MME CONFIGURATION UPDATE FAILURE.
+    /// Returns the time in seconds.
+    ///
+    /// After a failure with this IE, wait at least this long before you send the request
+    /// again (TS 36.413 §9.2.1.61).
+    ///
+    /// # Examples
     ///
     /// ```
     /// use oxirush_s1ap::s1ap::TimeToWait;

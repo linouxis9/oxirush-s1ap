@@ -17,7 +17,7 @@ fn main() -> Result<(), Error> {
     let pdu = build_s1ap!(REJECT InitialContextSetupResponse,
         IGNORE MME_UE_S1AP_ID(mme_ue_id),
         IGNORE eNB_UE_S1AP_ID(enb_ue_id),
-        IGNORE E_RABSetupListCtxtSURes(erab_setup_list()),
+        IGNORE E_RABSetupListCtxtSURes(erab_setup_list()?),
     )?;
 
     println!("=== 1. InitialContextSetupResponse ===");
@@ -99,7 +99,7 @@ fn main() -> Result<(), Error> {
         IGNORE MME_UE_S1AP_ID(mme_ue_id),
         IGNORE eNB_UE_S1AP_ID(enb_ue_id),
 
-        IGNORE E_RABAdmittedList(erab_admitted_list()),
+        IGNORE E_RABAdmittedList(erab_admitted_list()?),
         REJECT Target_ToSource_TransparentContainer(oxirush_s1ap::encode(&response)?),
     )?;
 
@@ -129,28 +129,20 @@ fn main() -> Result<(), Error> {
     Ok(())
 }
 
-fn erab_setup_list() -> ERABSetupListCtxtSURes<'static> {
+fn erab_setup_list() -> Result<ERABSetupListCtxtSURes<'static>, Error> {
     let item = ERABSetupItemCtxtSURes {
         e_rab_id: ERABID(5),
-        transport_layer_address: TransportLayerAddress([10, 0, 0, 2].into()),
+        transport_layer_address: std::net::Ipv4Addr::new(10, 0, 0, 2).into(),
         gtp_teid: GTPTEID::from([0, 0, 0, 2]),
         ie_extensions: None,
     };
-
-    // An item of the list is an IE itself, alone in its container.
-    ERABSetupListCtxtSURes(vec![ProtocolIEField {
-        id: ID_E_RABSETUP_ITEM_CTXT_SURES,
-        criticality: Criticality::Ignore,
-        value: oxirush_s1ap::encode(&item)
-            .expect("encode E-RAB setup item")
-            .into(),
-    }])
+    ERABSetupListCtxtSURes::from_items([item])
 }
 
-fn erab_admitted_list() -> ERABAdmittedList<'static> {
+fn erab_admitted_list() -> Result<ERABAdmittedList<'static>, Error> {
     let item = ERABAdmittedItem {
         e_rab_id: ERABID(5),
-        transport_layer_address: TransportLayerAddress([10, 0, 0, 3].into()),
+        transport_layer_address: std::net::Ipv4Addr::new(10, 0, 0, 3).into(),
         gtp_teid: GTPTEID::from([0, 0, 0, 3]),
         dl_transport_layer_address: None,
         dl_gtp_teid: None,
@@ -158,14 +150,7 @@ fn erab_admitted_list() -> ERABAdmittedList<'static> {
         ul_gtp_teid: None,
         ie_extensions: None,
     };
-
-    ERABAdmittedList(vec![ProtocolIEField {
-        id: ID_E_RABADMITTED_ITEM,
-        criticality: Criticality::Ignore,
-        value: oxirush_s1ap::encode(&item)
-            .expect("encode admitted E-RAB item")
-            .into(),
-    }])
+    ERABAdmittedList::from_items([item])
 }
 
 fn print_and_encode(pdu: &S1APPDU<'_>) -> Result<(), Error> {

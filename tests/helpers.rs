@@ -70,7 +70,7 @@ fn an_argument_that_a_helper_does_not_take_is_an_error_and_no_panic() {
     }
     assert_eq!(
         cut_short[0].to_string(),
-        "the cell of the eNB 256 does not fit in 8 bits"
+        "the cell number 256 does not fit in 8 bits"
     );
 
     // A TAC is two octets (clause 9.2.3.7), which the type of the argument says.
