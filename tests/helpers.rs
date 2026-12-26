@@ -137,32 +137,36 @@ fn a_plmn_identity_has_the_order_of_the_application_protocols() {
     }
 }
 
-/// Each alternative of an eNB ID of TS 36.413 clause 9.2.1.37 has its bits, the
-/// leftmost of the Cell Identity, and the cell the rest of the 28.
+/// TS 36.413 §§9.2.1.37–38 assign each eNB ID a fixed width in the 28-bit cell identity.
 #[test]
-fn each_enb_id_has_its_bits_and_the_cell_the_rest() {
+fn eutran_cgi_checks_the_width_of_each_enb_id_and_the_remaining_cell_bits() {
     let network = plmn("208", "93").unwrap();
-    for (enb, bits) in [
-        (ENBID::macroENB_ID as fn(Bits) -> ENBID, 20),
-        (ENBID::homeENB_ID, 28),
-        (ENBID::short_macroENB_ID, 18),
-        (ENBID::long_macroENB_ID, 21),
+    for (enb, bits, max_cell) in [
+        (ENBID::macroENB_ID as fn(Bits) -> ENBID, 20, 255),
+        (ENBID::homeENB_ID, 28, 0),
+        (ENBID::short_macroENB_ID, 18, 1023),
+        (ENBID::long_macroENB_ID, 21, 127),
     ] {
         let id = enb(Bits::new(1, bits).unwrap());
-        let cell = ((1u32 << (28 - bits)) - 1) as u16;
-        let cgi = eutran_cgi(network, &id, cell).unwrap();
-        assert_eq!(cgi.cell_id.0.value(), (1 << (28 - bits)) | u64::from(cell));
-        let beyond = u32::from(cell) + 1;
-        if let Ok(beyond) = u16::try_from(beyond) {
-            assert_eq!(
-                eutran_cgi(network, &id, beyond).unwrap_err().to_string(),
-                format!(
-                    "the cell of the eNB {beyond} does not fit in {} bits",
-                    28 - bits
-                )
-            );
+        let cgi = eutran_cgi(network, &id, max_cell).unwrap();
+        assert_eq!(
+            cgi.cell_id.0.value(),
+            (1 << (28 - bits)) | u64::from(max_cell)
+        );
+        let error = eutran_cgi(network, &id, max_cell + 1).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Argument);
+
+        for length in (0..=64).filter(|length| *length != bits) {
+            let error = eutran_cgi(network, &enb(Bits::low(1, length)), 0).unwrap_err();
+            assert_eq!(error.kind(), ErrorKind::Argument, "{length} bits");
         }
     }
+
+    let id = ENBID::macroENB_ID(Bits::new(1, 22).unwrap());
+    assert_eq!(
+        eutran_cgi(network, &id, 7).unwrap_err().to_string(),
+        "invalid macroENB-ID: expected 20 bits, found 22"
+    );
     // The 20-bit eNB ID and the 8-bit cell: a 28-bit cell identity, octet-aligned
     // after the PLMN (X.691 (02/2021) §16.10).
     let enb = ENBID::macroENB_ID(Bits::new(0x12345, 20).unwrap());

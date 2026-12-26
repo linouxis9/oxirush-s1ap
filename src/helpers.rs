@@ -51,17 +51,6 @@ use oxirush_utils::identity::Plmn;
 use crate::s1ap::*;
 use crate::{Error, ErrorKind};
 
-/// `value`, which is `what`, when it fits in `bits` bits.
-fn fits(what: &str, value: u64, bits: u32) -> Result<u64, Error> {
-    match bits >= 64 || value >> bits == 0 {
-        true => Ok(value),
-        false => Err(Error::new(
-            ErrorKind::Argument,
-            format!("{what} {value} does not fit in {bits} bits"),
-        )),
-    }
-}
-
 /// The PLMN identity of an MCC and an MNC, in the order of TS 36.413 clause 9.2.3.8:
 /// `plmn("310", "410")` is `13 40 01`, and `plmn("208", "93")` is `02 f8 39`. The
 /// `Plmn` of oxirush-utils converts to and from a `PLMNidentity`, and reads its MCC and
@@ -124,13 +113,22 @@ pub fn tai(plmn_identity: PLMNidentity, tac: [u8; 2]) -> TAI {
     }
 }
 
-/// Build an E-UTRAN Cell Global Identifier from an eNB ID and the cell that the rest of
-/// the 28 bits of the Cell Identity hold: the eNB ID is its leftmost bits, 20, 28, 18 or
-/// 21 as its alternative has them (TS 36.413 clauses 9.2.1.37 and 9.2.1.38), and a macro
-/// eNB ID leaves 8 bits for the cell, a home eNB ID none.
+/// Builds an E-UTRAN Cell Global Identifier from an eNB ID and a cell number.
 ///
-/// An error of the kind `Argument` for a cell that does not fit in the bits after the
-/// eNB ID.
+/// The eNB ID occupies the high bits of the 28-bit cell identity (TS 36.413 §§9.2.1.37–38).
+///
+/// | eNB ID | Width in bits | Cell numbers |
+/// |---|---|---|
+/// | Macro | 20 | 0–255 |
+/// | Home | 28 | 0 |
+/// | Short macro | 18 | 0–1023 |
+/// | Long macro | 21 | 0–127 |
+///
+/// # Errors
+///
+/// Returns [`ErrorKind::Argument`] if the eNB ID has the wrong width or the cell number is out of range.
+///
+/// # Examples
 ///
 /// ```
 /// use oxirush_s1ap::helpers::{eutran_cgi, plmn};
@@ -151,13 +149,26 @@ pub fn eutran_cgi(
     enb_id: &ENBID,
     cell_id: u16,
 ) -> Result<EUTRANCGI, Error> {
-    let (ENBID::macroENB_ID(id)
-    | ENBID::homeENB_ID(id)
-    | ENBID::short_macroENB_ID(id)
-    | ENBID::long_macroENB_ID(id)) = enb_id;
-    let bits = id.len() as u32;
-    let cell_id = fits("the cell of the eNB", cell_id.into(), 28 - bits)?;
-    let eci = (id.value() << (28 - bits)) | cell_id;
+    let (id, name, bits) = match enb_id {
+        ENBID::macroENB_ID(id) => (id, "macroENB-ID", 20),
+        ENBID::homeENB_ID(id) => (id, "homeENB-ID", 28),
+        ENBID::short_macroENB_ID(id) => (id, "short-macroENB-ID", 18),
+        ENBID::long_macroENB_ID(id) => (id, "long-macroENB-ID", 21),
+    };
+    if id.len() != bits {
+        return Err(Error::new(
+            ErrorKind::Argument,
+            format!("invalid {name}: expected {bits} bits, found {}", id.len()),
+        ));
+    }
+    let cell_bits = 28 - bits;
+    if cell_id >= 1 << cell_bits {
+        return Err(Error::new(
+            ErrorKind::Argument,
+            format!("the cell of the eNB {cell_id} does not fit in {cell_bits} bits"),
+        ));
+    }
+    let eci = (id.value() << cell_bits) | u64::from(cell_id);
     Ok(EUTRANCGI {
         plmn_identity,
         cell_id: CellIdentity(Bits::low(eci, 28)),

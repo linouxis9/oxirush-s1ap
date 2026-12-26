@@ -24,6 +24,11 @@ All notable changes to `oxirush-s1ap` are recorded here.
   an initiating message, as an UPLINK NAS TRANSPORT, answers none. It comes from
   oxirush-aper, and the generated files are the same.
 
+### Fixed
+
+- `helpers::eutran_cgi` rejects an eNB ID with the wrong bit length for its type.
+  A wrong length could produce a different cell identity or cause a panic.
+
 ### Changed
 
 - Decoding and encoding are faster. The number of instructions for the six PDUs of the
