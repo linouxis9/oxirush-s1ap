@@ -1,4 +1,5 @@
 /target/
+/build/target/
 /benches/target/
 /benches/dhat-heap.json
 Cargo.lock

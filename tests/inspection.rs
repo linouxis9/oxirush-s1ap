@@ -140,7 +140,7 @@ fn the_messages_of_the_fixtures_are_shown_and_written_by_name_to_any_depth() {
     };
     let mut connection = tree!({"UE-associatedLogicalS1-ConnectionItem": {"mME-UE-S1AP-ID": 1}});
     let error = written(&reset(&connection)).unwrap_err().to_string();
-    assert!(error.contains("Item says its \"criticality\""), "{error}");
+    assert!(error.contains("write the \"criticality\" of"), "{error}");
     connection["criticality"] = tree!("reject");
     let pdu = S1APPDU::from_tree(&reset(&connection)).unwrap();
     assert_eq!(pdu.to_tree(), reset(&connection));
@@ -604,6 +604,39 @@ fn the_identifiers_of_the_registry_are_the_constants_of_the_bindings() {
         procedures += 1;
     }
     assert!(procedures > 50, "{procedures}");
+}
+
+/// Without registered NGAP tables, the container still round-trips as raw bytes.
+#[test]
+fn the_octets_of_an_unregistered_container_are_written_as_they_are() {
+    use oxirush_aper::{inspect::message_in_one_pass, protocol::Pdu};
+
+    let ie = "Source-ToTarget-TransparentContainer";
+    let name = "SourceNGRANNode-ToTargetNGRANNode-TransparentContainer";
+    let pdu = S1APPDU::from_tree(
+        &oxirush_s1ap::tree!({"message": "HandoverRequired", "ies": [
+            {(ie): "0102"},
+        ]}),
+    )
+    .unwrap();
+    let mut tree = pdu.to_tree();
+    inspect::open(&mut tree, &format!("/s1ap/{ie}/{name}")).unwrap();
+    assert_eq!(tree["ies"][0][ie][name], oxirush_s1ap::tree!("0102"));
+    // The two forms of the octets. The message is written in one pass, and a debug build
+    // compares it with what the view of the tree writes.
+    for octets in [
+        oxirush_s1ap::tree!("0102"),
+        oxirush_s1ap::tree!({"octets": "0102"}),
+    ] {
+        tree["ies"][0][ie][name] = octets;
+        let message = message_in_one_pass(inspect::__tables(), &tree);
+        assert_eq!(
+            message.as_deref(),
+            Some(Pdu::value(&pdu).as_ref()),
+            "{tree}"
+        );
+        assert_eq!(S1APPDU::from_tree(&tree).unwrap(), pdu, "{tree}");
+    }
 }
 
 /// The handover container of NGAP that the IE may carry is written by the name of

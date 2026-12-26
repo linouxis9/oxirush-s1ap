@@ -13,6 +13,13 @@ All notable changes to `oxirush-s1ap` are recorded here.
 
 ### Added
 
+- Build typed lists of single containers with `from_items()` and read each item with
+  `items()`. The list determines each item's identifier and criticality.
+- `check()` reports deviations in lists and extension containers, including nested lists.
+  `answer()` returns the protocol cause and the rejection decision for the reported deviations.
+- The transport layer address converts to and from IPv4, IPv6 or a pair of both.
+  Use `ip_addresses()` to read the addresses.
+
 - `select_at()` and `set_at()` of `S1APPDU`, with the `inspect` feature: `select` and
   `set` of a path read once (`tree::Path`) in the tree of the PDU, which decode the IE of
   the message that the path names alone, with what it holds inside a transfer. `set_at`
@@ -26,12 +33,22 @@ All notable changes to `oxirush-s1ap` are recorded here.
 
 ### Fixed
 
+- A CHOICE extension now reports faults at their bit positions in the enclosing value.
+  Strict decoding rejects trailing data inside a short or long macro eNB ID.
+- `from_tree()` preserves the raw bytes of handover containers without registered NGAP tables.
+
 - The context setup example now carries the protected ATTACH ACCEPT and the UE's
   advertised algorithms. The S1 SETUP example considers all errors before replying.
 - `helpers::eutran_cgi` rejects an eNB ID with the wrong bit length for its type.
   A wrong length could produce a different cell identity or cause a panic.
 
 ### Changed
+
+- **Breaking.** `items()` reports an unexpected item with criticality `reject`.
+  Its iterator is now parameterized by the item IE.
+- **Breaking.** Build and extraction macros check IE membership at compile time.
+  Specify the criticality explicitly to construct an unexpected IE.
+- Trees omit the assigned criticality of an extension. They preserve any different criticality.
 
 - Decoding and encoding are faster. The number of instructions for the six PDUs of the
   benchmarks together, counted on x86-64:

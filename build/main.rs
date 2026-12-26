@@ -55,6 +55,11 @@ fn correct(mut resolved: String) -> Result<String> {
     // SIZE(1..maxnoofCellsineNB), which rasn-compiler both names `ECGIList`.
     // ECGI-List becomes `ECGI_List`, as its one user, the aggressoreCGI-List
     // of SynchronisationInformation, refers to it.
+    let warning_list = "    #[rasn(delegate, size(\"1..=65535\"))]\n    pub struct ECGIList(";
+    ensure!(
+        resolved.matches(warning_list).count() == 1,
+        "expected one ECGIList with a 65535-cell limit"
+    );
     let ecgi_list = "    #[rasn(delegate, size(\"1..=256\"), identifier = \"ECGI-List\")]\n    pub struct ECGIList(";
     ensure!(
         resolved.matches(ecgi_list).count() == 1,

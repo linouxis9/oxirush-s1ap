@@ -337,6 +337,7 @@ pub use oxirush_utils::identity;
 #[cfg(feature = "inspect")]
 pub use oxirush_utils::tree;
 
+pub use oxirush_aper::check::answer;
 pub use oxirush_aper::protocol::{Ie, Message};
 pub use oxirush_aper::{
     AsnType, BitString, Bits, Criticality, Decode, Direction, Encode, Error, ErrorKind, Fault,

@@ -195,3 +195,15 @@ fn pdu_encode_decode_round_trip() {
     );
     assert_eq!(decoded.direction(), oxirush_s1ap::Direction::Initiating);
 }
+
+/// The octets are the bits of TS 38.414 and TS 36.414: IPv4, then IPv6.
+#[test]
+fn an_ip_address_is_a_transport_layer_address() {
+    use std::net::{Ipv4Addr, Ipv6Addr};
+    let (v4, v6) = (Ipv4Addr::new(10, 0, 0, 1), Ipv6Addr::LOCALHOST);
+    let both = TransportLayerAddress::from((v4, v6));
+    assert_eq!(both.ip_addresses(), (Some(v4), Some(v6)));
+    // The extension bit and the length less one, 1 to 160, then the octets
+    let four = oxirush_s1ap::encode(&TransportLayerAddress::from(v4)).unwrap();
+    assert_eq!(four, [0x0f, 0x80, 10, 0, 0, 1]);
+}

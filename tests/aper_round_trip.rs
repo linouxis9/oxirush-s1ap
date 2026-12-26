@@ -135,6 +135,13 @@ fn each_ecgi_list_encodes_its_own_size_constraint() -> Result<(), Error> {
 
     let enb = ENBID::macroENB_ID(oxirush_s1ap::Bits::new(0x12345, 20)?);
     let cell = eutran_cgi(plmn("208", "93")?, &enb, 1)?;
+    // The two ASN.1 names collide before the generator disambiguates them.
+    let cells = vec![cell.clone(); 257];
+    assert!(encode(&ECGI_List(cells.clone())).is_err());
+    let warning = ECGIList(cells);
+    let bytes = encode(&warning)?;
+    assert_eq!(&bytes[..2], &[1, 0]);
+    assert_eq!(decode::<ECGIList>(&bytes)?, warning);
     // The first bit of the sixteen.
     let identifier = Bits::from(0x8000u16);
     let request = build_s1ap!(REJECT WriteReplaceWarningRequest,

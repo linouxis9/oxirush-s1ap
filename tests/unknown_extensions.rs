@@ -261,3 +261,61 @@ fn an_extension_in_another_form_than_its_clause_is_read_and_noted() {
     let value = decode::<ULCPSecurityInformation>(&[0x80, 0x02, 0x00, 0x02, 0x01, 0x00]).unwrap();
     assert_eq!(encode(&value).unwrap(), [0x00, 0x02, 0x00]);
 }
+
+/// The short macro eNB ID is the first CHOICE addition of ENB-ID (TS 36.413 §9.3).
+/// Its open type ends before the selected TAI of SourceeNB-ID.
+#[test]
+fn short_macro_id_reports_trailing_data_inside_its_open_type() {
+    use oxirush_s1ap::aper::{Fault, decode_strict, decode_with_faults};
+
+    let valid = hex::decode("0002f839800348d1400002f8391234").unwrap();
+    let expected = decode_strict::<SourceeNBID>(&valid).unwrap();
+    assert_eq!(
+        expected.global_enb_id.enb_id,
+        ENBID::short_macroENB_ID(oxirush_s1ap::Bits::new(0x12345, 18).unwrap())
+    );
+    assert_eq!(expected.selected_tai.tac.0, [0x12, 0x34]);
+
+    // The fourth octet of the open type is not part of the 18-bit ID.
+    let extra = hex::decode("0002f839800448d140ff0002f8391234").unwrap();
+    assert_eq!(decode::<SourceeNBID>(&extra).unwrap(), expected);
+    let (decoded, faults) = decode_with_faults::<SourceeNBID>(&extra).unwrap();
+    assert_eq!(decoded, expected);
+    let notes: Vec<_> = faults.iter().map(|n| (n.fault, n.bit)).collect();
+    assert_eq!(notes, [(Fault::TrailingOctets, 72)]);
+    assert!(decode_strict::<SourceeNBID>(&extra).is_err());
+}
+
+/// TS 36.413, 10.3: a receiver does not comprehend a value that a later version adds after
+/// the extension marker, and acts on it by the criticality of the IE. The Cause of a UE
+/// CONTEXT RELEASE REQUEST has the criticality `ignore`.
+#[test]
+fn a_cause_of_a_later_version_is_answered_by_the_criticality_of_its_ie() {
+    use oxirush_s1ap::{Deviation, build_s1ap, ie, s1ap::*};
+    let mut pdu = build_s1ap!(
+        UEContextReleaseRequest,
+        MME_UE_S1AP_ID(42u32),
+        eNB_UE_S1AP_ID(7u32),
+        Cause(Cause::misc(CauseMisc::unspecified)),
+    )
+    .unwrap();
+    let mut ies = pdu.protocol_ies().unwrap().into_owned();
+    // Four bits for the alternative radioNetwork, the extension bit of its values, and 9,
+    // the first number that this version does not have
+    ies.0[2].value = vec![0b0000_1000, 0b1001_0000].into();
+    pdu.set_protocol_ies(ies).unwrap();
+
+    let deviations = pdu.check().unwrap();
+    let [deviation @ Deviation::OutsideRoot { .. }] = &deviations[..] else {
+        panic!("{deviations:?}");
+    };
+    assert_eq!(
+        deviation.to_string(),
+        "Cause (IE 2), at position 2, has a value of a later version of its type: the type \
+         has no index 9 after its extension marker",
+    );
+    assert_eq!((deviation.cause(), deviation.rejects()), (None, false));
+    let error = pdu.ie::<ie::Cause>().unwrap().unwrap_err();
+    assert!(error.is_of_later_version());
+    assert_eq!(Deviation::of(&error).as_ref(), Some(deviation));
+}

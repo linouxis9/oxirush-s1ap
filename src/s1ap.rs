@@ -1,6 +1,7 @@
 // Auto-generated from ASN.1 by the generator of oxirush-aper; do not edit.
 #![allow(clippy::large_enum_variant)]
 
+/// The criticality, the presence and the types of the identifiers.
 #[allow(
     non_camel_case_types,
     non_snake_case,
@@ -52,11 +53,11 @@ pub mod s1_ap_common_data_types {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::local(value) => {
-                    writer.index(0, 2, false);
+                    writer.index(0, 2, false)?;
                     writer.unsigned(u64::from(*value), 0, 65535, false)?;
                 }
                 Self::global(value) => {
-                    writer.index(1, 2, false);
+                    writer.index(1, 2, false)?;
                     writer.object_identifier(value);
                 }
             }
@@ -185,11 +186,11 @@ pub mod s1_ap_common_data_types {
     impl Encode for TriggeringMessage {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 3, false);
-            Ok(())
+            writer.index(self.index(), 3, false)
         }
     }
 }
+/// The numbers of the procedures and of the IEs, and the sizes of the lists.
 #[allow(
     non_camel_case_types,
     non_snake_case,
@@ -665,6 +666,7 @@ pub mod s1_ap_constants {
     pub const MAXNOOFFREQUENCIES: u64 = 64;
     pub const MAXNOOFTIMEPERIODS: u64 = 2;
 }
+/// The lists of IEs and of extensions.
 #[allow(
     non_camel_case_types,
     non_snake_case,
@@ -705,7 +707,7 @@ pub mod s1_ap_containers {
         pub value: Octets<'a>,
     }
     impl<'a> ProtocolIEField<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ProtocolIEField<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ProtocolIEField<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> ProtocolIEField<'static> {
@@ -754,7 +756,7 @@ pub mod s1_ap_containers {
         }
     }
     impl<'a> ProtocolIEContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ProtocolIEContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ProtocolIEContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ProtocolIEContainer<'static> {
             ProtocolIEContainer(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -823,7 +825,7 @@ pub mod s1_ap_containers {
         pub extension_value: Octets<'a>,
     }
     impl<'a> ProtocolExtensionField<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ProtocolExtensionField<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ProtocolExtensionField<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> ProtocolExtensionField<'static> {
@@ -872,7 +874,7 @@ pub mod s1_ap_containers {
         }
     }
     impl<'a> ProtocolExtensionContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ProtocolExtensionContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ProtocolExtensionContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ProtocolExtensionContainer<'static> {
             ProtocolExtensionContainer(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -916,6 +918,7 @@ pub mod s1_ap_containers {
         }
     }
 }
+/// The types of the IEs.
 #[allow(
     non_camel_case_types,
     non_snake_case,
@@ -948,11 +951,12 @@ pub mod s1_ap_ies {
             let gummei = GUMMEI::decode(reader).map_err(in_field("gummei"))?;
             let m_tmsi = MTMSI::decode(reader).map_err(in_field("m_tmsi"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -968,7 +972,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for AdditionalGUTI {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.gummei.encode(writer).map_err(in_field("gummei"))?;
             self.m_tmsi.encode(writer).map_err(in_field("m_tmsi"))?;
             if let Some(value) = &self.ie_extensions {
@@ -1005,8 +1009,7 @@ pub mod s1_ap_ies {
     impl Encode for AdditionalCSFallbackIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `AdditionalRRMPriorityIndex ::= BIT STRING (SIZE (32))`.
@@ -1077,8 +1080,7 @@ pub mod s1_ap_ies {
     impl Encode for AerialUEsubscriptionInformation {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `AllocationAndRetentionPriority ::= SEQUENCE`, with an extension marker.
@@ -1102,11 +1104,12 @@ pub mod s1_ap_ies {
             let pre_emption_vulnerability = PreEmptionVulnerability::decode(reader)
                 .map_err(in_field("pre_emption_vulnerability"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -1123,7 +1126,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for AllocationAndRetentionPriority {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.priority_level
                 .encode(writer)
                 .map_err(in_field("priority_level"))?;
@@ -1177,11 +1180,10 @@ pub mod s1_ap_ies {
                 0 => Self::cellBased(CellBasedMDT::decode(reader)?),
                 1 => Self::tABased(TABasedMDT::decode(reader)?),
                 2 => Self::pLMNWide(()),
-                _ => {
-                    let octets = reader.open_type()?;
-                    let reader = &mut Reader::new(&octets);
-                    Self::tAIBased(TAIBasedMDT::decode(reader)?)
-                }
+                _ => reader.addition(
+                    |reader| Ok(Self::tAIBased(TAIBasedMDT::decode(reader)?)),
+                    |reader| Ok(Self::tAIBased(TAIBasedMDT::decode(reader)?)),
+                )?,
             })
         }
     }
@@ -1189,18 +1191,18 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::cellBased(value) => {
-                    writer.index(0, 3, true);
+                    writer.index(0, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::tABased(value) => {
-                    writer.index(1, 3, true);
+                    writer.index(1, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::pLMNWide(value) => {
-                    writer.index(2, 3, true);
+                    writer.index(2, 3, true)?;
                 }
                 Self::tAIBased(value) => {
-                    writer.index(3, 3, true);
+                    writer.index(3, 3, true)?;
                     let start = writer.begin_open_type();
                     value.encode(writer)?;
                     writer.end_open_type(start);
@@ -1255,19 +1257,19 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::cellBased(value) => {
-                    writer.index(0, 4, true);
+                    writer.index(0, 4, true)?;
                     value.encode(writer)?;
                 }
                 Self::tABased(value) => {
-                    writer.index(1, 4, true);
+                    writer.index(1, 4, true)?;
                     value.encode(writer)?;
                 }
                 Self::tAIBased(value) => {
-                    writer.index(2, 4, true);
+                    writer.index(2, 4, true)?;
                     value.encode(writer)?;
                 }
                 Self::pLMNAreaBased(value) => {
-                    writer.index(3, 4, true);
+                    writer.index(3, 4, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -1282,7 +1284,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> AssistanceDataForCECapableUEs<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `AssistanceDataForCECapableUEs<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `AssistanceDataForCECapableUEs<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> AssistanceDataForCECapableUEs<'static> {
             AssistanceDataForCECapableUEs {
@@ -1303,11 +1305,12 @@ pub mod s1_ap_ies {
                 CellIdentifierAndCELevelForCECapableUEs::decode(reader)
                     .map_err(in_field("cell_identifier_and_ce_level_for_ce_capable_ues"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -1322,7 +1325,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for AssistanceDataForCECapableUEs<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.cell_identifier_and_ce_level_for_ce_capable_ues
                 .encode(writer)
                 .map_err(in_field("cell_identifier_and_ce_level_for_ce_capable_ues"))?;
@@ -1341,7 +1344,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> AssistanceDataForPaging<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `AssistanceDataForPaging<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `AssistanceDataForPaging<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> AssistanceDataForPaging<'static> {
             AssistanceDataForPaging {
@@ -1387,11 +1390,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -1414,7 +1418,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.paging_attempt_information.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 5,
-            );
+            )?;
             if let Some(value) = &self.assistance_data_for_recommended_cells {
                 value
                     .encode(writer)
@@ -1443,7 +1447,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> AssistanceDataForRecommendedCells<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `AssistanceDataForRecommendedCells<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `AssistanceDataForRecommendedCells<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> AssistanceDataForRecommendedCells<'static> {
             AssistanceDataForRecommendedCells {
@@ -1461,11 +1465,12 @@ pub mod s1_ap_ies {
             let recommended_cells_for_paging = RecommendedCellsForPaging::decode(reader)
                 .map_err(in_field("recommended_cells_for_paging"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -1480,7 +1485,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for AssistanceDataForRecommendedCells<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.recommended_cells_for_paging
                 .encode(writer)
                 .map_err(in_field("recommended_cells_for_paging"))?;
@@ -1555,8 +1560,7 @@ pub mod s1_ap_ies {
     impl Encode for BearerType {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `Bearers-SubjectToDLDiscarding-Item ::= SEQUENCE`, with an extension marker.
@@ -1575,11 +1579,12 @@ pub mod s1_ap_ies {
             let e_rab_id = ERABID::decode(reader).map_err(in_field("e_rab_id"))?;
             let dl_discarding = DLDiscarding::decode(reader).map_err(in_field("dl_discarding"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -1595,7 +1600,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for BearersSubjectToDLDiscardingItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.dl_discarding
                 .encode(writer)
@@ -1616,7 +1621,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> BearersSubjectToDLDiscardingList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `BearersSubjectToDLDiscardingList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `BearersSubjectToDLDiscardingList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> BearersSubjectToDLDiscardingList<'static> {
             BearersSubjectToDLDiscardingList(
@@ -1634,14 +1639,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for BearersSubjectToDLDiscardingList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for BearersSubjectToDLDiscardingList<'_> {
@@ -1678,11 +1678,12 @@ pub mod s1_ap_ies {
             let dl_count_pdcp_sn_length =
                 DLCOUNTPDCPSNlength::decode(reader).map_err(in_field("dl_count_pdcp_sn_length"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -1698,7 +1699,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for BearersSubjectToEarlyStatusTransferItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.dl_count_pdcp_sn_length
                 .encode(writer)
@@ -1719,7 +1720,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> BearersSubjectToEarlyStatusTransferList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `BearersSubjectToEarlyStatusTransferList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `BearersSubjectToEarlyStatusTransferList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> BearersSubjectToEarlyStatusTransferList<'static> {
             BearersSubjectToEarlyStatusTransferList(
@@ -1737,14 +1738,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for BearersSubjectToEarlyStatusTransferList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for BearersSubjectToEarlyStatusTransferList<'_> {
@@ -1774,7 +1770,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> BearersSubjectToStatusTransferItem<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `BearersSubjectToStatusTransferItem<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `BearersSubjectToStatusTransferItem<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> BearersSubjectToStatusTransferItem<'static> {
             BearersSubjectToStatusTransferItem {
@@ -1806,11 +1802,46 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                179,
+                                "ULCOUNTValueExtended",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                180,
+                                "DLCOUNTValueExtended",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                181,
+                                "ReceiveStatusOfULPDCPSDUsExtended",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                217,
+                                "ULCOUNTValuePDCP-SNlength18",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                218,
+                                "DLCOUNTValuePDCP-SNlength18",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                219,
+                                "ReceiveStatusOfULPDCPSDUsPDCP-SNlength18",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -1832,7 +1863,7 @@ pub mod s1_ap_ies {
                 u64::from(self.receive_statusof_ul_pdcp_sdus.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.ul_count_value
                 .encode(writer)
@@ -1861,7 +1892,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> BearersSubjectToStatusTransferList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `BearersSubjectToStatusTransferList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `BearersSubjectToStatusTransferList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> BearersSubjectToStatusTransferList<'static> {
             BearersSubjectToStatusTransferList(
@@ -1879,14 +1910,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for BearersSubjectToStatusTransferList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for BearersSubjectToStatusTransferList<'_> {
@@ -1963,8 +1989,7 @@ pub mod s1_ap_ies {
     impl Encode for BluetoothMeasConfig {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `BluetoothMeasConfigNameList ::= SEQUENCE (SIZE (1..4)) OF BluetoothName`.
@@ -1977,7 +2002,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> BluetoothMeasConfigNameList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `BluetoothMeasConfigNameList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `BluetoothMeasConfigNameList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> BluetoothMeasConfigNameList<'static> {
             BluetoothMeasConfigNameList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -2039,8 +2064,7 @@ pub mod s1_ap_ies {
     impl Encode for BluetoothMeasurementConfigurationBtRssi {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `BluetoothMeasurementConfiguration ::= SEQUENCE`, with an extension marker.
@@ -2052,7 +2076,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> BluetoothMeasurementConfiguration<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `BluetoothMeasurementConfiguration<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `BluetoothMeasurementConfiguration<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> BluetoothMeasurementConfiguration<'static> {
             BluetoothMeasurementConfiguration {
@@ -2090,11 +2114,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -2116,7 +2141,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.bt_rssi.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             self.bluetooth_meas_config
                 .encode(writer)
                 .map_err(in_field("bluetooth_meas_config"))?;
@@ -2144,7 +2169,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> BluetoothName<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `BluetoothName<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `BluetoothName<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> BluetoothName<'static> {
@@ -2225,15 +2250,15 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::cellID_Cancelled(value) => {
-                    writer.index(0, 3, true);
+                    writer.index(0, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::tAI_Cancelled(value) => {
-                    writer.index(1, 3, true);
+                    writer.index(1, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::emergencyAreaID_Cancelled(value) => {
-                    writer.index(2, 3, true);
+                    writer.index(2, 3, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -2279,15 +2304,15 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::cellID_Broadcast(value) => {
-                    writer.index(0, 3, true);
+                    writer.index(0, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::tAI_Broadcast(value) => {
-                    writer.index(1, 3, true);
+                    writer.index(1, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::emergencyAreaID_Broadcast(value) => {
-                    writer.index(2, 3, true);
+                    writer.index(2, 3, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -2322,8 +2347,7 @@ pub mod s1_ap_ies {
     impl Encode for CEModeBRestricted {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `CE-mode-B-SupportIndicator ::= ENUMERATED`, with an extension marker.
@@ -2353,8 +2377,7 @@ pub mod s1_ap_ies {
     impl Encode for CEModeBSupportIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `CELevel ::= OCTET STRING`.
@@ -2367,7 +2390,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> CELevel<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `CELevel<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `CELevel<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> CELevel<'static> {
@@ -2433,11 +2456,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -2458,7 +2482,7 @@ pub mod s1_ap_ies {
             writer.bits(
                 u64::from(self.rac.is_some()) << 1 | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -2543,8 +2567,7 @@ pub mod s1_ap_ies {
     impl Encode for CNDomain {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, false);
-            Ok(())
+            writer.index(self.index(), 2, false)
         }
     }
     /// `CNType ::= ENUMERATED`, with an extension marker.
@@ -2575,8 +2598,7 @@ pub mod s1_ap_ies {
     impl Encode for CNType {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `CNTypeRestrictions ::= SEQUENCE (SIZE (1..16)) OF CNTypeRestrictionsItem`.
@@ -2633,11 +2655,12 @@ pub mod s1_ap_ies {
             let plmn_identity = PLMNidentity::decode(reader).map_err(in_field("plmn_identity"))?;
             let cn_type = CNType::decode(reader).map_err(in_field("cn_type"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -2653,7 +2676,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CNTypeRestrictionsItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -2681,11 +2704,12 @@ pub mod s1_ap_ies {
                 PDCPSNExtended::decode(reader).map_err(in_field("pdcp_sn_extended"))?;
             let hfn_modified = HFNModified::decode(reader).map_err(in_field("hfn_modified"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -2701,7 +2725,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for COUNTValueExtended {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.pdcp_sn_extended
                 .encode(writer)
                 .map_err(in_field("pdcp_sn_extended"))?;
@@ -2730,11 +2754,12 @@ pub mod s1_ap_ies {
             let pdcp_sn = PDCPSN::decode(reader).map_err(in_field("pdcp_sn"))?;
             let hfn = HFN::decode(reader).map_err(in_field("hfn"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -2750,7 +2775,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for COUNTvalue {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.pdcp_sn.encode(writer).map_err(in_field("pdcp_sn"))?;
             self.hfn.encode(writer).map_err(in_field("hfn"))?;
             if let Some(value) = &self.ie_extensions {
@@ -2777,11 +2802,12 @@ pub mod s1_ap_ies {
             let hfn_for_pdcp_sn_length18 = HFNforPDCPSNlength18::decode(reader)
                 .map_err(in_field("hfn_for_pdcp_sn_length18"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -2797,7 +2823,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for COUNTvaluePDCPSNlength18 {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.pdcp_sn_length18
                 .encode(writer)
                 .map_err(in_field("pdcp_sn_length18"))?;
@@ -2839,8 +2865,7 @@ pub mod s1_ap_ies {
     impl Encode for CSFallbackIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `CSG-Id ::= BIT STRING (SIZE (27))`.
@@ -2935,11 +2960,12 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let csg_id = CSGId::decode(reader).map_err(in_field("csg_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -2954,7 +2980,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CSGIdListItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.csg_id.encode(writer).map_err(in_field("csg_id"))?;
             if let Some(value) = &self.ie_extensions {
                 value.encode(writer).map_err(in_field("ie_extensions"))?;
@@ -2989,8 +3015,7 @@ pub mod s1_ap_ies {
     impl Encode for CSGMembershipStatus {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, false);
-            Ok(())
+            writer.index(self.index(), 2, false)
         }
     }
     /// `CancelledCellinEAI ::= SEQUENCE (SIZE (1..65535)) OF CancelledCellinEAIItem`.
@@ -3048,11 +3073,12 @@ pub mod s1_ap_ies {
             let number_of_broadcasts =
                 NumberOfBroadcasts::decode(reader).map_err(in_field("number_of_broadcasts"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -3068,7 +3094,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CancelledCellinEAIItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ecgi.encode(writer).map_err(in_field("ecgi"))?;
             self.number_of_broadcasts
                 .encode(writer)
@@ -3134,11 +3160,12 @@ pub mod s1_ap_ies {
             let number_of_broadcasts =
                 NumberOfBroadcasts::decode(reader).map_err(in_field("number_of_broadcasts"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -3154,7 +3181,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CancelledCellinTAIItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ecgi.encode(writer).map_err(in_field("ecgi"))?;
             self.number_of_broadcasts
                 .encode(writer)
@@ -3220,23 +3247,23 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::radioNetwork(value) => {
-                    writer.index(0, 5, true);
+                    writer.index(0, 5, true)?;
                     value.encode(writer)?;
                 }
                 Self::transport(value) => {
-                    writer.index(1, 5, true);
+                    writer.index(1, 5, true)?;
                     value.encode(writer)?;
                 }
                 Self::nas(value) => {
-                    writer.index(2, 5, true);
+                    writer.index(2, 5, true)?;
                     value.encode(writer)?;
                 }
                 Self::protocol(value) => {
-                    writer.index(3, 5, true);
+                    writer.index(3, 5, true)?;
                     value.encode(writer)?;
                 }
                 Self::misc(value) => {
-                    writer.index(4, 5, true);
+                    writer.index(4, 5, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -3282,8 +3309,7 @@ pub mod s1_ap_ies {
     impl Encode for CauseMisc {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 6, true);
-            Ok(())
+            writer.index(self.index(), 6, true)
         }
     }
     /// `CauseNas ::= ENUMERATED`, with an extension marker.
@@ -3327,8 +3353,7 @@ pub mod s1_ap_ies {
     impl Encode for CauseNas {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 4, true);
-            Ok(())
+            writer.index(self.index(), 4, true)
         }
     }
     /// `CauseProtocol ::= ENUMERATED`, with an extension marker.
@@ -3372,8 +3397,7 @@ pub mod s1_ap_ies {
     impl Encode for CauseProtocol {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 7, true);
-            Ok(())
+            writer.index(self.index(), 7, true)
         }
     }
     /// `CauseRadioNetwork ::= ENUMERATED`, with an extension marker.
@@ -3493,8 +3517,7 @@ pub mod s1_ap_ies {
     impl Encode for CauseRadioNetwork {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 36, true);
-            Ok(())
+            writer.index(self.index(), 36, true)
         }
     }
     /// `CauseTransport ::= ENUMERATED`, with an extension marker.
@@ -3526,8 +3549,7 @@ pub mod s1_ap_ies {
     impl Encode for CauseTransport {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `Cdma2000HORequiredIndication ::= ENUMERATED`, with an extension marker.
@@ -3557,8 +3579,7 @@ pub mod s1_ap_ies {
     impl Encode for Cdma2000HORequiredIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `Cdma2000HOStatus ::= ENUMERATED`, with an extension marker.
@@ -3589,8 +3610,7 @@ pub mod s1_ap_ies {
     impl Encode for Cdma2000HOStatus {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `Cdma2000OneXMEID ::= OCTET STRING`.
@@ -3603,7 +3623,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> Cdma2000OneXMEID<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `Cdma2000OneXMEID<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `Cdma2000OneXMEID<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> Cdma2000OneXMEID<'static> {
@@ -3655,7 +3675,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> Cdma2000OneXMSI<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `Cdma2000OneXMSI<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `Cdma2000OneXMSI<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> Cdma2000OneXMSI<'static> {
@@ -3707,7 +3727,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> Cdma2000OneXPilot<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `Cdma2000OneXPilot<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `Cdma2000OneXPilot<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> Cdma2000OneXPilot<'static> {
@@ -3759,7 +3779,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> Cdma2000OneXRAND<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `Cdma2000OneXRAND<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `Cdma2000OneXRAND<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> Cdma2000OneXRAND<'static> {
@@ -3810,7 +3830,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> Cdma2000OneXSRVCCInfo<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `Cdma2000OneXSRVCCInfo<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `Cdma2000OneXSRVCCInfo<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> Cdma2000OneXSRVCCInfo<'static> {
             Cdma2000OneXSRVCCInfo {
@@ -3834,11 +3854,12 @@ pub mod s1_ap_ies {
             let cdma2000_one_x_pilot =
                 Cdma2000OneXPilot::decode(reader).map_err(in_field("cdma2000_one_x_pilot"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -3855,7 +3876,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for Cdma2000OneXSRVCCInfo<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.cdma2000_one_xmeid
                 .encode(writer)
                 .map_err(in_field("cdma2000_one_xmeid"))?;
@@ -3881,7 +3902,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> Cdma2000PDU<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `Cdma2000PDU<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `Cdma2000PDU<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> Cdma2000PDU<'static> {
@@ -3951,8 +3972,7 @@ pub mod s1_ap_ies {
     impl Encode for Cdma2000RATType {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `Cdma2000SectorID ::= OCTET STRING`.
@@ -3965,7 +3985,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> Cdma2000SectorID<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `Cdma2000SectorID<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `Cdma2000SectorID<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> Cdma2000SectorID<'static> {
@@ -4038,8 +4058,7 @@ pub mod s1_ap_ies {
     impl Encode for CellSize {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 4, true);
-            Ok(())
+            writer.index(self.index(), 4, true)
         }
     }
     /// `CellAccessMode ::= ENUMERATED`, with an extension marker.
@@ -4069,8 +4088,7 @@ pub mod s1_ap_ies {
     impl Encode for CellAccessMode {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `CellBasedMDT ::= SEQUENCE`, with an extension marker.
@@ -4088,11 +4106,12 @@ pub mod s1_ap_ies {
             let cell_id_listfor_mdt =
                 CellIdListforMDT::decode(reader).map_err(in_field("cell_id_listfor_mdt"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -4107,7 +4126,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CellBasedMDT {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.cell_id_listfor_mdt
                 .encode(writer)
                 .map_err(in_field("cell_id_listfor_mdt"))?;
@@ -4132,11 +4151,12 @@ pub mod s1_ap_ies {
             let cell_id_listfor_qmc =
                 CellIdListforQMC::decode(reader).map_err(in_field("cell_id_listfor_qmc"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -4151,7 +4171,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CellBasedQMC {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.cell_id_listfor_qmc
                 .encode(writer)
                 .map_err(in_field("cell_id_listfor_qmc"))?;
@@ -4213,11 +4233,12 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let ecgi = EUTRANCGI::decode(reader).map_err(in_field("ecgi"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -4232,7 +4253,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CellIDBroadcastItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ecgi.encode(writer).map_err(in_field("ecgi"))?;
             if let Some(value) = &self.ie_extensions {
                 value.encode(writer).map_err(in_field("ie_extensions"))?;
@@ -4295,11 +4316,12 @@ pub mod s1_ap_ies {
             let number_of_broadcasts =
                 NumberOfBroadcasts::decode(reader).map_err(in_field("number_of_broadcasts"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -4315,7 +4337,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CellIDCancelledItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ecgi.encode(writer).map_err(in_field("ecgi"))?;
             self.number_of_broadcasts
                 .encode(writer)
@@ -4410,7 +4432,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> CellIdentifierAndCELevelForCECapableUEs<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `CellIdentifierAndCELevelForCECapableUEs<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `CellIdentifierAndCELevelForCECapableUEs<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> CellIdentifierAndCELevelForCECapableUEs<'static> {
             CellIdentifierAndCELevelForCECapableUEs {
@@ -4429,11 +4451,12 @@ pub mod s1_ap_ies {
             let global_cell_id = EUTRANCGI::decode(reader).map_err(in_field("global_cell_id"))?;
             let ce_level = CELevel::decode(reader).map_err(in_field("ce_level"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -4449,7 +4472,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CellIdentifierAndCELevelForCECapableUEs<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.global_cell_id
                 .encode(writer)
                 .map_err(in_field("global_cell_id"))?;
@@ -4514,11 +4537,12 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let cell_size = CellSize::decode(reader).map_err(in_field("cell_size"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -4533,7 +4557,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CellType {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.cell_size
                 .encode(writer)
                 .map_err(in_field("cell_size"))?;
@@ -4553,7 +4577,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> CoarseUELocation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `CoarseUELocation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `CoarseUELocation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> CoarseUELocation<'static> {
@@ -4622,8 +4646,7 @@ pub mod s1_ap_ies {
     impl Encode for CoarseUELocationRequested {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `CompletedCellinEAI ::= SEQUENCE (SIZE (1..65535)) OF CompletedCellinEAIItem`.
@@ -4678,11 +4701,12 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let ecgi = EUTRANCGI::decode(reader).map_err(in_field("ecgi"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -4697,7 +4721,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CompletedCellinEAIItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ecgi.encode(writer).map_err(in_field("ecgi"))?;
             if let Some(value) = &self.ie_extensions {
                 value.encode(writer).map_err(in_field("ie_extensions"))?;
@@ -4757,11 +4781,12 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let ecgi = EUTRANCGI::decode(reader).map_err(in_field("ecgi"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -4776,7 +4801,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CompletedCellinTAIItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ecgi.encode(writer).map_err(in_field("ecgi"))?;
             if let Some(value) = &self.ie_extensions {
                 value.encode(writer).map_err(in_field("ie_extensions"))?;
@@ -4810,8 +4835,7 @@ pub mod s1_ap_ies {
     impl Encode for ConcurrentWarningMessageIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, false);
-            Ok(())
+            writer.index(self.index(), 1, false)
         }
     }
     /// `ConnectedengNBItem ::= SEQUENCE`, with an extension marker.
@@ -4822,7 +4846,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ConnectedengNBItem<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ConnectedengNBItem<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ConnectedengNBItem<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ConnectedengNBItem<'static> {
             ConnectedengNBItem {
@@ -4841,11 +4865,12 @@ pub mod s1_ap_ies {
             let en_gnb_id = EnGNBID::decode(reader).map_err(in_field("en_gnb_id"))?;
             let supported_tas = SupportedTAs::decode(reader).map_err(in_field("supported_tas"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -4861,7 +4886,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ConnectedengNBItem<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.en_gnb_id
                 .encode(writer)
                 .map_err(in_field("en_gnb_id"))?;
@@ -4884,7 +4909,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ConnectedengNBList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ConnectedengNBList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ConnectedengNBList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ConnectedengNBList<'static> {
             ConnectedengNBList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -4936,11 +4961,12 @@ pub mod s1_ap_ies {
                 GlobalRANNODEID::decode(reader).map_err(in_field("source_ng_ran_node_id"))?;
             let ran_ue_ngap_id = RANUENGAPID::decode(reader).map_err(in_field("ran_ue_ngap_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -4956,7 +4982,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ContextatSource {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.source_ng_ran_node_id
                 .encode(writer)
                 .map_err(in_field("source_ng_ran_node_id"))?;
@@ -5039,8 +5065,7 @@ pub mod s1_ap_ies {
     impl Encode for CoverageLevel {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `CriticalityDiagnostics ::= SEQUENCE`, with an extension marker.
@@ -5082,11 +5107,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -5111,7 +5137,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.ies_criticality_diagnostics.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 6,
-            );
+            )?;
             if let Some(value) = &self.procedure_code {
                 value.encode(writer).map_err(in_field("procedure_code"))?;
             }
@@ -5154,11 +5180,12 @@ pub mod s1_ap_ies {
             let ie_id = ProtocolIEID::decode(reader).map_err(in_field("ie_id"))?;
             let type_of_error = TypeOfError::decode(reader).map_err(in_field("type_of_error"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -5175,7 +5202,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for CriticalityDiagnosticsIEItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ie_criticality
                 .encode(writer)
                 .map_err(in_field("ie_criticality"))?;
@@ -5254,8 +5281,7 @@ pub mod s1_ap_ies {
     impl Encode for DAPSRequestInfoDAPSIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `DAPSRequestInfo ::= SEQUENCE`, with an extension marker.
@@ -5273,11 +5299,12 @@ pub mod s1_ap_ies {
             let daps_indicator =
                 DAPSRequestInfoDAPSIndicator::decode(reader).map_err(in_field("daps_indicator"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -5292,7 +5319,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for DAPSRequestInfo {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.daps_indicator
                 .encode(writer)
                 .map_err(in_field("daps_indicator"))?;
@@ -5330,8 +5357,7 @@ pub mod s1_ap_ies {
     impl Encode for DAPSResponseInfoDapsresponseindicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `DAPSResponseInfo ::= SEQUENCE`, with an extension marker.
@@ -5349,11 +5375,12 @@ pub mod s1_ap_ies {
             let dapsresponseindicator = DAPSResponseInfoDapsresponseindicator::decode(reader)
                 .map_err(in_field("dapsresponseindicator"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -5368,7 +5395,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for DAPSResponseInfo {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.dapsresponseindicator
                 .encode(writer)
                 .map_err(in_field("dapsresponseindicator"))?;
@@ -5395,11 +5422,12 @@ pub mod s1_ap_ies {
             let daps_response_info =
                 DAPSResponseInfo::decode(reader).map_err(in_field("daps_response_info"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -5415,7 +5443,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for DAPSResponseInfoItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.daps_response_info
                 .encode(writer)
@@ -5436,7 +5464,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> DAPSResponseInfoList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `DAPSResponseInfoList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `DAPSResponseInfoList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> DAPSResponseInfoList<'static> {
             DAPSResponseInfoList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -5452,14 +5480,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for DAPSResponseInfoList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for DAPSResponseInfoList<'_> {
@@ -5523,11 +5546,12 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let dl_nas_mac = DLNASMAC::decode(reader).map_err(in_field("dl_nas_mac"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -5542,7 +5566,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for DLCPSecurityInformation {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.dl_nas_mac
                 .encode(writer)
                 .map_err(in_field("dl_nas_mac"))?;
@@ -5579,8 +5603,7 @@ pub mod s1_ap_ies {
     impl Encode for DLForwarding {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `DL-NAS-MAC ::= BIT STRING (SIZE (16))`.
@@ -5662,15 +5685,15 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::dLCOUNTValuePDCP_SNlength12(value) => {
-                    writer.index(0, 3, true);
+                    writer.index(0, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::dLCOUNTValuePDCP_SNlength15(value) => {
-                    writer.index(1, 3, true);
+                    writer.index(1, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::dLCOUNTValuePDCP_SNlength18(value) => {
-                    writer.index(2, 3, true);
+                    writer.index(2, 3, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -5718,15 +5741,15 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::discardDLCOUNTValuePDCP_SNlength12(value) => {
-                    writer.index(0, 3, true);
+                    writer.index(0, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::discardDLCOUNTValuePDCP_SNlength15(value) => {
-                    writer.index(1, 3, true);
+                    writer.index(1, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::discardDLCOUNTValuePDCP_SNlength18(value) => {
-                    writer.index(2, 3, true);
+                    writer.index(2, 3, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -5760,8 +5783,7 @@ pub mod s1_ap_ies {
     impl Encode for DLNASPDUDeliveryAckRequest {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `Data-Forwarding-Not-Possible ::= ENUMERATED`, with an extension marker.
@@ -5791,8 +5813,7 @@ pub mod s1_ap_ies {
     impl Encode for DataForwardingNotPossible {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `DataCodingScheme ::= BIT STRING (SIZE (8))`.
@@ -5892,8 +5913,7 @@ pub mod s1_ap_ies {
     impl Encode for DirectForwardingPathAvailability {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `E-RAB-ID ::= INTEGER (0..15, ...)`.
@@ -5936,7 +5956,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ERABInformationList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABInformationList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABInformationList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABInformationList<'static> {
             ERABInformationList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -5952,14 +5972,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for ERABInformationList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABInformationList<'_> {
@@ -5999,11 +6014,28 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (317, "DAPSRequestInfo", oxirush_aper::Criticality::Ignore),
+                            (
+                                328,
+                                "SourceTransportLayerAddress",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (332, "SecurityIndication", oxirush_aper::Criticality::Ignore),
+                            (
+                                340,
+                                "SourceNodeTransportLayerAddress",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -6023,7 +6055,7 @@ pub mod s1_ap_ies {
                 u64::from(self.dl_forwarding.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             if let Some(value) = &self.dl_forwarding {
                 value.encode(writer).map_err(in_field("dl_forwarding"))?;
@@ -6050,11 +6082,12 @@ pub mod s1_ap_ies {
             let e_rab_id = ERABID::decode(reader).map_err(in_field("e_rab_id"))?;
             let cause = Cause::decode(reader).map_err(in_field("cause"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -6070,7 +6103,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ERABItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.cause.encode(writer).map_err(in_field("cause"))?;
             if let Some(value) = &self.ie_extensions {
@@ -6102,11 +6135,26 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                273,
+                                "DownlinkPacketLossRate",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                274,
+                                "UplinkPacketLossRate",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -6127,7 +6175,7 @@ pub mod s1_ap_ies {
                 u64::from(self.gbr_qos_information.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.qci.encode(writer).map_err(in_field("qci"))?;
             self.allocation_retention_priority
                 .encode(writer)
@@ -6153,7 +6201,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ERABList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABList<'static> {
             ERABList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -6169,14 +6217,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for ERABList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABList<'_> {
@@ -6213,11 +6256,12 @@ pub mod s1_ap_ies {
             let security_result =
                 SecurityResult::decode(reader).map_err(in_field("security_result"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -6233,7 +6277,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ERABSecurityResultItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.security_result
                 .encode(writer)
@@ -6254,7 +6298,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ERABSecurityResultList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABSecurityResultList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABSecurityResultList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABSecurityResultList<'static> {
             ERABSecurityResultList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -6270,14 +6314,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for ERABSecurityResultList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABSecurityResultList<'_> {
@@ -6325,11 +6364,12 @@ pub mod s1_ap_ies {
                 .unsigned(0, 18446744073709551615, false)
                 .map_err(in_field("usage_count_dl"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -6347,7 +6387,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ERABUsageReportItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             writer.octet_array(&self.start_timestamp);
             writer.octet_array(&self.end_timestamp);
             writer
@@ -6372,7 +6412,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ERABUsageReportList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABUsageReportList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABUsageReportList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABUsageReportList<'static> {
             ERABUsageReportList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -6388,14 +6428,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for ERABUsageReportList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 2)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABUsageReportList<'_> {
@@ -6629,8 +6664,7 @@ pub mod s1_ap_ies {
     impl Encode for EDTSession {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `EN-DCSONConfigurationTransfer ::= SEQUENCE`, with an extension marker.
@@ -6642,7 +6676,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ENDCSONConfigurationTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENDCSONConfigurationTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENDCSONConfigurationTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENDCSONConfigurationTransfer<'static> {
             ENDCSONConfigurationTransfer {
@@ -6672,11 +6706,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -6697,7 +6732,7 @@ pub mod s1_ap_ies {
                 u64::from(self.x2_tnl_config_info.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.transfertype
                 .encode(writer)
                 .map_err(in_field("transfertype"))?;
@@ -6723,7 +6758,7 @@ pub mod s1_ap_ies {
         reply(ENDCTransferTypeReply<'a>),
     }
     impl<'a> ENDCSONTransferType<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENDCSONTransferType<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENDCSONTransferType<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENDCSONTransferType<'static> {
             match self {
@@ -6757,11 +6792,11 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::request(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::reply(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -6784,11 +6819,12 @@ pub mod s1_ap_ies {
             let global_enb_id = GlobalENBID::decode(reader).map_err(in_field("global_enb_id"))?;
             let selected_tai = TAI::decode(reader).map_err(in_field("selected_tai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -6804,7 +6840,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ENDCSONeNBIdentification {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.global_enb_id
                 .encode(writer)
                 .map_err(in_field("global_enb_id"))?;
@@ -6825,7 +6861,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ENDCSONengNBIdentification<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENDCSONengNBIdentification<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENDCSONengNBIdentification<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENDCSONengNBIdentification<'static> {
             ENDCSONengNBIdentification {
@@ -6845,11 +6881,12 @@ pub mod s1_ap_ies {
                 GlobalEnGNBID::decode(reader).map_err(in_field("globalen_gnb_id"))?;
             let selected_tai = TAI::decode(reader).map_err(in_field("selected_tai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -6865,7 +6902,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ENDCSONengNBIdentification<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.globalen_gnb_id
                 .encode(writer)
                 .map_err(in_field("globalen_gnb_id"))?;
@@ -6886,7 +6923,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ENDCTransferTypeReply<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENDCTransferTypeReply<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENDCTransferTypeReply<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENDCTransferTypeReply<'static> {
             ENDCTransferTypeReply {
@@ -6907,11 +6944,12 @@ pub mod s1_ap_ies {
             let target_enb =
                 ENDCSONeNBIdentification::decode(reader).map_err(in_field("target_enb"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -6927,7 +6965,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ENDCTransferTypeReply<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.source_en_gnb
                 .encode(writer)
                 .map_err(in_field("source_en_gnb"))?;
@@ -6951,7 +6989,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ENDCTransferTypeRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENDCTransferTypeRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENDCTransferTypeRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENDCTransferTypeRequest<'static> {
             ENDCTransferTypeRequest {
@@ -6990,11 +7028,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -7019,7 +7058,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.broadcast_5gs_tai.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 5,
-            );
+            )?;
             self.source_enb
                 .encode(writer)
                 .map_err(in_field("source_enb"))?;
@@ -7051,7 +7090,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ENBEarlyStatusTransferTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBEarlyStatusTransferTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBEarlyStatusTransferTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBEarlyStatusTransferTransparentContainer<'static> {
             ENBEarlyStatusTransferTransparentContainer {
@@ -7072,11 +7111,19 @@ pub mod s1_ap_ies {
                 BearersSubjectToEarlyStatusTransferList::decode(reader)
                     .map_err(in_field("bearers_subject_to_early_status_transfer_list"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(
+                            352,
+                            "Bearers-SubjectToDLDiscardingList",
+                            oxirush_aper::Criticality::Ignore,
+                        )],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -7091,7 +7138,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ENBEarlyStatusTransferTransparentContainer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.bearers_subject_to_early_status_transfer_list
                 .encode(writer)
                 .map_err(in_field("bearers_subject_to_early_status_transfer_list"))?;
@@ -7119,16 +7166,14 @@ pub mod s1_ap_ies {
             Ok(match reader.index(2, 2, true)? {
                 0 => Self::macroENB_ID(reader.bits_sized(20, 20)?),
                 1 => Self::homeENB_ID(reader.bits_sized(28, 28)?),
-                2 => {
-                    let octets = reader.open_type()?;
-                    let reader = &mut Reader::new(&octets);
-                    Self::short_macroENB_ID(reader.bits_sized(18, 18)?)
-                }
-                _ => {
-                    let octets = reader.open_type()?;
-                    let reader = &mut Reader::new(&octets);
-                    Self::long_macroENB_ID(reader.bits_sized(21, 21)?)
-                }
+                2 => reader.addition(
+                    |reader| Ok(Self::short_macroENB_ID(reader.bits_sized(18, 18)?)),
+                    |reader| Ok(Self::short_macroENB_ID(reader.bits_sized(18, 18)?)),
+                )?,
+                _ => reader.addition(
+                    |reader| Ok(Self::long_macroENB_ID(reader.bits_sized(21, 21)?)),
+                    |reader| Ok(Self::long_macroENB_ID(reader.bits_sized(21, 21)?)),
+                )?,
             })
         }
     }
@@ -7137,21 +7182,21 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::macroENB_ID(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                     writer.bits_sized(*value, 20, 20)?;
                 }
                 Self::homeENB_ID(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     writer.bits_sized(*value, 28, 28)?;
                 }
                 Self::short_macroENB_ID(value) => {
-                    writer.index(2, 2, true);
+                    writer.index(2, 2, true)?;
                     let start = writer.begin_open_type();
                     writer.bits_sized(*value, 18, 18)?;
                     writer.end_open_type(start);
                 }
                 Self::long_macroENB_ID(value) => {
-                    writer.index(3, 2, true);
+                    writer.index(3, 2, true)?;
                     let start = writer.begin_open_type();
                     writer.bits_sized(*value, 21, 21)?;
                     writer.end_open_type(start);
@@ -7167,7 +7212,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ENBStatusTransferTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBStatusTransferTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBStatusTransferTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBStatusTransferTransparentContainer<'static> {
             ENBStatusTransferTransparentContainer {
@@ -7188,11 +7233,12 @@ pub mod s1_ap_ies {
                 BearersSubjectToStatusTransferList::decode(reader)
                     .map_err(in_field("bearers_subject_to_status_transfer_list"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -7207,7 +7253,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ENBStatusTransferTransparentContainer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.bearers_subject_to_status_transfer_list
                 .encode(writer)
                 .map_err(in_field("bearers_subject_to_status_transfer_list"))?;
@@ -7257,7 +7303,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ENBIndirectX2TransportLayerAddresses<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBIndirectX2TransportLayerAddresses<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBIndirectX2TransportLayerAddresses<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBIndirectX2TransportLayerAddresses<'static> {
             ENBIndirectX2TransportLayerAddresses(
@@ -7302,7 +7348,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ENBX2ExtTLA<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBX2ExtTLA<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBX2ExtTLA<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBX2ExtTLA<'static> {
             ENBX2ExtTLA {
@@ -7329,11 +7375,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -7354,7 +7401,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.gtp_tlaa.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             if let Some(value) = &self.ipsec_tla {
                 value.encode(writer).map_err(in_field("ipsec_tla"))?;
             }
@@ -7377,7 +7424,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ENBX2ExtTLAs<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBX2ExtTLAs<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBX2ExtTLAs<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBX2ExtTLAs<'static> {
             ENBX2ExtTLAs(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -7422,7 +7469,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ENBX2GTPTLAs<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBX2GTPTLAs<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBX2GTPTLAs<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBX2GTPTLAs<'static> {
             ENBX2GTPTLAs(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -7467,7 +7514,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ENBX2TLAs<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBX2TLAs<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBX2TLAs<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBX2TLAs<'static> {
             ENBX2TLAs(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -7512,7 +7559,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ENBname<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBname<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBname<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> ENBname<'static> {
@@ -7604,11 +7651,12 @@ pub mod s1_ap_ies {
             let plmn_identity = PLMNidentity::decode(reader).map_err(in_field("plmn_identity"))?;
             let cell_id = CellIdentity::decode(reader).map_err(in_field("cell_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -7624,7 +7672,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for EUTRANCGI {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -7764,11 +7812,12 @@ pub mod s1_ap_ies {
             let completed_cellin_eai =
                 CompletedCellinEAI::decode(reader).map_err(in_field("completed_cellin_eai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -7784,7 +7833,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for EmergencyAreaIDBroadcastItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.emergency_area_id
                 .encode(writer)
                 .map_err(in_field("emergency_area_id"))?;
@@ -7853,11 +7902,12 @@ pub mod s1_ap_ies {
             let cancelled_cellin_eai =
                 CancelledCellinEAI::decode(reader).map_err(in_field("cancelled_cellin_eai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -7873,7 +7923,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for EmergencyAreaIDCancelledItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.emergency_area_id
                 .encode(writer)
                 .map_err(in_field("emergency_area_id"))?;
@@ -7989,8 +8039,7 @@ pub mod s1_ap_ies {
     impl Encode for EmergencyIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `En-gNB-ID ::= BIT STRING (SIZE (22..32, ...))`.
@@ -8003,7 +8052,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> EnGNBID<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `EnGNBID<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `EnGNBID<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> EnGNBID<'static> {
@@ -8041,7 +8090,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> EncryptionAlgorithms<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `EncryptionAlgorithms<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `EncryptionAlgorithms<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> EncryptionAlgorithms<'static> {
@@ -8097,8 +8146,7 @@ pub mod s1_ap_ies {
     impl Encode for EndIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `EnhancedCoverageRestricted ::= ENUMERATED`, with an extension marker.
@@ -8128,8 +8176,7 @@ pub mod s1_ap_ies {
     impl Encode for EnhancedCoverageRestricted {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `Ethernet-Type ::= ENUMERATED`, with an extension marker.
@@ -8159,8 +8206,7 @@ pub mod s1_ap_ies {
     impl Encode for EthernetType {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `EventL1LoggedMDTConfig ::= SEQUENCE`, with an extension marker.
@@ -8183,11 +8229,12 @@ pub mod s1_ap_ies {
             let time_to_trigger =
                 TimeToTrigger::decode(reader).map_err(in_field("time_to_trigger"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -8204,7 +8251,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for EventL1LoggedMDTConfig {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.l1_threshold
                 .encode(writer)
                 .map_err(in_field("l1_threshold"))?;
@@ -8247,8 +8294,7 @@ pub mod s1_ap_ies {
     impl Encode for EventTriggerOutOfCoverage {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `EventTrigger ::= CHOICE`.
@@ -8281,7 +8327,10 @@ pub mod s1_ap_ies {
             Ok(match reader.index(3, 0, false)? {
                 0 => Self::outOfCoverage(EventTriggerOutOfCoverage::decode(reader)?),
                 1 => Self::eventL1LoggedMDTConfig(EventL1LoggedMDTConfig::decode(reader)?),
-                _ => Self::choice_Extensions((ProtocolIEField::decode(reader)?).into_owned()),
+                _ => Self::choice_Extensions({
+                    reader.choice_extension(Self::NAME, &[]);
+                    (ProtocolIEField::decode(reader)?).into_owned()
+                }),
             })
         }
     }
@@ -8289,15 +8338,15 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::outOfCoverage(value) => {
-                    writer.index(0, 3, false);
+                    writer.index(0, 3, false)?;
                     value.encode(writer)?;
                 }
                 Self::eventL1LoggedMDTConfig(value) => {
-                    writer.index(1, 3, false);
+                    writer.index(1, 3, false)?;
                     value.encode(writer)?;
                 }
                 Self::choice_Extensions(value) => {
-                    writer.index(2, 3, false);
+                    writer.index(2, 3, false)?;
                     value.encode(writer)?;
                 }
             }
@@ -8337,8 +8386,7 @@ pub mod s1_ap_ies {
     impl Encode for EventType {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 3, true);
-            Ok(())
+            writer.index(self.index(), 3, true)
         }
     }
     /// `ExpectedActivityPeriod ::= INTEGER (1..181, ...)`.
@@ -8412,8 +8460,7 @@ pub mod s1_ap_ies {
     impl Encode for ExpectedHOInterval {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 7, true);
-            Ok(())
+            writer.index(self.index(), 7, true)
         }
     }
     /// `ExpectedIdlePeriod ::= INTEGER (1..181, ...)`.
@@ -8483,11 +8530,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -8510,7 +8558,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.sourceof_ue_activity_behaviour_information.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 5,
-            );
+            )?;
             if let Some(value) = &self.expected_activity_period {
                 value
                     .encode(writer)
@@ -8559,11 +8607,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -8584,7 +8633,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.expected_ho_interval.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             if let Some(value) = &self.expected_activity {
                 value
                     .encode(writer)
@@ -8790,11 +8839,12 @@ pub mod s1_ap_ies {
             let plmn_identity = PLMNidentity::decode(reader).map_err(in_field("plmn_identity"))?;
             let five_gs_tac = FiveGSTAC::decode(reader).map_err(in_field("five_gs_tac"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -8810,7 +8860,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for FiveGSTAI {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -8892,8 +8942,7 @@ pub mod s1_ap_ies {
     impl Encode for ForbiddenInterRATs {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 4, true);
-            Ok(())
+            writer.index(self.index(), 4, true)
         }
     }
     /// `ForbiddenLACs ::= SEQUENCE (SIZE (1..4096)) OF LAC`.
@@ -8989,11 +9038,12 @@ pub mod s1_ap_ies {
             let forbidden_lacs =
                 ForbiddenLACs::decode(reader).map_err(in_field("forbidden_lacs"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -9009,7 +9059,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ForbiddenLAsItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -9115,11 +9165,12 @@ pub mod s1_ap_ies {
             let forbidden_tacs =
                 ForbiddenTACs::decode(reader).map_err(in_field("forbidden_tacs"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -9135,7 +9186,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ForbiddenTAsItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -9172,11 +9223,36 @@ pub mod s1_ap_ies {
             let e_rab_guaranteed_bitrate_ul =
                 BitRate::decode(reader).map_err(in_field("e_rab_guaranteed_bitrate_ul"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                255,
+                                "extended-e-RAB-MaximumBitrateDL",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                256,
+                                "extended-e-RAB-MaximumBitrateUL",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                257,
+                                "extended-e-RAB-GuaranteedBitrateDL",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                258,
+                                "extended-e-RAB-GuaranteedBitrateUL",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -9194,7 +9270,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for GBRQosInformation {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_maximum_bitrate_dl
                 .encode(writer)
                 .map_err(in_field("e_rab_maximum_bitrate_dl"))?;
@@ -9231,11 +9307,12 @@ pub mod s1_ap_ies {
             let rac = RAC::decode(reader).map_err(in_field("rac"))?;
             let ci = CI::decode(reader).map_err(in_field("ci"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -9252,7 +9329,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for GERANCellID {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.lai.encode(writer).map_err(in_field("lai"))?;
             self.rac.encode(writer).map_err(in_field("rac"))?;
             self.ci.encode(writer).map_err(in_field("ci"))?;
@@ -9276,11 +9353,12 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let global_gnb_id = GlobalGNBID::decode(reader).map_err(in_field("global_gnb_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -9295,7 +9373,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for GNB {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.global_gnb_id
                 .encode(writer)
                 .map_err(in_field("global_gnb_id"))?;
@@ -9363,7 +9441,7 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::gNB_ID(value) => {
-                    writer.index(0, 1, true);
+                    writer.index(0, 1, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -9431,11 +9509,12 @@ pub mod s1_ap_ies {
             let mme_group_id = MMEGroupID::decode(reader).map_err(in_field("mme_group_id"))?;
             let mme_code = MMECode::decode(reader).map_err(in_field("mme_code"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -9452,7 +9531,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for GUMMEI {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -9533,8 +9612,7 @@ pub mod s1_ap_ies {
     impl Encode for GUMMEIType {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `GWContextReleaseIndication ::= ENUMERATED`, with an extension marker.
@@ -9564,8 +9642,7 @@ pub mod s1_ap_ies {
     impl Encode for GWContextReleaseIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `Global-ENB-ID ::= SEQUENCE`, with an extension marker.
@@ -9584,11 +9661,12 @@ pub mod s1_ap_ies {
             let plmn_identity = PLMNidentity::decode(reader).map_err(in_field("plmn_identity"))?;
             let enb_id = ENBID::decode(reader).map_err(in_field("enb_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -9604,7 +9682,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for GlobalENBID {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -9631,11 +9709,12 @@ pub mod s1_ap_ies {
             let plmn_identity = PLMNidentity::decode(reader).map_err(in_field("plmn_identity"))?;
             let gnb_id = GNBIdentity::decode(reader).map_err(in_field("gnb_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -9651,7 +9730,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for GlobalGNBID {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -9694,11 +9773,11 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::gNB(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::ng_eNB(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -9713,7 +9792,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> GlobalEnGNBID<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `GlobalEnGNBID<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `GlobalEnGNBID<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> GlobalEnGNBID<'static> {
             GlobalEnGNBID {
@@ -9732,11 +9811,12 @@ pub mod s1_ap_ies {
             let plmn_identity = PLMNidentity::decode(reader).map_err(in_field("plmn_identity"))?;
             let en_gnb_id = EnGNBID::decode(reader).map_err(in_field("en_gnb_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -9752,7 +9832,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for GlobalEnGNBID<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -9882,8 +9962,7 @@ pub mod s1_ap_ies {
     impl Encode for HandoverFlag {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `HandoverRestrictionList ::= SEQUENCE`, with an extension marker.
@@ -9924,11 +10003,34 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                261,
+                                "NRrestrictioninEPSasSecondaryRAT",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                270,
+                                "UnlicensedSpectrumRestriction",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (282, "CNTypeRestrictions", oxirush_aper::Criticality::Ignore),
+                            (287, "NRrestrictionin5GS", oxirush_aper::Criticality::Ignore),
+                            (
+                                290,
+                                "LastNG-RANPLMNIdentity",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (336, "RAT-Restrictions", oxirush_aper::Criticality::Ignore),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -9954,7 +10056,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.forbidden_inter_rats.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 6,
-            );
+            )?;
             self.serving_plmn
                 .encode(writer)
                 .map_err(in_field("serving_plmn"))?;
@@ -10019,8 +10121,7 @@ pub mod s1_ap_ies {
     impl Encode for HandoverType {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 5, true);
-            Ok(())
+            writer.index(self.index(), 5, true)
         }
     }
     /// `HandoverWindowDuration ::= INTEGER (1..6000)`.
@@ -10141,8 +10242,7 @@ pub mod s1_ap_ies {
     impl Encode for IABAuthorized {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `IAB-Node-Indication ::= ENUMERATED`, with an extension marker.
@@ -10172,8 +10272,7 @@ pub mod s1_ap_ies {
     impl Encode for IABNodeIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `IAB-Supported ::= ENUMERATED`, with an extension marker.
@@ -10203,8 +10302,7 @@ pub mod s1_ap_ies {
     impl Encode for IABSupported {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `IMSI ::= OCTET STRING (SIZE (3..8))`.
@@ -10217,7 +10315,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> IMSI<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `IMSI<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `IMSI<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> IMSI<'static> {
@@ -10282,8 +10380,7 @@ pub mod s1_ap_ies {
     impl Encode for IMSvoiceEPSfallbackfrom5G {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `ImmediateMDT ::= SEQUENCE`, with an extension marker.
@@ -10319,11 +10416,37 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (171, "M3Configuration", oxirush_aper::Criticality::Ignore),
+                            (172, "M4Configuration", oxirush_aper::Criticality::Ignore),
+                            (173, "M5Configuration", oxirush_aper::Criticality::Ignore),
+                            (174, "MDT-Location-Info", oxirush_aper::Criticality::Ignore),
+                            (220, "M6Configuration", oxirush_aper::Criticality::Ignore),
+                            (221, "M7Configuration", oxirush_aper::Criticality::Ignore),
+                            (
+                                284,
+                                "BluetoothMeasurementConfiguration",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                285,
+                                "WLANMeasurementConfiguration",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                345,
+                                "SensorMeasurementConfiguration",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -10346,7 +10469,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.m1_periodic_reporting.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             self.measurements_to_activate
                 .encode(writer)
                 .map_err(in_field("measurements_to_activate"))?;
@@ -10377,7 +10500,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> InformationOnRecommendedCellsAndENBsForPaging<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `InformationOnRecommendedCellsAndENBsForPaging<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `InformationOnRecommendedCellsAndENBsForPaging<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> InformationOnRecommendedCellsAndENBsForPaging<'static> {
             InformationOnRecommendedCellsAndENBsForPaging {
@@ -10398,11 +10521,12 @@ pub mod s1_ap_ies {
             let recommend_enbs_for_paging = RecommendedENBsForPaging::decode(reader)
                 .map_err(in_field("recommend_enbs_for_paging"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -10418,7 +10542,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for InformationOnRecommendedCellsAndENBsForPaging<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.recommended_cells_for_paging
                 .encode(writer)
                 .map_err(in_field("recommended_cells_for_paging"))?;
@@ -10441,7 +10565,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> IntegrityProtectionAlgorithms<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `IntegrityProtectionAlgorithms<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `IntegrityProtectionAlgorithms<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> IntegrityProtectionAlgorithms<'static> {
@@ -10498,8 +10622,7 @@ pub mod s1_ap_ies {
     impl Encode for IntegrityProtectionIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 3, true);
-            Ok(())
+            writer.index(self.index(), 3, true)
         }
     }
     /// `IntegrityProtectionResult ::= ENUMERATED`, with an extension marker.
@@ -10530,8 +10653,7 @@ pub mod s1_ap_ies {
     impl Encode for IntegrityProtectionResult {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `IntendedNumberOfPagingAttempts ::= INTEGER (1..16, ...)`.
@@ -10605,8 +10727,7 @@ pub mod s1_ap_ies {
     impl Encode for InterSystemMeasurementItemSubcarrierSpacingSSB {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 5, true);
-            Ok(())
+            writer.index(self.index(), 5, true)
         }
     }
     /// `InterSystemMeasurementItem ::= SEQUENCE`.
@@ -10625,7 +10746,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> InterSystemMeasurementItem<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `InterSystemMeasurementItem<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `InterSystemMeasurementItem<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> InterSystemMeasurementItem<'static> {
             InterSystemMeasurementItem {
@@ -10725,11 +10846,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -10760,7 +10882,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.excluded_cells_to_add_mod_list.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 8,
-            );
+            )?;
             writer
                 .unsigned(u64::from(self.freq_band_indicator_nr), 1, 1024, false)
                 .map_err(in_field("freq_band_indicator_nr"))?;
@@ -10821,7 +10943,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> InterSystemMeasurementList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `InterSystemMeasurementList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `InterSystemMeasurementList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> InterSystemMeasurementList<'static> {
             InterSystemMeasurementList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -10864,7 +10986,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> InterSystemMeasurementParameters<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `InterSystemMeasurementParameters<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `InterSystemMeasurementParameters<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> InterSystemMeasurementParameters<'static> {
             InterSystemMeasurementParameters {
@@ -10895,11 +11017,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -10919,7 +11042,7 @@ pub mod s1_ap_ies {
                 u64::from(self.inter_system_measurement_list.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             writer
                 .unsigned(u64::from(self.measurement_duration), 1, 100, false)
                 .map_err(in_field("measurement_duration"))?;
@@ -10984,7 +11107,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> IntersystemMeasurementConfiguration<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `IntersystemMeasurementConfiguration<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `IntersystemMeasurementConfiguration<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> IntersystemMeasurementConfiguration<'static> {
             IntersystemMeasurementConfiguration {
@@ -11023,11 +11146,12 @@ pub mod s1_ap_ies {
                 InterSystemMeasurementParameters::decode(reader)
                     .map_err(in_field("inter_system_measurement_parameters"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -11051,7 +11175,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.sinr.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 5,
-            );
+            )?;
             if let Some(value) = &self.rsrp {
                 writer
                     .unsigned(u64::from(*value), 0, 127, false)
@@ -11086,7 +11210,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> IntersystemSONConfigurationTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `IntersystemSONConfigurationTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `IntersystemSONConfigurationTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> IntersystemSONConfigurationTransfer<'static> {
@@ -11154,8 +11278,7 @@ pub mod s1_ap_ies {
     impl Encode for KillAllWarningMessages {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, false);
-            Ok(())
+            writer.index(self.index(), 1, false)
         }
     }
     /// `L3-Information ::= OCTET STRING`.
@@ -11168,7 +11291,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> L3Information<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `L3Information<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `L3Information<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> L3Information<'static> {
@@ -11269,11 +11392,12 @@ pub mod s1_ap_ies {
             let plmn_identity = PLMNidentity::decode(reader).map_err(in_field("plmn_identity"))?;
             let lac = LAC::decode(reader).map_err(in_field("lac"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -11289,7 +11413,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for LAI {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -11310,7 +11434,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> LHNID<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `LHNID<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `LHNID<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> LHNID<'static> {
@@ -11363,7 +11487,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> LPPaPDU<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `LPPaPDU<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `LPPaPDU<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> LPPaPDU<'static> {
@@ -11432,8 +11556,7 @@ pub mod s1_ap_ies {
     impl Encode for LTEMIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `LTE-NTN-TAI-Information ::= SEQUENCE`, with an extension marker.
@@ -11459,11 +11582,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -11484,7 +11608,7 @@ pub mod s1_ap_ies {
                 u64::from(self.ue_location_derived_tac.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.serving_plmn
                 .encode(writer)
                 .map_err(in_field("serving_plmn"))?;
@@ -11512,7 +11636,7 @@ pub mod s1_ap_ies {
         nG_RAN_Cell(LastVisitedNGRANCellInformation<'a>),
     }
     impl<'a> LastVisitedCellItem<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `LastVisitedCellItem<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `LastVisitedCellItem<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> LastVisitedCellItem<'static> {
             match self {
@@ -11552,20 +11676,17 @@ pub mod s1_ap_ies {
                 0 => Self::e_UTRAN_Cell(LastVisitedEUTRANCellInformation::decode(reader)?),
                 1 => Self::uTRAN_Cell(LastVisitedUTRANCellInformation::decode(reader)?),
                 2 => Self::gERAN_Cell(LastVisitedGERANCellInformation::decode(reader)?),
-                _ => {
-                    let octets = reader.open_type()?;
-                    match octets.as_borrowed() {
-                        Some(octets) => {
-                            let reader = &mut Reader::new(octets);
-                            Self::nG_RAN_Cell(LastVisitedNGRANCellInformation::decode(reader)?)
-                        }
-                        None => {
-                            let reader = &mut Reader::new(&octets);
-                            let value = LastVisitedNGRANCellInformation::decode(reader)?;
-                            Self::nG_RAN_Cell(value.into_owned())
-                        }
-                    }
-                }
+                _ => reader.addition(
+                    |reader| {
+                        Ok(Self::nG_RAN_Cell(LastVisitedNGRANCellInformation::decode(
+                            reader,
+                        )?))
+                    },
+                    |reader| {
+                        let value = LastVisitedNGRANCellInformation::decode(reader)?;
+                        Ok(Self::nG_RAN_Cell(value.into_owned()))
+                    },
+                )?,
             })
         }
     }
@@ -11573,19 +11694,19 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::e_UTRAN_Cell(value) => {
-                    writer.index(0, 3, true);
+                    writer.index(0, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::uTRAN_Cell(value) => {
-                    writer.index(1, 3, true);
+                    writer.index(1, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::gERAN_Cell(value) => {
-                    writer.index(2, 3, true);
+                    writer.index(2, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::nG_RAN_Cell(value) => {
-                    writer.index(3, 3, true);
+                    writer.index(3, 3, true)?;
                     let start = writer.begin_open_type();
                     value.encode(writer)?;
                     writer.end_open_type(start);
@@ -11613,11 +11734,27 @@ pub mod s1_ap_ies {
             let time_ue_stayed_in_cell =
                 TimeUEStayedInCell::decode(reader).map_err(in_field("time_ue_stayed_in_cell"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                167,
+                                "Time-UE-StayedInCell-EnhancedGranularity",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (168, "HO-Cause", oxirush_aper::Criticality::Ignore),
+                            (
+                                329,
+                                "lastVisitedPSCellList",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -11634,7 +11771,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for LastVisitedEUTRANCellInformation {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.global_cell_id
                 .encode(writer)
                 .map_err(in_field("global_cell_id"))?;
@@ -11678,7 +11815,7 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::undefined(value) => {
-                    writer.index(0, 1, true);
+                    writer.index(0, 1, true)?;
                 }
             }
             Ok(())
@@ -11694,7 +11831,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> LastVisitedNGRANCellInformation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `LastVisitedNGRANCellInformation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `LastVisitedNGRANCellInformation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> LastVisitedNGRANCellInformation<'static> {
@@ -11758,11 +11895,12 @@ pub mod s1_ap_ies {
                 .unsigned(0, 40950, false)
                 .map_err(in_field("time_stay"))? as u16;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -11781,7 +11919,7 @@ pub mod s1_ap_ies {
             writer.bits(
                 u64::from(self.ps_cell_id.is_some()) << 1 | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             if let Some(value) = &self.ps_cell_id {
                 value.encode(writer).map_err(in_field("ps_cell_id"))?;
             }
@@ -11842,7 +11980,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> LastVisitedUTRANCellInformation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `LastVisitedUTRANCellInformation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `LastVisitedUTRANCellInformation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> LastVisitedUTRANCellInformation<'static> {
@@ -11914,8 +12052,7 @@ pub mod s1_ap_ies {
     impl Encode for LinksToLog {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 3, true);
-            Ok(())
+            writer.index(self.index(), 3, true)
         }
     }
     /// `ListeningSubframePatternPatternPeriod ::= ENUMERATED`, with an extension marker.
@@ -11949,8 +12086,7 @@ pub mod s1_ap_ies {
     impl Encode for ListeningSubframePatternPatternPeriod {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 4, true);
-            Ok(())
+            writer.index(self.index(), 4, true)
         }
     }
     /// `ListeningSubframePattern ::= SEQUENCE`, with an extension marker.
@@ -11972,11 +12108,12 @@ pub mod s1_ap_ies {
                 .unsigned(0, 10239, true)
                 .map_err(in_field("pattern_offset"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -11992,7 +12129,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ListeningSubframePattern {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.pattern_period
                 .encode(writer)
                 .map_err(in_field("pattern_period"))?;
@@ -12029,11 +12166,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -12054,7 +12192,7 @@ pub mod s1_ap_ies {
                 u64::from(self.mbsfn_result_to_log.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.logging_interval
                 .encode(writer)
                 .map_err(in_field("logging_interval"))?;
@@ -12090,11 +12228,32 @@ pub mod s1_ap_ies {
             let logging_duration =
                 LoggingDuration::decode(reader).map_err(in_field("logging_duration"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                284,
+                                "BluetoothMeasurementConfiguration",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                285,
+                                "WLANMeasurementConfiguration",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (344, "LoggedMDTTrigger", oxirush_aper::Criticality::Ignore),
+                            (
+                                345,
+                                "SensorMeasurementConfiguration",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -12110,7 +12269,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for LoggedMDT {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.logging_interval
                 .encode(writer)
                 .map_err(in_field("logging_interval"))?;
@@ -12155,10 +12314,10 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::periodical(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                 }
                 Self::eventTrigger(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -12203,8 +12362,7 @@ pub mod s1_ap_ies {
     impl Encode for LoggingDuration {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 6, false);
-            Ok(())
+            writer.index(self.index(), 6, false)
         }
     }
     /// `LoggingInterval ::= ENUMERATED`.
@@ -12249,8 +12407,7 @@ pub mod s1_ap_ies {
     impl Encode for LoggingInterval {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 8, false);
-            Ok(())
+            writer.index(self.index(), 8, false)
         }
     }
     /// The octets, in hexadecimal.
@@ -12314,11 +12471,12 @@ pub mod s1_ap_ies {
             let report_amount =
                 ReportAmountMDT::decode(reader).map_err(in_field("report_amount"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -12334,7 +12492,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for M1PeriodicReporting {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.report_interval
                 .encode(writer)
                 .map_err(in_field("report_interval"))?;
@@ -12380,8 +12538,7 @@ pub mod s1_ap_ies {
     impl Encode for M1ReportingTrigger {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `M1ThresholdEventA2 ::= SEQUENCE`, with an extension marker.
@@ -12400,11 +12557,12 @@ pub mod s1_ap_ies {
             let measurement_threshold = MeasurementThresholdA2::decode(reader)
                 .map_err(in_field("measurement_threshold"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -12419,7 +12577,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for M1ThresholdEventA2 {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.measurement_threshold
                 .encode(writer)
                 .map_err(in_field("measurement_threshold"))?;
@@ -12443,11 +12601,12 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let m3_period = M3period::decode(reader).map_err(in_field("m3_period"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -12462,7 +12621,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for M3Configuration {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.m3_period
                 .encode(writer)
                 .map_err(in_field("m3_period"))?;
@@ -12519,8 +12678,7 @@ pub mod s1_ap_ies {
     impl Encode for M3period {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 3, true);
-            Ok(())
+            writer.index(self.index(), 3, true)
         }
     }
     /// `M4Configuration ::= SEQUENCE`, with an extension marker.
@@ -12540,11 +12698,15 @@ pub mod s1_ap_ies {
             let m4_links_to_log =
                 LinksToLog::decode(reader).map_err(in_field("m4_links_to_log"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(346, "M4ReportAmount", oxirush_aper::Criticality::Ignore)],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -12560,7 +12722,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for M4Configuration {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.m4_period
                 .encode(writer)
                 .map_err(in_field("m4_period"))?;
@@ -12616,8 +12778,7 @@ pub mod s1_ap_ies {
     impl Encode for M4ReportAmountMDT {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 8, true);
-            Ok(())
+            writer.index(self.index(), 8, true)
         }
     }
     /// `M4period ::= ENUMERATED`, with an extension marker.
@@ -12657,8 +12818,7 @@ pub mod s1_ap_ies {
     impl Encode for M4period {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 5, true);
-            Ok(())
+            writer.index(self.index(), 5, true)
         }
     }
     /// `M5Configuration ::= SEQUENCE`, with an extension marker.
@@ -12678,11 +12838,15 @@ pub mod s1_ap_ies {
             let m5_links_to_log =
                 LinksToLog::decode(reader).map_err(in_field("m5_links_to_log"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(347, "M5ReportAmount", oxirush_aper::Criticality::Ignore)],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -12698,7 +12862,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for M5Configuration {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.m5_period
                 .encode(writer)
                 .map_err(in_field("m5_period"))?;
@@ -12754,8 +12918,7 @@ pub mod s1_ap_ies {
     impl Encode for M5ReportAmountMDT {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 8, true);
-            Ok(())
+            writer.index(self.index(), 8, true)
         }
     }
     /// `M5period ::= ENUMERATED`, with an extension marker.
@@ -12795,8 +12958,7 @@ pub mod s1_ap_ies {
     impl Encode for M5period {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 5, true);
-            Ok(())
+            writer.index(self.index(), 5, true)
         }
     }
     /// `M6Configuration ::= SEQUENCE`, with an extension marker.
@@ -12823,11 +12985,15 @@ pub mod s1_ap_ies {
             let m6_links_to_log =
                 LinksToLog::decode(reader).map_err(in_field("m6_links_to_log"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(348, "M6ReportAmount", oxirush_aper::Criticality::Ignore)],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -12848,7 +13014,7 @@ pub mod s1_ap_ies {
                 u64::from(self.m6_delay_threshold.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.m6_report_interval
                 .encode(writer)
                 .map_err(in_field("m6_report_interval"))?;
@@ -12909,8 +13075,7 @@ pub mod s1_ap_ies {
     impl Encode for M6ReportAmountMDT {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 8, true);
-            Ok(())
+            writer.index(self.index(), 8, true)
         }
     }
     /// `M6delay-threshold ::= ENUMERATED`, with an extension marker.
@@ -12964,8 +13129,7 @@ pub mod s1_ap_ies {
     impl Encode for M6delayThreshold {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 12, true);
-            Ok(())
+            writer.index(self.index(), 12, true)
         }
     }
     /// `M6report-Interval ::= ENUMERATED`, with an extension marker.
@@ -12999,8 +13163,7 @@ pub mod s1_ap_ies {
     impl Encode for M6reportInterval {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 4, true);
-            Ok(())
+            writer.index(self.index(), 4, true)
         }
     }
     /// `M7Configuration ::= SEQUENCE`, with an extension marker.
@@ -13020,11 +13183,15 @@ pub mod s1_ap_ies {
             let m7_links_to_log =
                 LinksToLog::decode(reader).map_err(in_field("m7_links_to_log"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(349, "M7ReportAmount", oxirush_aper::Criticality::Ignore)],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -13040,7 +13207,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for M7Configuration {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.m7_period
                 .encode(writer)
                 .map_err(in_field("m7_period"))?;
@@ -13096,8 +13263,7 @@ pub mod s1_ap_ies {
     impl Encode for M7ReportAmountMDT {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 8, true);
-            Ok(())
+            writer.index(self.index(), 8, true)
         }
     }
     /// `M7period ::= INTEGER (1..60, ...)`.
@@ -13192,11 +13358,12 @@ pub mod s1_ap_ies {
             };
             let carrier_freq = EARFCN::decode(reader).map_err(in_field("carrier_freq"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -13216,7 +13383,7 @@ pub mod s1_ap_ies {
                 u64::from(self.mbsfn_area_id.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             if let Some(value) = &self.mbsfn_area_id {
                 writer
                     .unsigned(u64::from(*value), 0, 255, false)
@@ -13266,34 +13433,21 @@ pub mod s1_ap_ies {
     impl Encode for MDTActivation {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 3, true);
-            Ok(())
+            writer.index(self.index(), 3, true)
         }
     }
     /// `MDT-Configuration ::= SEQUENCE`, with an extension marker.
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-    pub struct MDTConfiguration<'a> {
+    pub struct MDTConfiguration {
         pub mdt_activation: MDTActivation,
         pub area_scope_of_mdt: AreaScopeOfMDT,
-        pub mdt_mode: MDTMode<'a>,
+        pub mdt_mode: MDTMode,
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
-    impl<'a> MDTConfiguration<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MDTConfiguration<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
-        #[doc(alias("to_owned", "owned", "keep"))]
-        pub fn into_owned(self) -> MDTConfiguration<'static> {
-            MDTConfiguration {
-                mdt_activation: self.mdt_activation,
-                area_scope_of_mdt: self.area_scope_of_mdt,
-                mdt_mode: self.mdt_mode.into_owned(),
-                ie_extensions: self.ie_extensions,
-            }
-        }
-    }
-    impl AsnType for MDTConfiguration<'_> {
+    impl AsnType for MDTConfiguration {
         const NAME: &'static str = "MDT-Configuration";
     }
-    impl<'a> Decode<'a> for MDTConfiguration<'a> {
+    impl<'a> Decode<'a> for MDTConfiguration {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
             let present = reader.bits(2)?;
             let mdt_activation =
@@ -13302,11 +13456,19 @@ pub mod s1_ap_ies {
                 AreaScopeOfMDT::decode(reader).map_err(in_field("area_scope_of_mdt"))?;
             let mdt_mode = MDTMode::decode(reader).map_err(in_field("mdt_mode"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(
+                            178,
+                            "SignallingBasedMDTPLMNList",
+                            oxirush_aper::Criticality::Ignore,
+                        )],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -13321,9 +13483,9 @@ pub mod s1_ap_ies {
             })
         }
     }
-    impl Encode for MDTConfiguration<'_> {
+    impl Encode for MDTConfiguration {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.mdt_activation
                 .encode(writer)
                 .map_err(in_field("mdt_activation"))?;
@@ -13347,7 +13509,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> MDTConfigurationNR<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MDTConfigurationNR<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MDTConfigurationNR<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> MDTConfigurationNR<'static> {
@@ -13432,75 +13594,70 @@ pub mod s1_ap_ies {
     /// `MDTMode ::= CHOICE`, with an extension marker.
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     #[non_exhaustive]
-    pub enum MDTMode<'a> {
+    pub enum MDTMode {
         immediateMDT(ImmediateMDT),
         loggedMDT(LoggedMDT),
-        mDTMode_Extension(ProtocolIEField<'a>),
+        mDTMode_Extension(ProtocolIEField<'static>),
     }
-    impl<'a> MDTMode<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MDTMode<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
-        #[doc(alias("to_owned", "owned", "keep"))]
-        pub fn into_owned(self) -> MDTMode<'static> {
-            match self {
-                Self::immediateMDT(value) => MDTMode::immediateMDT(value),
-                Self::loggedMDT(value) => MDTMode::loggedMDT(value),
-                Self::mDTMode_Extension(value) => MDTMode::mDTMode_Extension(value.into_owned()),
-            }
-        }
-    }
-    impl<'a> From<ImmediateMDT> for MDTMode<'a> {
+    impl From<ImmediateMDT> for MDTMode {
         fn from(value: ImmediateMDT) -> Self {
             Self::immediateMDT(value)
         }
     }
-    impl<'a> From<LoggedMDT> for MDTMode<'a> {
+    impl From<LoggedMDT> for MDTMode {
         fn from(value: LoggedMDT) -> Self {
             Self::loggedMDT(value)
         }
     }
-    impl<'a> From<ProtocolIEField<'a>> for MDTMode<'a> {
-        fn from(value: ProtocolIEField<'a>) -> Self {
+    impl From<ProtocolIEField<'static>> for MDTMode {
+        fn from(value: ProtocolIEField<'static>) -> Self {
             Self::mDTMode_Extension(value)
         }
     }
-    impl AsnType for MDTMode<'_> {
+    impl AsnType for MDTMode {
         const NAME: &'static str = "MDTMode";
     }
-    impl<'a> Decode<'a> for MDTMode<'a> {
+    impl<'a> Decode<'a> for MDTMode {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
             Ok(match reader.index(2, 1, true)? {
                 0 => Self::immediateMDT(ImmediateMDT::decode(reader)?),
                 1 => Self::loggedMDT(LoggedMDT::decode(reader)?),
-                _ => {
-                    let octets = reader.open_type()?;
-                    match octets.as_borrowed() {
-                        Some(octets) => {
-                            let reader = &mut Reader::new(octets);
-                            Self::mDTMode_Extension(ProtocolIEField::decode(reader)?)
-                        }
-                        None => {
-                            let reader = &mut Reader::new(&octets);
-                            let value = ProtocolIEField::decode(reader)?;
-                            Self::mDTMode_Extension(value.into_owned())
-                        }
-                    }
-                }
+                _ => reader.addition(
+                    |reader| {
+                        Ok(Self::mDTMode_Extension({
+                            reader.choice_extension(
+                                Self::NAME,
+                                &[(197, "LoggedMBSFNMDT", oxirush_aper::Criticality::Ignore)],
+                            );
+                            (ProtocolIEField::decode(reader)?).into_owned()
+                        }))
+                    },
+                    |reader| {
+                        Ok(Self::mDTMode_Extension({
+                            reader.choice_extension(
+                                Self::NAME,
+                                &[(197, "LoggedMBSFNMDT", oxirush_aper::Criticality::Ignore)],
+                            );
+                            (ProtocolIEField::decode(reader)?).into_owned()
+                        }))
+                    },
+                )?,
             })
         }
     }
-    impl Encode for MDTMode<'_> {
+    impl Encode for MDTMode {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::immediateMDT(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::loggedMDT(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::mDTMode_Extension(value) => {
-                    writer.index(2, 2, true);
+                    writer.index(2, 2, true)?;
                     let start = writer.begin_open_type();
                     value.encode(writer)?;
                     writer.end_open_type(start);
@@ -13695,11 +13852,11 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::global_ENB_ID(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::tAI(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -13733,8 +13890,7 @@ pub mod s1_ap_ies {
     impl Encode for MMERelaySupportIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `MMEname ::= PrintableString (SIZE (1..150, ...))`.
@@ -13747,7 +13903,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> MMEname<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MMEname<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MMEname<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> MMEname<'static> {
@@ -13795,7 +13951,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> MSClassmark2<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MSClassmark2<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MSClassmark2<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> MSClassmark2<'static> {
@@ -13847,7 +14003,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> MSClassmark3<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MSClassmark3<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MSClassmark3<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> MSClassmark3<'static> {
@@ -13916,8 +14072,7 @@ pub mod s1_ap_ies {
     impl Encode for ManagementBasedMDTAllowed {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `Masked-IMEISV ::= BIT STRING (SIZE (64))`.
@@ -13994,11 +14149,11 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::threshold_RSRP(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::threshold_RSRQ(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -14036,7 +14191,10 @@ pub mod s1_ap_ies {
             Ok(match reader.index(3, 0, false)? {
                 0 => Self::threshold_RSRP(ThresholdRSRP::decode(reader)?),
                 1 => Self::threshold_RSRQ(ThresholdRSRQ::decode(reader)?),
-                _ => Self::choice_Extensions((ProtocolIEField::decode(reader)?).into_owned()),
+                _ => Self::choice_Extensions({
+                    reader.choice_extension(Self::NAME, &[]);
+                    (ProtocolIEField::decode(reader)?).into_owned()
+                }),
             })
         }
     }
@@ -14045,15 +14203,15 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::threshold_RSRP(value) => {
-                    writer.index(0, 3, false);
+                    writer.index(0, 3, false)?;
                     value.encode(writer)?;
                 }
                 Self::threshold_RSRQ(value) => {
-                    writer.index(1, 3, false);
+                    writer.index(1, 3, false)?;
                     value.encode(writer)?;
                 }
                 Self::choice_Extensions(value) => {
-                    writer.index(2, 3, false);
+                    writer.index(2, 3, false)?;
                     value.encode(writer)?;
                 }
             }
@@ -14208,8 +14366,7 @@ pub mod s1_ap_ies {
     impl Encode for MutingAvailabilityIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `MutingPatternInformationMutingPatternPeriod ::= ENUMERATED`, with an extension marker.
@@ -14249,8 +14406,7 @@ pub mod s1_ap_ies {
     impl Encode for MutingPatternInformationMutingPatternPeriod {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 5, true);
-            Ok(())
+            writer.index(self.index(), 5, true)
         }
     }
     /// `MutingPatternInformation ::= SEQUENCE`, with an extension marker.
@@ -14278,11 +14434,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -14302,7 +14459,7 @@ pub mod s1_ap_ies {
                 u64::from(self.muting_pattern_offset.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.muting_pattern_period
                 .encode(writer)
                 .map_err(in_field("muting_pattern_period"))?;
@@ -14327,7 +14484,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> NASPDU<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `NASPDU<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `NASPDU<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> NASPDU<'static> {
@@ -14379,7 +14536,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> NASSecurityParametersfromEUTRAN<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `NASSecurityParametersfromEUTRAN<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `NASSecurityParametersfromEUTRAN<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> NASSecurityParametersfromEUTRAN<'static> {
@@ -14431,7 +14588,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> NASSecurityParameterstoEUTRAN<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `NASSecurityParameterstoEUTRAN<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `NASSecurityParameterstoEUTRAN<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> NASSecurityParameterstoEUTRAN<'static> {
@@ -14503,8 +14660,7 @@ pub mod s1_ap_ies {
     impl Encode for NBIoTDefaultPagingDRX {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 4, true);
-            Ok(())
+            writer.index(self.index(), 4, true)
         }
     }
     /// `NB-IoT-Paging-eDRX-Cycle ::= ENUMERATED`, with an extension marker.
@@ -14562,8 +14718,7 @@ pub mod s1_ap_ies {
     impl Encode for NBIoTPagingEDRXCycle {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 14, true);
-            Ok(())
+            writer.index(self.index(), 14, true)
         }
     }
     /// `NB-IoT-Paging-eDRXInformation ::= SEQUENCE`, with an extension marker.
@@ -14590,11 +14745,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -14614,7 +14770,7 @@ pub mod s1_ap_ies {
                 u64::from(self.nb_iot_paging_time_window.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.nb_iot_paging_edrx_cycle
                 .encode(writer)
                 .map_err(in_field("nb_iot_paging_edrx_cycle"))?;
@@ -14668,8 +14824,7 @@ pub mod s1_ap_ies {
     impl Encode for NBIoTPagingDRX {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 6, true);
-            Ok(())
+            writer.index(self.index(), 6, true)
         }
     }
     /// `NB-IoT-PagingTimeWindow ::= ENUMERATED`, with an extension marker.
@@ -14731,8 +14886,7 @@ pub mod s1_ap_ies {
     impl Encode for NBIoTPagingTimeWindow {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 16, true);
-            Ok(())
+            writer.index(self.index(), 16, true)
         }
     }
     /// `NB-IoT-RLF-Report-Container ::= OCTET STRING`.
@@ -14745,7 +14899,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> NBIoTRLFReportContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `NBIoTRLFReportContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `NBIoTRLFReportContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> NBIoTRLFReportContainer<'static> {
@@ -14842,11 +14996,12 @@ pub mod s1_ap_ies {
             let global_ng_enb_id =
                 GlobalENBID::decode(reader).map_err(in_field("global_ng_enb_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -14861,7 +15016,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for NGENB {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.global_ng_enb_id
                 .encode(writer)
                 .map_err(in_field("global_ng_enb_id"))?;
@@ -14888,11 +15043,12 @@ pub mod s1_ap_ies {
             let nr_cell_identity =
                 NRCellIdentity::decode(reader).map_err(in_field("nr_cell_identity"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -14908,7 +15064,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for NRCGI {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -14969,7 +15125,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> NRUESecurityCapabilities<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `NRUESecurityCapabilities<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `NRUESecurityCapabilities<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> NRUESecurityCapabilities<'static> {
             NRUESecurityCapabilities {
@@ -14993,11 +15149,12 @@ pub mod s1_ap_ies {
                 NRintegrityProtectionAlgorithms::decode(reader)
                     .map_err(in_field("nr_integrity_protection_algorithms"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -15013,7 +15170,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for NRUESecurityCapabilities<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.nr_encryption_algorithms
                 .encode(writer)
                 .map_err(in_field("nr_encryption_algorithms"))?;
@@ -15041,11 +15198,12 @@ pub mod s1_ap_ies {
             let ue_aggregate_maximum_bit_rate =
                 BitRate::decode(reader).map_err(in_field("ue_aggregate_maximum_bit_rate"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -15060,7 +15218,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for NRUESidelinkAggregateMaximumBitrate {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ue_aggregate_maximum_bit_rate
                 .encode(writer)
                 .map_err(in_field("ue_aggregate_maximum_bit_rate"))?;
@@ -15094,11 +15252,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -15119,7 +15278,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.pedestrian_ue.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             if let Some(value) = &self.vehicle_ue {
                 value.encode(writer).map_err(in_field("vehicle_ue"))?;
             }
@@ -15142,7 +15301,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> NRencryptionAlgorithms<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `NRencryptionAlgorithms<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `NRencryptionAlgorithms<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> NRencryptionAlgorithms<'static> {
@@ -15180,7 +15339,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> NRintegrityProtectionAlgorithms<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `NRintegrityProtectionAlgorithms<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `NRintegrityProtectionAlgorithms<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> NRintegrityProtectionAlgorithms<'static> {
@@ -15235,8 +15394,7 @@ pub mod s1_ap_ies {
     impl Encode for NRrestrictionin5GS {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `NRrestrictioninEPSasSecondaryRAT ::= ENUMERATED`, with an extension marker.
@@ -15266,8 +15424,7 @@ pub mod s1_ap_ies {
     impl Encode for NRrestrictioninEPSasSecondaryRAT {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `NextPagingAreaScope ::= ENUMERATED`, with an extension marker.
@@ -15298,8 +15455,7 @@ pub mod s1_ap_ies {
     impl Encode for NextPagingAreaScope {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `NotifySourceeNB ::= ENUMERATED`, with an extension marker.
@@ -15329,8 +15485,7 @@ pub mod s1_ap_ies {
     impl Encode for NotifySourceeNB {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `NumberOfBroadcasts ::= INTEGER (0..65535)`.
@@ -15403,7 +15558,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> OldBSSToNewBSSInformation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `OldBSSToNewBSSInformation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `OldBSSToNewBSSInformation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> OldBSSToNewBSSInformation<'static> {
@@ -15480,8 +15635,7 @@ pub mod s1_ap_ies {
     impl Encode for OverloadAction {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 3, true);
-            Ok(())
+            writer.index(self.index(), 3, true)
         }
     }
     /// `OverloadResponse ::= CHOICE`, with an extension marker.
@@ -15512,7 +15666,7 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::overloadAction(value) => {
-                    writer.index(0, 1, true);
+                    writer.index(0, 1, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -15537,11 +15691,12 @@ pub mod s1_ap_ies {
             let maximum_flow_bit_rate =
                 BitRate::decode(reader).map_err(in_field("maximum_flow_bit_rate"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -15557,7 +15712,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for PC5FlowBitRates {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.guaranteed_flow_bit_rate
                 .encode(writer)
                 .map_err(in_field("guaranteed_flow_bit_rate"))?;
@@ -15596,11 +15751,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -15622,7 +15778,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.range.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             self.pqi.encode(writer).map_err(in_field("pqi"))?;
             if let Some(value) = &self.pc5_flow_bit_rates {
                 value
@@ -15697,11 +15853,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -15721,7 +15878,7 @@ pub mod s1_ap_ies {
                 u64::from(self.pc5_link_aggregated_bit_rates.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.pc5_qos_flow_list
                 .encode(writer)
                 .map_err(in_field("pc5_qos_flow_list"))?;
@@ -15841,11 +15998,12 @@ pub mod s1_ap_ies {
             let plmn_listfor_qmc =
                 PLMNListforQMC::decode(reader).map_err(in_field("plmn_listfor_qmc"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -15860,7 +16018,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for PLMNAreaBasedQMC {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_listfor_qmc
                 .encode(writer)
                 .map_err(in_field("plmn_listfor_qmc"))?;
@@ -15996,8 +16154,7 @@ pub mod s1_ap_ies {
     impl Encode for PSServiceNotAvailable {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `PSCellInformation ::= SEQUENCE`, with an extension marker.
@@ -16014,11 +16171,12 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let ncgi = NRCGI::decode(reader).map_err(in_field("ncgi"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -16033,7 +16191,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for PSCellInformation {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ncgi.encode(writer).map_err(in_field("ncgi"))?;
             if let Some(value) = &self.ie_extensions {
                 value.encode(writer).map_err(in_field("ie_extensions"))?;
@@ -16164,8 +16322,7 @@ pub mod s1_ap_ies {
     impl Encode for PagingEDRXCycle {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 14, true);
-            Ok(())
+            writer.index(self.index(), 14, true)
         }
     }
     /// `Paging-eDRXInformation ::= SEQUENCE`, with an extension marker.
@@ -16189,11 +16346,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -16213,7 +16371,7 @@ pub mod s1_ap_ies {
                 u64::from(self.paging_time_window.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.paging_edrx_cycle
                 .encode(writer)
                 .map_err(in_field("paging_edrx_cycle"))?;
@@ -16285,11 +16443,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -16310,7 +16469,7 @@ pub mod s1_ap_ies {
                 u64::from(self.next_paging_area_scope.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.paging_attempt_count
                 .encode(writer)
                 .map_err(in_field("paging_attempt_count"))?;
@@ -16355,8 +16514,7 @@ pub mod s1_ap_ies {
     impl Encode for PagingCause {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `PagingDRX ::= ENUMERATED`, with an extension marker.
@@ -16389,8 +16547,7 @@ pub mod s1_ap_ies {
     impl Encode for PagingDRX {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 4, true);
-            Ok(())
+            writer.index(self.index(), 4, true)
         }
     }
     /// `PagingPriority ::= ENUMERATED`, with an extension marker.
@@ -16436,8 +16593,7 @@ pub mod s1_ap_ies {
     impl Encode for PagingPriority {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 8, true);
-            Ok(())
+            writer.index(self.index(), 8, true)
         }
     }
     /// `PagingProbabilityInformation ::= ENUMERATED`, with an extension marker.
@@ -16509,8 +16665,7 @@ pub mod s1_ap_ies {
     impl Encode for PagingProbabilityInformation {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 21, true);
-            Ok(())
+            writer.index(self.index(), 21, true)
         }
     }
     /// `PagingTimeWindow ::= ENUMERATED`, with an extension marker.
@@ -16572,8 +16727,7 @@ pub mod s1_ap_ies {
     impl Encode for PagingTimeWindow {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 16, true);
-            Ok(())
+            writer.index(self.index(), 16, true)
         }
     }
     /// `PedestrianUE ::= ENUMERATED`, with an extension marker.
@@ -16604,8 +16758,7 @@ pub mod s1_ap_ies {
     impl Encode for PedestrianUE {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `PendingDataIndication ::= ENUMERATED`, with an extension marker.
@@ -16635,8 +16788,7 @@ pub mod s1_ap_ies {
     impl Encode for PendingDataIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// The octets, in hexadecimal.
@@ -16712,8 +16864,7 @@ pub mod s1_ap_ies {
     impl Encode for PreEmptionCapability {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, false);
-            Ok(())
+            writer.index(self.index(), 2, false)
         }
     }
     /// `Pre-emptionVulnerability ::= ENUMERATED`.
@@ -16743,8 +16894,7 @@ pub mod s1_ap_ies {
     impl Encode for PreEmptionVulnerability {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, false);
-            Ok(())
+            writer.index(self.index(), 2, false)
         }
     }
     /// `PriorityLevel ::= INTEGER (0..15)`.
@@ -16805,8 +16955,7 @@ pub mod s1_ap_ies {
     impl Encode for PrivacyIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `ProSeAuthorized ::= SEQUENCE`, with an extension marker.
@@ -16839,11 +16988,19 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(
+                            216,
+                            "ProSeUEtoNetworkRelaying",
+                            oxirush_aper::Criticality::Ignore,
+                        )],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -16864,7 +17021,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.prose_direct_communication.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             if let Some(value) = &self.prose_direct_discovery {
                 value
                     .encode(writer)
@@ -16909,8 +17066,7 @@ pub mod s1_ap_ies {
     impl Encode for ProSeDirectCommunication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `ProSeDirectDiscovery ::= ENUMERATED`, with an extension marker.
@@ -16941,8 +17097,7 @@ pub mod s1_ap_ies {
     impl Encode for ProSeDirectDiscovery {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `ProSeUEtoNetworkRelaying ::= ENUMERATED`, with an extension marker.
@@ -16973,8 +17128,7 @@ pub mod s1_ap_ies {
     impl Encode for ProSeUEtoNetworkRelaying {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `QCI ::= INTEGER (0..255)`.
@@ -17077,8 +17231,7 @@ pub mod s1_ap_ies {
     impl Encode for RACSIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `RAN-UE-NGAP-ID ::= INTEGER (0..4294967295)`.
@@ -17121,7 +17274,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> RATRestrictions<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RATRestrictions<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RATRestrictions<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> RATRestrictions<'static> {
             RATRestrictions(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -17164,7 +17317,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> RATRestrictionsItem<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RATRestrictionsItem<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RATRestrictionsItem<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> RATRestrictionsItem<'static> {
             RATRestrictionsItem {
@@ -17185,11 +17338,12 @@ pub mod s1_ap_ies {
                 .bit_string(8, 8, true)
                 .map_err(in_field("rat_restriction_information"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -17205,7 +17359,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for RATRestrictionsItem<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -17263,8 +17417,7 @@ pub mod s1_ap_ies {
     impl Encode for RATType {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `RIMInformation ::= OCTET STRING`.
@@ -17277,7 +17430,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> RIMInformation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RIMInformation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RIMInformation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> RIMInformation<'static> {
@@ -17349,16 +17502,14 @@ pub mod s1_ap_ies {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
             Ok(match reader.index(1, 2, true)? {
                 0 => Self::gERAN_Cell_ID(GERANCellID::decode(reader)?),
-                1 => {
-                    let octets = reader.open_type()?;
-                    let reader = &mut Reader::new(&octets);
-                    Self::targetRNC_ID(TargetRNCID::decode(reader)?)
-                }
-                _ => {
-                    let octets = reader.open_type()?;
-                    let reader = &mut Reader::new(&octets);
-                    Self::eHRPD_Sector_ID(reader.octet_array::<16>()?)
-                }
+                1 => reader.addition(
+                    |reader| Ok(Self::targetRNC_ID(TargetRNCID::decode(reader)?)),
+                    |reader| Ok(Self::targetRNC_ID(TargetRNCID::decode(reader)?)),
+                )?,
+                _ => reader.addition(
+                    |reader| Ok(Self::eHRPD_Sector_ID(reader.octet_array::<16>()?)),
+                    |reader| Ok(Self::eHRPD_Sector_ID(reader.octet_array::<16>()?)),
+                )?,
             })
         }
     }
@@ -17366,17 +17517,17 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::gERAN_Cell_ID(value) => {
-                    writer.index(0, 1, true);
+                    writer.index(0, 1, true)?;
                     value.encode(writer)?;
                 }
                 Self::targetRNC_ID(value) => {
-                    writer.index(1, 1, true);
+                    writer.index(1, 1, true)?;
                     let start = writer.begin_open_type();
                     value.encode(writer)?;
                     writer.end_open_type(start);
                 }
                 Self::eHRPD_Sector_ID(value) => {
-                    writer.index(2, 1, true);
+                    writer.index(2, 1, true)?;
                     let start = writer.begin_open_type();
                     writer.octet_array(value);
                     writer.end_open_type(start);
@@ -17393,7 +17544,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> RIMTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RIMTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RIMTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> RIMTransfer<'static> {
             RIMTransfer {
@@ -17417,11 +17568,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -17441,7 +17593,7 @@ pub mod s1_ap_ies {
                 u64::from(self.rim_routing_address.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.rim_information
                 .encode(writer)
                 .map_err(in_field("rim_information"))?;
@@ -17465,7 +17617,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> RLFReportInformation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RLFReportInformation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RLFReportInformation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> RLFReportInformation<'static> {
             RLFReportInformation {
@@ -17494,11 +17646,19 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(
+                            313,
+                            "NB-IoT-RLF-Report-Container",
+                            oxirush_aper::Criticality::Ignore,
+                        )],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -17518,7 +17678,7 @@ pub mod s1_ap_ies {
                 u64::from(self.ue_rlf_report_container_for_extended_bands.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.ue_rlf_report_container
                 .encode(writer)
                 .map_err(in_field("ue_rlf_report_container"))?;
@@ -17573,7 +17733,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> RRCContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RRCContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RRCContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> RRCContainer<'static> {
@@ -17658,8 +17818,7 @@ pub mod s1_ap_ies {
     impl Encode for RRCEstablishmentCause {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 5, true);
-            Ok(())
+            writer.index(self.index(), 5, true)
         }
     }
     /// `Range ::= ENUMERATED`, with an extension marker.
@@ -17707,8 +17866,7 @@ pub mod s1_ap_ies {
     impl Encode for Range {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 9, true);
-            Ok(())
+            writer.index(self.index(), 9, true)
         }
     }
     /// `ReceiveStatusOfULPDCPSDUsExtended ::= BIT STRING (SIZE (1..16384))`.
@@ -17721,7 +17879,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ReceiveStatusOfULPDCPSDUsExtended<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ReceiveStatusOfULPDCPSDUsExtended<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ReceiveStatusOfULPDCPSDUsExtended<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> ReceiveStatusOfULPDCPSDUsExtended<'static> {
@@ -17759,7 +17917,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ReceiveStatusOfULPDCPSDUsPDCPSNlength18<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ReceiveStatusOfULPDCPSDUsPDCPSNlength18<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ReceiveStatusOfULPDCPSDUsPDCPSNlength18<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> ReceiveStatusOfULPDCPSDUsPDCPSNlength18<'static> {
@@ -17797,7 +17955,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> ReceiveStatusofULPDCPSDUs<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ReceiveStatusofULPDCPSDUs<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ReceiveStatusofULPDCPSDUs<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> ReceiveStatusofULPDCPSDUs<'static> {
@@ -17854,11 +18012,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -17878,7 +18037,7 @@ pub mod s1_ap_ies {
                 u64::from(self.time_stayed_in_cell.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.eutran_cgi
                 .encode(writer)
                 .map_err(in_field("eutran_cgi"))?;
@@ -17903,7 +18062,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> RecommendedCellList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RecommendedCellList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RecommendedCellList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> RecommendedCellList<'static> {
             RecommendedCellList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -17919,14 +18078,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for RecommendedCellList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 16)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for RecommendedCellList<'_> {
@@ -17953,7 +18107,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> RecommendedCellsForPaging<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RecommendedCellsForPaging<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RecommendedCellsForPaging<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> RecommendedCellsForPaging<'static> {
             RecommendedCellsForPaging {
@@ -17971,11 +18125,12 @@ pub mod s1_ap_ies {
             let recommended_cell_list =
                 RecommendedCellList::decode(reader).map_err(in_field("recommended_cell_list"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -17990,7 +18145,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for RecommendedCellsForPaging<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.recommended_cell_list
                 .encode(writer)
                 .map_err(in_field("recommended_cell_list"))?;
@@ -18015,11 +18170,12 @@ pub mod s1_ap_ies {
             let mme_paging_target =
                 MMEPagingTarget::decode(reader).map_err(in_field("mme_paging_target"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -18034,7 +18190,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for RecommendedENBItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.mme_paging_target
                 .encode(writer)
                 .map_err(in_field("mme_paging_target"))?;
@@ -18054,7 +18210,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> RecommendedENBList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RecommendedENBList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RecommendedENBList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> RecommendedENBList<'static> {
             RecommendedENBList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -18070,14 +18226,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for RecommendedENBList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 16)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for RecommendedENBList<'_> {
@@ -18104,7 +18255,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> RecommendedENBsForPaging<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RecommendedENBsForPaging<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RecommendedENBsForPaging<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> RecommendedENBsForPaging<'static> {
             RecommendedENBsForPaging {
@@ -18122,11 +18273,12 @@ pub mod s1_ap_ies {
             let recommended_enb_list =
                 RecommendedENBList::decode(reader).map_err(in_field("recommended_enb_list"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -18141,7 +18293,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for RecommendedENBsForPaging<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.recommended_enb_list
                 .encode(writer)
                 .map_err(in_field("recommended_enb_list"))?;
@@ -18208,8 +18360,7 @@ pub mod s1_ap_ies {
     impl Encode for RelayNodeIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `RepetitionPeriod ::= INTEGER (0..4095)`.
@@ -18284,8 +18435,7 @@ pub mod s1_ap_ies {
     impl Encode for ReportAmountMDT {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 8, false);
-            Ok(())
+            writer.index(self.index(), 8, false)
         }
     }
     /// `ReportArea ::= ENUMERATED`, with an extension marker.
@@ -18315,8 +18465,7 @@ pub mod s1_ap_ies {
     impl Encode for ReportArea {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `ReportIntervalMDT ::= ENUMERATED`.
@@ -18371,8 +18520,7 @@ pub mod s1_ap_ies {
     impl Encode for ReportIntervalMDT {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 13, false);
-            Ok(())
+            writer.index(self.index(), 13, false)
         }
     }
     /// `RequestType ::= SEQUENCE`, with an extension marker.
@@ -18391,11 +18539,19 @@ pub mod s1_ap_ies {
             let event_type = EventType::decode(reader).map_err(in_field("event_type"))?;
             let report_area = ReportArea::decode(reader).map_err(in_field("report_area"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(
+                            298,
+                            "RequestTypeAdditionalInfo",
+                            oxirush_aper::Criticality::Ignore,
+                        )],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -18411,7 +18567,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for RequestType {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.event_type
                 .encode(writer)
                 .map_err(in_field("event_type"))?;
@@ -18451,8 +18607,7 @@ pub mod s1_ap_ies {
     impl Encode for RequestTypeAdditionalInfo {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `RequestedTNLInfo ::= SEQUENCE`, with an extension marker.
@@ -18469,11 +18624,12 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let plmn_identity = PLMNidentity::decode(reader).map_err(in_field("plmn_identity"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -18488,7 +18644,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for RequestedTNLInfo {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -18544,11 +18700,12 @@ pub mod s1_ap_ies {
             let mmec = MMECode::decode(reader).map_err(in_field("mmec"))?;
             let m_tmsi = MTMSI::decode(reader).map_err(in_field("m_tmsi"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -18564,7 +18721,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for STMSI {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.mmec.encode(writer).map_err(in_field("mmec"))?;
             self.m_tmsi.encode(writer).map_err(in_field("m_tmsi"))?;
             if let Some(value) = &self.ie_extensions {
@@ -18582,7 +18739,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> SONConfigurationTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SONConfigurationTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SONConfigurationTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> SONConfigurationTransfer<'static> {
             SONConfigurationTransfer {
@@ -18604,11 +18761,27 @@ pub mod s1_ap_ies {
             let son_information =
                 SONInformation::decode(reader).map_err(in_field("son_information"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                152,
+                                "x2TNLConfigurationInfo",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                209,
+                                "Synchronisation-Information",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (356, "RequestedTNLInfo", oxirush_aper::Criticality::Ignore),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -18625,7 +18798,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for SONConfigurationTransfer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.target_enb_id
                 .encode(writer)
                 .map_err(in_field("target_enb_id"))?;
@@ -18647,10 +18820,10 @@ pub mod s1_ap_ies {
     pub enum SONInformation<'a> {
         sONInformationRequest(SONInformationRequest),
         sONInformationReply(SONInformationReply<'a>),
-        sONInformation_Extension(ProtocolIEField<'a>),
+        sONInformation_Extension(ProtocolIEField<'static>),
     }
     impl<'a> SONInformation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SONInformation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SONInformation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> SONInformation<'static> {
             match self {
@@ -18659,7 +18832,7 @@ pub mod s1_ap_ies {
                     SONInformation::sONInformationReply(value.into_owned())
                 }
                 Self::sONInformation_Extension(value) => {
-                    SONInformation::sONInformation_Extension(value.into_owned())
+                    SONInformation::sONInformation_Extension(value)
                 }
             }
         }
@@ -18674,8 +18847,8 @@ pub mod s1_ap_ies {
             Self::sONInformationReply(value)
         }
     }
-    impl<'a> From<ProtocolIEField<'a>> for SONInformation<'a> {
-        fn from(value: ProtocolIEField<'a>) -> Self {
+    impl<'a> From<ProtocolIEField<'static>> for SONInformation<'a> {
+        fn from(value: ProtocolIEField<'static>) -> Self {
             Self::sONInformation_Extension(value)
         }
     }
@@ -18687,20 +18860,34 @@ pub mod s1_ap_ies {
             Ok(match reader.index(2, 1, true)? {
                 0 => Self::sONInformationRequest(SONInformationRequest::decode(reader)?),
                 1 => Self::sONInformationReply(SONInformationReply::decode(reader)?),
-                _ => {
-                    let octets = reader.open_type()?;
-                    match octets.as_borrowed() {
-                        Some(octets) => {
-                            let reader = &mut Reader::new(octets);
-                            Self::sONInformation_Extension(ProtocolIEField::decode(reader)?)
-                        }
-                        None => {
-                            let reader = &mut Reader::new(&octets);
-                            let value = ProtocolIEField::decode(reader)?;
-                            Self::sONInformation_Extension(value.into_owned())
-                        }
-                    }
-                }
+                _ => reader.addition(
+                    |reader| {
+                        Ok(Self::sONInformation_Extension({
+                            reader.choice_extension(
+                                Self::NAME,
+                                &[(
+                                    206,
+                                    "SON-Information-Report",
+                                    oxirush_aper::Criticality::Ignore,
+                                )],
+                            );
+                            (ProtocolIEField::decode(reader)?).into_owned()
+                        }))
+                    },
+                    |reader| {
+                        Ok(Self::sONInformation_Extension({
+                            reader.choice_extension(
+                                Self::NAME,
+                                &[(
+                                    206,
+                                    "SON-Information-Report",
+                                    oxirush_aper::Criticality::Ignore,
+                                )],
+                            );
+                            (ProtocolIEField::decode(reader)?).into_owned()
+                        }))
+                    },
+                )?,
             })
         }
     }
@@ -18708,15 +18895,15 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::sONInformationRequest(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::sONInformationReply(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::sONInformation_Extension(value) => {
-                    writer.index(2, 2, true);
+                    writer.index(2, 2, true)?;
                     let start = writer.begin_open_type();
                     value.encode(writer)?;
                     writer.end_open_type(start);
@@ -18732,7 +18919,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> SONInformationReply<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SONInformationReply<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SONInformationReply<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> SONInformationReply<'static> {
             SONInformationReply {
@@ -18758,11 +18945,26 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                149,
+                                "Time-Synchronisation-Info",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                208,
+                                "Muting-Pattern-Information",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -18781,7 +18983,7 @@ pub mod s1_ap_ies {
                 u64::from(self.x2_tnl_configuration_info.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             if let Some(value) = &self.x2_tnl_configuration_info {
                 value
                     .encode(writer)
@@ -18800,7 +19002,7 @@ pub mod s1_ap_ies {
         rLFReportInformation(RLFReportInformation<'a>),
     }
     impl<'a> SONInformationReport<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SONInformationReport<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SONInformationReport<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> SONInformationReport<'static> {
             match self {
@@ -18830,7 +19032,7 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::rLFReportInformation(value) => {
-                    writer.index(0, 1, true);
+                    writer.index(0, 1, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -18872,8 +19074,7 @@ pub mod s1_ap_ies {
     impl Encode for SONInformationRequest {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `SRVCCHOIndication ::= ENUMERATED`, with an extension marker.
@@ -18904,8 +19105,7 @@ pub mod s1_ap_ies {
     impl Encode for SRVCCHOIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `SRVCCOperationNotPossible ::= ENUMERATED`, with an extension marker.
@@ -18935,8 +19135,7 @@ pub mod s1_ap_ies {
     impl Encode for SRVCCOperationNotPossible {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `SRVCCOperationPossible ::= ENUMERATED`, with an extension marker.
@@ -18966,8 +19165,7 @@ pub mod s1_ap_ies {
     impl Encode for SRVCCOperationPossible {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `ScheduledCommunicationTime ::= SEQUENCE`, with an extension marker.
@@ -19008,11 +19206,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -19035,7 +19234,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.timeof_day_end.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 5,
-            );
+            )?;
             if let Some(value) = &self.dayof_week {
                 writer
                     .bits_sized(*value, 7, 7)
@@ -19066,7 +19265,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> SecondaryRATDataUsageReportItem<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SecondaryRATDataUsageReportItem<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SecondaryRATDataUsageReportItem<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> SecondaryRATDataUsageReportItem<'static> {
             SecondaryRATDataUsageReportItem {
@@ -19089,11 +19288,12 @@ pub mod s1_ap_ies {
             let e_rab_usage_report_list =
                 ERABUsageReportList::decode(reader).map_err(in_field("e_rab_usage_report_list"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -19110,7 +19310,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for SecondaryRATDataUsageReportItem<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.secondary_rat_type
                 .encode(writer)
@@ -19134,7 +19334,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> SecondaryRATDataUsageReportList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SecondaryRATDataUsageReportList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SecondaryRATDataUsageReportList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> SecondaryRATDataUsageReportList<'static> {
             SecondaryRATDataUsageReportList(
@@ -19152,14 +19352,9 @@ pub mod s1_ap_ies {
     }
     impl<'a> Decode<'a> for SecondaryRATDataUsageReportList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for SecondaryRATDataUsageReportList<'_> {
@@ -19206,8 +19401,7 @@ pub mod s1_ap_ies {
     impl Encode for SecondaryRATDataUsageRequest {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `SecondaryRATType ::= ENUMERATED`, with an extension marker.
@@ -19238,8 +19432,7 @@ pub mod s1_ap_ies {
     impl Encode for SecondaryRATType {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `SecurityContext ::= SEQUENCE`, with an extension marker.
@@ -19250,7 +19443,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> SecurityContext<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SecurityContext<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SecurityContext<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> SecurityContext<'static> {
             SecurityContext {
@@ -19273,11 +19466,12 @@ pub mod s1_ap_ies {
             let next_hop_parameter =
                 SecurityKey::decode(reader).map_err(in_field("next_hop_parameter"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -19293,7 +19487,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for SecurityContext<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             writer
                 .unsigned(u64::from(self.next_hop_chaining_count), 0, 7, false)
                 .map_err(in_field("next_hop_chaining_count"))?;
@@ -19321,11 +19515,12 @@ pub mod s1_ap_ies {
             let integrity_protection_indication = IntegrityProtectionIndication::decode(reader)
                 .map_err(in_field("integrity_protection_indication"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -19340,7 +19535,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for SecurityIndication {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.integrity_protection_indication
                 .encode(writer)
                 .map_err(in_field("integrity_protection_indication"))?;
@@ -19365,7 +19560,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> SecurityKey<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SecurityKey<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SecurityKey<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> SecurityKey<'static> {
@@ -19413,11 +19608,12 @@ pub mod s1_ap_ies {
             let integrity_protection_result = IntegrityProtectionResult::decode(reader)
                 .map_err(in_field("integrity_protection_result"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -19432,7 +19628,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for SecurityResult {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.integrity_protection_result
                 .encode(writer)
                 .map_err(in_field("integrity_protection_result"))?;
@@ -19469,8 +19665,7 @@ pub mod s1_ap_ies {
     impl Encode for SensorMeasConfig {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `SensorMeasConfigNameItem ::= SEQUENCE`, with an extension marker.
@@ -19488,11 +19683,12 @@ pub mod s1_ap_ies {
             let sensor_name_config =
                 SensorNameConfig::decode(reader).map_err(in_field("sensor_name_config"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -19507,7 +19703,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for SensorMeasConfigNameItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.sensor_name_config
                 .encode(writer)
                 .map_err(in_field("sensor_name_config"))?;
@@ -19579,11 +19775,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -19603,7 +19800,7 @@ pub mod s1_ap_ies {
                 u64::from(self.sensor_meas_config_name_list.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.sensor_meas_config
                 .encode(writer)
                 .map_err(in_field("sensor_meas_config"))?;
@@ -19645,8 +19842,7 @@ pub mod s1_ap_ies {
     impl Encode for SensorNameConfigUncompensatedBarometricConfig {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `SensorNameConfig ::= CHOICE`.
@@ -19675,7 +19871,10 @@ pub mod s1_ap_ies {
                 0 => Self::uncompensatedBarometricConfig(
                     SensorNameConfigUncompensatedBarometricConfig::decode(reader)?,
                 ),
-                _ => Self::choice_Extensions((ProtocolIEField::decode(reader)?).into_owned()),
+                _ => Self::choice_Extensions({
+                    reader.choice_extension(Self::NAME, &[]);
+                    (ProtocolIEField::decode(reader)?).into_owned()
+                }),
             })
         }
     }
@@ -19684,11 +19883,11 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::uncompensatedBarometricConfig(value) => {
-                    writer.index(0, 2, false);
+                    writer.index(0, 2, false)?;
                     value.encode(writer)?;
                 }
                 Self::choice_Extensions(value) => {
-                    writer.index(1, 2, false);
+                    writer.index(1, 2, false)?;
                     value.encode(writer)?;
                 }
             }
@@ -19790,11 +19989,12 @@ pub mod s1_ap_ies {
             let relative_dcn_capacity =
                 RelativeMMECapacity::decode(reader).map_err(in_field("relative_dcn_capacity"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -19810,7 +20010,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ServedDCNsItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.dcn_id.encode(writer).map_err(in_field("dcn_id"))?;
             self.relative_dcn_capacity
                 .encode(writer)
@@ -19879,11 +20079,15 @@ pub mod s1_ap_ies {
                 ServedGroupIDs::decode(reader).map_err(in_field("served_group_ids"))?;
             let served_mmecs = ServedMMECs::decode(reader).map_err(in_field("served_mmecs"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(170, "GUMMEIType", oxirush_aper::Criticality::Ignore)],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -19900,7 +20104,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ServedGUMMEIsItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.served_plmns
                 .encode(writer)
                 .map_err(in_field("served_plmns"))?;
@@ -20059,8 +20263,7 @@ pub mod s1_ap_ies {
     impl Encode for ServiceType {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `Source-ToTarget-TransparentContainer ::= OCTET STRING`.
@@ -20073,7 +20276,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> SourceToTargetTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SourceToTargetTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SourceToTargetTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> SourceToTargetTransparentContainer<'static> {
@@ -20127,7 +20330,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> SourceBSSToTargetBSSTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SourceBSSToTargetBSSTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SourceBSSToTargetBSSTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> SourceBSSToTargetBSSTransparentContainer<'static> {
@@ -20186,11 +20389,12 @@ pub mod s1_ap_ies {
                 GlobalRANNODEID::decode(reader).map_err(in_field("global_ran_node_id"))?;
             let selected_tai = FiveGSTAI::decode(reader).map_err(in_field("selected_tai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -20206,7 +20410,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for SourceNgRanNodeID {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.global_ran_node_id
                 .encode(writer)
                 .map_err(in_field("global_ran_node_id"))?;
@@ -20230,7 +20434,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> SourceNgRanNodeToTargetNgRanNodeTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SourceNgRanNodeToTargetNgRanNodeTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SourceNgRanNodeToTargetNgRanNodeTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> SourceNgRanNodeToTargetNgRanNodeTransparentContainer<'static> {
@@ -20274,52 +20478,43 @@ pub mod s1_ap_ies {
     }
     /// `SourceNodeID ::= CHOICE`.
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-    pub enum SourceNodeID<'a> {
+    pub enum SourceNodeID {
         sourceNgRanNode_ID(SourceNgRanNodeID),
-        sourceNodeID_Extension(ProtocolIEField<'a>),
+        sourceNodeID_Extension(ProtocolIEField<'static>),
     }
-    impl<'a> SourceNodeID<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SourceNodeID<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
-        #[doc(alias("to_owned", "owned", "keep"))]
-        pub fn into_owned(self) -> SourceNodeID<'static> {
-            match self {
-                Self::sourceNgRanNode_ID(value) => SourceNodeID::sourceNgRanNode_ID(value),
-                Self::sourceNodeID_Extension(value) => {
-                    SourceNodeID::sourceNodeID_Extension(value.into_owned())
-                }
-            }
-        }
-    }
-    impl<'a> From<SourceNgRanNodeID> for SourceNodeID<'a> {
+    impl From<SourceNgRanNodeID> for SourceNodeID {
         fn from(value: SourceNgRanNodeID) -> Self {
             Self::sourceNgRanNode_ID(value)
         }
     }
-    impl<'a> From<ProtocolIEField<'a>> for SourceNodeID<'a> {
-        fn from(value: ProtocolIEField<'a>) -> Self {
+    impl From<ProtocolIEField<'static>> for SourceNodeID {
+        fn from(value: ProtocolIEField<'static>) -> Self {
             Self::sourceNodeID_Extension(value)
         }
     }
-    impl AsnType for SourceNodeID<'_> {
+    impl AsnType for SourceNodeID {
         const NAME: &'static str = "SourceNodeID";
     }
-    impl<'a> Decode<'a> for SourceNodeID<'a> {
+    impl<'a> Decode<'a> for SourceNodeID {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
             Ok(match reader.index(2, 0, false)? {
                 0 => Self::sourceNgRanNode_ID(SourceNgRanNodeID::decode(reader)?),
-                _ => Self::sourceNodeID_Extension(ProtocolIEField::decode(reader)?),
+                _ => Self::sourceNodeID_Extension({
+                    reader.choice_extension(Self::NAME, &[]);
+                    (ProtocolIEField::decode(reader)?).into_owned()
+                }),
             })
         }
     }
-    impl Encode for SourceNodeID<'_> {
+    impl Encode for SourceNodeID {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::sourceNgRanNode_ID(value) => {
-                    writer.index(0, 2, false);
+                    writer.index(0, 2, false)?;
                     value.encode(writer)?;
                 }
                 Self::sourceNodeID_Extension(value) => {
-                    writer.index(1, 2, false);
+                    writer.index(1, 2, false)?;
                     value.encode(writer)?;
                 }
             }
@@ -20354,8 +20549,7 @@ pub mod s1_ap_ies {
     impl Encode for SourceOfUEActivityBehaviourInformation {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `SourceRNC-ToTargetRNC-TransparentContainer ::= OCTET STRING`.
@@ -20368,7 +20562,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> SourceRNCToTargetRNCTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SourceRNCToTargetRNCTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SourceRNCToTargetRNCTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> SourceRNCToTargetRNCTransparentContainer<'static> {
@@ -20427,11 +20621,12 @@ pub mod s1_ap_ies {
             let global_enb_id = GlobalENBID::decode(reader).map_err(in_field("global_enb_id"))?;
             let selected_tai = TAI::decode(reader).map_err(in_field("selected_tai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -20444,7 +20639,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for SourceeNBID {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 1);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 1)?;
             self.global_enb_id
                 .encode(writer)
                 .map_err(in_field("global_enb_id"))?;
@@ -20468,7 +20663,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> SourceeNBToTargeteNBTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SourceeNBToTargeteNBTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SourceeNBToTargeteNBTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> SourceeNBToTargeteNBTransparentContainer<'static> {
             SourceeNBToTargeteNBTransparentContainer {
@@ -20508,11 +20703,60 @@ pub mod s1_ap_ies {
             let ue_history_information =
                 UEHistoryInformation::decode(reader).map_err(in_field("ue_history_information"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                175,
+                                "MobilityInformation",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                194,
+                                "uE-HistoryInformationFromTheUE",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                296,
+                                "IMSvoiceEPSfallbackfrom5G",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                299,
+                                "AdditionalRRMPriorityIndex",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (300, "ContextatSource", oxirush_aper::Criticality::Ignore),
+                            (
+                                311,
+                                "IntersystemMeasurementConfiguration",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (312, "SourceNodeID", oxirush_aper::Criticality::Ignore),
+                            (326, "EmergencyIndicator", oxirush_aper::Criticality::Ignore),
+                            (
+                                337,
+                                "UEContextReferenceatSourceeNB",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (343, "SourceSNID", oxirush_aper::Criticality::Ignore),
+                            (
+                                79,
+                                "Direct-Forwarding-Path-Availability",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                350,
+                                "TimeBasedHandoverInformation",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -20536,7 +20780,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.subscriber_profile_id_for_rfp.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             self.rrc_container
                 .encode(writer)
                 .map_err(in_field("rrc_container"))?;
@@ -20651,8 +20895,7 @@ pub mod s1_ap_ies {
     impl Encode for SubscriptionBasedUEDifferentiationInfoPeriodicCommunicationIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `SubscriptionBasedUEDifferentiationInfoStationaryIndication ::= ENUMERATED`, with an extension marker.
@@ -20683,8 +20926,7 @@ pub mod s1_ap_ies {
     impl Encode for SubscriptionBasedUEDifferentiationInfoStationaryIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `SubscriptionBasedUEDifferentiationInfoTrafficProfile ::= ENUMERATED`, with an extension marker.
@@ -20720,8 +20962,7 @@ pub mod s1_ap_ies {
     impl Encode for SubscriptionBasedUEDifferentiationInfoTrafficProfile {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 3, true);
-            Ok(())
+            writer.index(self.index(), 3, true)
         }
     }
     /// `SubscriptionBasedUEDifferentiationInfoBatteryIndication ::= ENUMERATED`, with an extension marker.
@@ -20757,8 +20998,7 @@ pub mod s1_ap_ies {
     impl Encode for SubscriptionBasedUEDifferentiationInfoBatteryIndication {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 3, true);
-            Ok(())
+            writer.index(self.index(), 3, true)
         }
     }
     /// `Subscription-Based-UE-DifferentiationInfo ::= SEQUENCE`, with an extension marker.
@@ -20832,11 +21072,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -20865,7 +21106,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.battery_indication.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 8,
-            );
+            )?;
             if let Some(value) = &self.periodic_communication_indicator {
                 value
                     .encode(writer)
@@ -20954,11 +21195,15 @@ pub mod s1_ap_ies {
             let tac = TAC::decode(reader).map_err(in_field("tac"))?;
             let broadcast_plmns = BPLMNs::decode(reader).map_err(in_field("broadcast_plmns"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(232, "RAT-Type", oxirush_aper::Criticality::Reject)],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -20974,7 +21219,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for SupportedTAsItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.tac.encode(writer).map_err(in_field("tac"))?;
             self.broadcast_plmns
                 .encode(writer)
@@ -21018,11 +21263,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -21045,7 +21291,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.aggressor_ecgi_list.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 5,
-            );
+            )?;
             if let Some(value) = &self.source_stratum_level {
                 value
                     .encode(writer)
@@ -21095,8 +21341,7 @@ pub mod s1_ap_ies {
     impl Encode for SynchronisationStatus {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `TABasedMDT ::= SEQUENCE`, with an extension marker.
@@ -21114,11 +21359,12 @@ pub mod s1_ap_ies {
             let ta_listfor_mdt =
                 TAListforMDT::decode(reader).map_err(in_field("ta_listfor_mdt"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -21133,7 +21379,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TABasedMDT {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ta_listfor_mdt
                 .encode(writer)
                 .map_err(in_field("ta_listfor_mdt"))?;
@@ -21158,11 +21404,12 @@ pub mod s1_ap_ies {
             let ta_listfor_qmc =
                 TAListforQMC::decode(reader).map_err(in_field("ta_listfor_qmc"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -21177,7 +21424,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TABasedQMC {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ta_listfor_qmc
                 .encode(writer)
                 .map_err(in_field("ta_listfor_qmc"))?;
@@ -21284,11 +21531,12 @@ pub mod s1_ap_ies {
             let plmn_identity = PLMNidentity::decode(reader).map_err(in_field("plmn_identity"))?;
             let tac = TAC::decode(reader).map_err(in_field("tac"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -21304,7 +21552,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TAI {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.plmn_identity
                 .encode(writer)
                 .map_err(in_field("plmn_identity"))?;
@@ -21370,11 +21618,12 @@ pub mod s1_ap_ies {
             let completed_cellin_tai =
                 CompletedCellinTAI::decode(reader).map_err(in_field("completed_cellin_tai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -21390,7 +21639,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TAIBroadcastItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.tai.encode(writer).map_err(in_field("tai"))?;
             self.completed_cellin_tai
                 .encode(writer)
@@ -21456,11 +21705,12 @@ pub mod s1_ap_ies {
             let cancelled_cellin_tai =
                 CancelledCellinTAI::decode(reader).map_err(in_field("cancelled_cellin_tai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -21476,7 +21726,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TAICancelledItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.tai.encode(writer).map_err(in_field("tai"))?;
             self.cancelled_cellin_tai
                 .encode(writer)
@@ -21502,11 +21752,12 @@ pub mod s1_ap_ies {
             let tai_listfor_mdt =
                 TAIListforMDT::decode(reader).map_err(in_field("tai_listfor_mdt"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -21521,7 +21772,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TAIBasedMDT {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.tai_listfor_mdt
                 .encode(writer)
                 .map_err(in_field("tai_listfor_mdt"))?;
@@ -21546,11 +21797,12 @@ pub mod s1_ap_ies {
             let tai_listfor_qmc =
                 TAIListforQMC::decode(reader).map_err(in_field("tai_listfor_qmc"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -21565,7 +21817,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TAIBasedQMC {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.tai_listfor_qmc
                 .encode(writer)
                 .map_err(in_field("tai_listfor_qmc"))?;
@@ -21856,7 +22108,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> TargetToSourceTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TargetToSourceTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TargetToSourceTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> TargetToSourceTransparentContainer<'static> {
@@ -21909,7 +22161,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> TargetBSSToSourceBSSTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TargetBSSToSourceBSSTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TargetBSSToSourceBSSTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> TargetBSSToSourceBSSTransparentContainer<'static> {
@@ -21989,11 +22241,18 @@ pub mod s1_ap_ies {
                 0 => Self::targeteNB_ID(TargeteNBID::decode(reader)?),
                 1 => Self::targetRNC_ID(TargetRNCID::decode(reader)?),
                 2 => Self::cGI(CGI::decode(reader)?),
-                _ => {
-                    let octets = reader.open_type()?;
-                    let reader = &mut Reader::new(&octets);
-                    Self::targetgNgRanNode_ID(TargetNgRanNodeID::decode(reader)?)
-                }
+                _ => reader.addition(
+                    |reader| {
+                        Ok(Self::targetgNgRanNode_ID(TargetNgRanNodeID::decode(
+                            reader,
+                        )?))
+                    },
+                    |reader| {
+                        Ok(Self::targetgNgRanNode_ID(TargetNgRanNodeID::decode(
+                            reader,
+                        )?))
+                    },
+                )?,
             })
         }
     }
@@ -22001,19 +22260,19 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::targeteNB_ID(value) => {
-                    writer.index(0, 3, true);
+                    writer.index(0, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::targetRNC_ID(value) => {
-                    writer.index(1, 3, true);
+                    writer.index(1, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::cGI(value) => {
-                    writer.index(2, 3, true);
+                    writer.index(2, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::targetgNgRanNode_ID(value) => {
-                    writer.index(3, 3, true);
+                    writer.index(3, 3, true)?;
                     let start = writer.begin_open_type();
                     value.encode(writer)?;
                     writer.end_open_type(start);
@@ -22039,11 +22298,12 @@ pub mod s1_ap_ies {
                 GlobalRANNODEID::decode(reader).map_err(in_field("global_ran_node_id"))?;
             let selected_tai = FiveGSTAI::decode(reader).map_err(in_field("selected_tai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -22059,7 +22319,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TargetNgRanNodeID {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.global_ran_node_id
                 .encode(writer)
                 .map_err(in_field("global_ran_node_id"))?;
@@ -22083,7 +22343,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> TargetNgRanNodeToSourceNgRanNodeTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TargetNgRanNodeToSourceNgRanNodeTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TargetNgRanNodeToSourceNgRanNodeTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> TargetNgRanNodeToSourceNgRanNodeTransparentContainer<'static> {
@@ -22153,11 +22413,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -22180,7 +22441,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.extended_rnc_id.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             self.lai.encode(writer).map_err(in_field("lai"))?;
             if let Some(value) = &self.rac {
                 value.encode(writer).map_err(in_field("rac"))?;
@@ -22207,7 +22468,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> TargetRNCToSourceRNCTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TargetRNCToSourceRNCTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TargetRNCToSourceRNCTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> TargetRNCToSourceRNCTransparentContainer<'static> {
@@ -22265,11 +22526,12 @@ pub mod s1_ap_ies {
             let global_enb_id = GlobalENBID::decode(reader).map_err(in_field("global_enb_id"))?;
             let selected_tai = TAI::decode(reader).map_err(in_field("selected_tai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -22285,7 +22547,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TargeteNBID {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.global_enb_id
                 .encode(writer)
                 .map_err(in_field("global_enb_id"))?;
@@ -22305,7 +22567,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> TargeteNBToSourceeNBTransparentContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TargeteNBToSourceeNBTransparentContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TargeteNBToSourceeNBTransparentContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> TargeteNBToSourceeNBTransparentContainer<'static> {
             TargeteNBToSourceeNBTransparentContainer {
@@ -22322,11 +22584,32 @@ pub mod s1_ap_ies {
             let present = reader.bits(2)?;
             let rrc_container = RRCContainer::decode(reader).map_err(in_field("rrc_container"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                318,
+                                "DAPSResponseInfoList",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (330, "RACSIndication", oxirush_aper::Criticality::Ignore),
+                            (
+                                335,
+                                "E-RABSecurityResultList",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                79,
+                                "Direct-Forwarding-Path-Availability",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -22341,7 +22624,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TargeteNBToSourceeNBTransparentContainer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.rrc_container
                 .encode(writer)
                 .map_err(in_field("rrc_container"))?;
@@ -22489,11 +22772,12 @@ pub mod s1_ap_ies {
             let ho_window_duration =
                 HandoverWindowDuration::decode(reader).map_err(in_field("ho_window_duration"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -22509,7 +22793,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TimeBasedHandoverInformation {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ho_window_start
                 .encode(writer)
                 .map_err(in_field("ho_window_start"))?;
@@ -22549,8 +22833,7 @@ pub mod s1_ap_ies {
     impl Encode for TimeRefDistribution {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// The octets, in hexadecimal.
@@ -22613,11 +22896,19 @@ pub mod s1_ap_ies {
             let synchronisation_status = SynchronisationStatus::decode(reader)
                 .map_err(in_field("synchronisation_status"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(
+                            207,
+                            "Muting-Availability-Indication",
+                            oxirush_aper::Criticality::Ignore,
+                        )],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -22633,7 +22924,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TimeSynchronisationInfo {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.stratum_level
                 .encode(writer)
                 .map_err(in_field("stratum_level"))?;
@@ -22704,8 +22995,7 @@ pub mod s1_ap_ies {
     impl Encode for TimeToTrigger {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 16, false);
-            Ok(())
+            writer.index(self.index(), 16, false)
         }
     }
     /// `TimeToWait ::= ENUMERATED`, with an extension marker.
@@ -22747,8 +23037,7 @@ pub mod s1_ap_ies {
     impl Encode for TimeToWait {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 6, true);
-            Ok(())
+            writer.index(self.index(), 6, true)
         }
     }
     /// `TraceActivation ::= SEQUENCE`, with an extension marker.
@@ -22761,7 +23050,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> TraceActivation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TraceActivation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TraceActivation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> TraceActivation<'static> {
             TraceActivation {
@@ -22789,11 +23078,28 @@ pub mod s1_ap_ies {
             let trace_collection_entity_ip_address = TransportLayerAddress::decode(reader)
                 .map_err(in_field("trace_collection_entity_ip_address"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (162, "MDTConfiguration", oxirush_aper::Criticality::Ignore),
+                            (
+                                262,
+                                "UEAppLayerMeasConfig",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (316, "MDTConfigurationNR", oxirush_aper::Criticality::Ignore),
+                            (
+                                325,
+                                "TraceCollectionEntityURI",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -22811,7 +23117,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TraceActivation<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_utran_trace_id
                 .encode(writer)
                 .map_err(in_field("e_utran_trace_id"))?;
@@ -22869,8 +23175,7 @@ pub mod s1_ap_ies {
     impl Encode for TraceDepth {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 6, true);
-            Ok(())
+            writer.index(self.index(), 6, true)
         }
     }
     /// `TrafficLoadReductionIndication ::= INTEGER (1..99)`.
@@ -22910,7 +23215,7 @@ pub mod s1_ap_ies {
         pub ul_gtp_teid: GTPTEID,
     }
     impl<'a> TransportInformation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TransportInformation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TransportInformation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> TransportInformation<'static> {
             TransportInformation {
@@ -22939,7 +23244,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for TransportInformation<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.transport_layer_address
                 .encode(writer)
                 .map_err(in_field("transport_layer_address"))?;
@@ -22959,7 +23264,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> TransportLayerAddress<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TransportLayerAddress<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TransportLayerAddress<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> TransportLayerAddress<'static> {
@@ -22971,6 +23276,7 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    oxirush_aper::__ip_address_conversions!(TransportLayerAddress);
     impl AsnType for TransportLayerAddress<'_> {
         const NAME: &'static str = "TransportLayerAddress";
     }
@@ -22995,7 +23301,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> TunnelInformation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TunnelInformation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TunnelInformation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> TunnelInformation<'static> {
             TunnelInformation {
@@ -23019,11 +23325,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -23043,7 +23350,7 @@ pub mod s1_ap_ies {
                 u64::from(self.udp_port_number.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.transport_layer_address
                 .encode(writer)
                 .map_err(in_field("transport_layer_address"))?;
@@ -23084,8 +23391,7 @@ pub mod s1_ap_ies {
     impl Encode for TypeOfError {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `UE-Application-Layer-Measurement-Capability ::= BIT STRING (SIZE (8))`.
@@ -23138,7 +23444,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> UEHistoryInformation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEHistoryInformation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEHistoryInformation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEHistoryInformation<'static> {
             UEHistoryInformation(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -23183,7 +23489,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> UEHistoryInformationFromTheUE<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEHistoryInformationFromTheUE<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEHistoryInformationFromTheUE<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> UEHistoryInformationFromTheUE<'static> {
@@ -23235,7 +23541,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> UERLFReportContainer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UERLFReportContainer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UERLFReportContainer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> UERLFReportContainer<'static> {
@@ -23287,7 +23593,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> UERLFReportContainerForExtendedBands<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UERLFReportContainerForExtendedBands<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UERLFReportContainerForExtendedBands<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> UERLFReportContainerForExtendedBands<'static> {
@@ -23356,8 +23662,7 @@ pub mod s1_ap_ies {
     impl Encode for UERetentionInformation {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `UE-S1AP-ID-pair ::= SEQUENCE`, with an extension marker.
@@ -23376,11 +23681,12 @@ pub mod s1_ap_ies {
             let mme_ue_s1ap_id = MMEUES1APID::decode(reader).map_err(in_field("mme_ue_s1ap_id"))?;
             let enb_ue_s1ap_id = ENBUES1APID::decode(reader).map_err(in_field("enb_ue_s1ap_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -23396,7 +23702,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for UES1APIDPair {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.mme_ue_s1ap_id
                 .encode(writer)
                 .map_err(in_field("mme_ue_s1ap_id"))?;
@@ -23441,11 +23747,11 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::uE_S1AP_ID_pair(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::mME_UE_S1AP_ID(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -23506,11 +23812,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -23531,7 +23838,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.enb_ue_s1ap_id.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             if let Some(value) = &self.mme_ue_s1ap_id {
                 value.encode(writer).map_err(in_field("mme_ue_s1ap_id"))?;
             }
@@ -23562,11 +23869,26 @@ pub mod s1_ap_ies {
             let ue_aggregate_maximum_bit_rate_ul =
                 BitRate::decode(reader).map_err(in_field("ue_aggregate_maximum_bit_rate_ul"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                259,
+                                "extended-uEaggregateMaximumBitRateDL",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                260,
+                                "extended-uEaggregateMaximumBitRateUL",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -23582,7 +23904,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for UEAggregateMaximumBitrate {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ue_aggregate_maximum_bit_rate_dl
                 .encode(writer)
                 .map_err(in_field("ue_aggregate_maximum_bit_rate_dl"))?;
@@ -23603,7 +23925,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> UEAppLayerMeasConfig<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEAppLayerMeasConfig<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEAppLayerMeasConfig<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEAppLayerMeasConfig<'static> {
             UEAppLayerMeasConfig {
@@ -23627,11 +23949,15 @@ pub mod s1_ap_ies {
             let area_scope_of_qmc =
                 AreaScopeOfQMC::decode(reader).map_err(in_field("area_scope_of_qmc"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(276, "serviceType", oxirush_aper::Criticality::Ignore)],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -23647,7 +23973,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for UEAppLayerMeasConfig<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             writer
                 .octet_string(&self.container_for_app_layer_meas_config, 1, 1000, false)
                 .map_err(in_field("container_for_app_layer_meas_config"))?;
@@ -23687,8 +24013,7 @@ pub mod s1_ap_ies {
     impl Encode for UECapabilityInfoRequest {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `UEIdentityIndexValue ::= BIT STRING (SIZE (10))`.
@@ -23739,7 +24064,7 @@ pub mod s1_ap_ies {
         iMSI(IMSI<'a>),
     }
     impl<'a> UEPagingID<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEPagingID<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEPagingID<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEPagingID<'static> {
             match self {
@@ -23773,11 +24098,11 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::s_TMSI(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::iMSI(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -23794,7 +24119,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> UERadioCapability<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UERadioCapability<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UERadioCapability<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> UERadioCapability<'static> {
@@ -23846,7 +24171,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> UERadioCapabilityForPaging<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UERadioCapabilityForPaging<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UERadioCapabilityForPaging<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> UERadioCapabilityForPaging<'static> {
@@ -23898,7 +24223,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> UERadioCapabilityID<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UERadioCapabilityID<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UERadioCapabilityID<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> UERadioCapabilityID<'static> {
@@ -23948,7 +24273,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> UESecurityCapabilities<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UESecurityCapabilities<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UESecurityCapabilities<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UESecurityCapabilities<'static> {
             UESecurityCapabilities {
@@ -23969,11 +24294,12 @@ pub mod s1_ap_ies {
             let integrity_protection_algorithms = IntegrityProtectionAlgorithms::decode(reader)
                 .map_err(in_field("integrity_protection_algorithms"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -23989,7 +24315,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for UESecurityCapabilities<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.encryption_algorithms
                 .encode(writer)
                 .map_err(in_field("encryption_algorithms"))?;
@@ -24017,11 +24343,12 @@ pub mod s1_ap_ies {
             let ue_sidelink_aggregate_maximum_bit_rate = BitRate::decode(reader)
                 .map_err(in_field("ue_sidelink_aggregate_maximum_bit_rate"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -24036,7 +24363,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for UESidelinkAggregateMaximumBitrate {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ue_sidelink_aggregate_maximum_bit_rate
                 .encode(writer)
                 .map_err(in_field("ue_sidelink_aggregate_maximum_bit_rate"))?;
@@ -24073,8 +24400,7 @@ pub mod s1_ap_ies {
     impl Encode for UEUserPlaneCIoTSupportIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `UL-CP-SecurityInformation ::= SEQUENCE`, with an extension marker.
@@ -24093,11 +24419,12 @@ pub mod s1_ap_ies {
             let ul_nas_mac = ULNASMAC::decode(reader).map_err(in_field("ul_nas_mac"))?;
             let ul_nas_count = ULNASCount::decode(reader).map_err(in_field("ul_nas_count"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -24113,7 +24440,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for ULCPSecurityInformation {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.ul_nas_mac
                 .encode(writer)
                 .map_err(in_field("ul_nas_mac"))?;
@@ -24216,7 +24543,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> URIAddress<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `URIAddress<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `URIAddress<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> URIAddress<'static> {
@@ -24281,8 +24608,7 @@ pub mod s1_ap_ies {
     impl Encode for UnlicensedSpectrumRestriction {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `UserLocationInformation ::= SEQUENCE`, with an extension marker.
@@ -24301,11 +24627,22 @@ pub mod s1_ap_ies {
             let eutran_cgi = EUTRANCGI::decode(reader).map_err(in_field("eutran_cgi"))?;
             let tai = TAI::decode(reader).map_err(in_field("tai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (288, "PSCellInformation", oxirush_aper::Criticality::Ignore),
+                            (
+                                339,
+                                "LTE-NTN-TAI-Information",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -24321,7 +24658,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for UserLocationInformation {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.eutran_cgi
                 .encode(writer)
                 .map_err(in_field("eutran_cgi"))?;
@@ -24356,11 +24693,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -24381,7 +24719,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.pedestrian_ue.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             if let Some(value) = &self.vehicle_ue {
                 value.encode(writer).map_err(in_field("vehicle_ue"))?;
             }
@@ -24422,8 +24760,7 @@ pub mod s1_ap_ies {
     impl Encode for VehicleUE {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `VoiceSupportMatchIndicator ::= ENUMERATED`, with an extension marker.
@@ -24455,8 +24792,7 @@ pub mod s1_ap_ies {
     impl Encode for VoiceSupportMatchIndicator {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 2, true);
-            Ok(())
+            writer.index(self.index(), 2, true)
         }
     }
     /// `WLANMeasConfig ::= ENUMERATED`, with an extension marker.
@@ -24486,8 +24822,7 @@ pub mod s1_ap_ies {
     impl Encode for WLANMeasConfig {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `WLANMeasConfigNameList ::= SEQUENCE (SIZE (1..4)) OF WLANName`.
@@ -24500,7 +24835,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> WLANMeasConfigNameList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `WLANMeasConfigNameList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `WLANMeasConfigNameList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> WLANMeasConfigNameList<'static> {
             WLANMeasConfigNameList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -24562,8 +24897,7 @@ pub mod s1_ap_ies {
     impl Encode for WLANMeasurementConfigurationWlanRssi {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `WLANMeasurementConfigurationWlanRtt ::= ENUMERATED`, with an extension marker.
@@ -24593,8 +24927,7 @@ pub mod s1_ap_ies {
     impl Encode for WLANMeasurementConfigurationWlanRtt {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `WLANMeasurementConfiguration ::= SEQUENCE`, with an extension marker.
@@ -24607,7 +24940,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> WLANMeasurementConfiguration<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `WLANMeasurementConfiguration<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `WLANMeasurementConfiguration<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> WLANMeasurementConfiguration<'static> {
             WLANMeasurementConfiguration {
@@ -24654,11 +24987,12 @@ pub mod s1_ap_ies {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -24682,7 +25016,7 @@ pub mod s1_ap_ies {
                     | u64::from(self.wlan_rtt.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 5,
-            );
+            )?;
             self.wlan_meas_config
                 .encode(writer)
                 .map_err(in_field("wlan_meas_config"))?;
@@ -24713,7 +25047,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> WLANName<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `WLANName<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `WLANName<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> WLANName<'static> {
@@ -24766,11 +25100,12 @@ pub mod s1_ap_ies {
             let paging_probability_information = PagingProbabilityInformation::decode(reader)
                 .map_err(in_field("paging_probability_information"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -24785,7 +25120,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for WUSAssistanceInformation {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.paging_probability_information
                 .encode(writer)
                 .map_err(in_field("paging_probability_information"))?;
@@ -24805,7 +25140,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> WarningAreaCoordinates<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `WarningAreaCoordinates<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `WarningAreaCoordinates<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> WarningAreaCoordinates<'static> {
@@ -24886,15 +25221,15 @@ pub mod s1_ap_ies {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::cellIDList(value) => {
-                    writer.index(0, 3, true);
+                    writer.index(0, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::trackingAreaListforWarning(value) => {
-                    writer.index(1, 3, true);
+                    writer.index(1, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::emergencyAreaIDList(value) => {
-                    writer.index(2, 3, true);
+                    writer.index(2, 3, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -24911,7 +25246,7 @@ pub mod s1_ap_ies {
         }
     }
     impl<'a> WarningMessageContents<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `WarningMessageContents<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `WarningMessageContents<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> WarningMessageContents<'static> {
@@ -25046,7 +25381,7 @@ pub mod s1_ap_ies {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> X2TNLConfigurationInfo<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `X2TNLConfigurationInfo<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `X2TNLConfigurationInfo<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> X2TNLConfigurationInfo<'static> {
             X2TNLConfigurationInfo {
@@ -25066,11 +25401,26 @@ pub mod s1_ap_ies {
             let enb_x2_transport_layer_addresses =
                 ENBX2TLAs::decode(reader).map_err(in_field("enb_x2_transport_layer_addresses"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                153,
+                                "eNBX2ExtendedTransportLayerAddresses",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (
+                                193,
+                                "eNBIndirectX2TransportLayerAddresses",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -25085,7 +25435,7 @@ pub mod s1_ap_ies {
     }
     impl Encode for X2TNLConfigurationInfo<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.enb_x2_transport_layer_addresses
                 .encode(writer)
                 .map_err(in_field("enb_x2_transport_layer_addresses"))?;
@@ -25096,6 +25446,7 @@ pub mod s1_ap_ies {
         }
     }
 }
+/// The messages.
 #[allow(
     non_camel_case_types,
     non_snake_case,
@@ -25141,11 +25492,12 @@ pub mod s1_ap_pdu_contents {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -25168,7 +25520,7 @@ pub mod s1_ap_pdu_contents {
                     | u64::from(self.plmn_identity.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 4,
-            );
+            )?;
             self.csg_membership_status
                 .encode(writer)
                 .map_err(in_field("csg_membership_status"))?;
@@ -25186,12 +25538,21 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `CellTrafficTrace ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`E_UTRAN_Trace_ID`](crate::ie::E_UTRAN_Trace_ID) | [`EUTRANTraceID`] | mandatory | ignore |
+    /// | [`EUTRAN_CGI`](crate::ie::EUTRAN_CGI) | [`EUTRANCGI`] | mandatory | ignore |
+    /// | [`TraceCollectionEntityIPAddress`](crate::ie::TraceCollectionEntityIPAddress) | [`TransportLayerAddress`] | mandatory | ignore |
+    /// | [`PrivacyIndicator`](crate::ie::PrivacyIndicator) | [`PrivacyIndicator`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct CellTrafficTrace<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> CellTrafficTrace<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `CellTrafficTrace<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `CellTrafficTrace<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> CellTrafficTrace<'static> {
             CellTrafficTrace {
@@ -25215,7 +25576,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for CellTrafficTrace<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -25227,12 +25588,27 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ConnectionEstablishmentIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`UERadioCapability`](crate::ie::UERadioCapability) | [`UERadioCapability`] | optional | ignore |
+    /// | [`EnhancedCoverageRestricted`](crate::ie::EnhancedCoverageRestricted) | [`EnhancedCoverageRestricted`] | optional | ignore |
+    /// | [`DL_CP_SecurityInformation`](crate::ie::DL_CP_SecurityInformation) | [`DLCPSecurityInformation`] | optional | ignore |
+    /// | [`CE_ModeBRestricted`](crate::ie::CE_ModeBRestricted) | [`CEModeBRestricted`] | optional | ignore |
+    /// | [`EndIndication`](crate::ie::EndIndication) | [`EndIndication`] | optional | ignore |
+    /// | [`Subscription_Based_UE_DifferentiationInfo`](crate::ie::Subscription_Based_UE_DifferentiationInfo) | [`SubscriptionBasedUEDifferentiationInfo`] | optional | ignore |
+    /// | [`UE_Level_QoS_Parameters`](crate::ie::UE_Level_QoS_Parameters) | [`ERABLevelQoSParameters`] | optional | ignore |
+    /// | [`UERadioCapabilityID`](crate::ie::UERadioCapabilityID) | [`UERadioCapabilityID`] | optional | reject |
+    /// | [`Masked_IMEISV`](crate::ie::Masked_IMEISV) | [`MaskedIMEISV`] | optional | ignore |
+    /// | [`CoarseUELocation`](crate::ie::CoarseUELocation) | [`CoarseUELocation`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ConnectionEstablishmentIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ConnectionEstablishmentIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ConnectionEstablishmentIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ConnectionEstablishmentIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ConnectionEstablishmentIndication<'static> {
             ConnectionEstablishmentIndication {
@@ -25256,7 +25632,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ConnectionEstablishmentIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -25268,12 +25644,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `DeactivateTrace ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`E_UTRAN_Trace_ID`](crate::ie::E_UTRAN_Trace_ID) | [`EUTRANTraceID`] | mandatory | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct DeactivateTrace<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> DeactivateTrace<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `DeactivateTrace<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `DeactivateTrace<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> DeactivateTrace<'static> {
             DeactivateTrace {
@@ -25297,7 +25679,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for DeactivateTrace<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -25309,12 +25691,34 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `DownlinkNASTransport ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`NAS_PDU`](crate::ie::NAS_PDU) | [`NASPDU`] | mandatory | reject |
+    /// | [`HandoverRestrictionList`](crate::ie::HandoverRestrictionList) | [`HandoverRestrictionList`] | optional | ignore |
+    /// | [`SubscriberProfileIDforRFP`](crate::ie::SubscriberProfileIDforRFP) | [`SubscriberProfileIDforRFP`] | optional | ignore |
+    /// | [`SRVCCOperationPossible`](crate::ie::SRVCCOperationPossible) | [`SRVCCOperationPossible`] | optional | ignore |
+    /// | [`UERadioCapability`](crate::ie::UERadioCapability) | [`UERadioCapability`] | optional | ignore |
+    /// | [`DLNASPDUDeliveryAckRequest`](crate::ie::DLNASPDUDeliveryAckRequest) | [`DLNASPDUDeliveryAckRequest`] | optional | ignore |
+    /// | [`EnhancedCoverageRestricted`](crate::ie::EnhancedCoverageRestricted) | [`EnhancedCoverageRestricted`] | optional | ignore |
+    /// | [`NRUESecurityCapabilities`](crate::ie::NRUESecurityCapabilities) | [`NRUESecurityCapabilities`] | optional | ignore |
+    /// | [`CE_ModeBRestricted`](crate::ie::CE_ModeBRestricted) | [`CEModeBRestricted`] | optional | ignore |
+    /// | [`UECapabilityInfoRequest`](crate::ie::UECapabilityInfoRequest) | [`UECapabilityInfoRequest`] | optional | ignore |
+    /// | [`EndIndication`](crate::ie::EndIndication) | [`EndIndication`] | optional | ignore |
+    /// | [`PendingDataIndication`](crate::ie::PendingDataIndication) | [`PendingDataIndication`] | optional | ignore |
+    /// | [`Subscription_Based_UE_DifferentiationInfo`](crate::ie::Subscription_Based_UE_DifferentiationInfo) | [`SubscriptionBasedUEDifferentiationInfo`] | optional | ignore |
+    /// | [`AdditionalRRMPriorityIndex`](crate::ie::AdditionalRRMPriorityIndex) | [`AdditionalRRMPriorityIndex`] | optional | ignore |
+    /// | [`UERadioCapabilityID`](crate::ie::UERadioCapabilityID) | [`UERadioCapabilityID`] | optional | reject |
+    /// | [`Masked_IMEISV`](crate::ie::Masked_IMEISV) | [`MaskedIMEISV`] | optional | ignore |
+    /// | [`CoarseUELocation`](crate::ie::CoarseUELocation) | [`CoarseUELocation`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct DownlinkNASTransport<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> DownlinkNASTransport<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `DownlinkNASTransport<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `DownlinkNASTransport<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> DownlinkNASTransport<'static> {
             DownlinkNASTransport {
@@ -25338,7 +25742,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for DownlinkNASTransport<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -25350,12 +25754,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `DownlinkNonUEAssociatedLPPaTransport ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Routing_ID`](crate::ie::Routing_ID) | [`RoutingID`] | mandatory | reject |
+    /// | [`LPPa_PDU`](crate::ie::LPPa_PDU) | [`LPPaPDU`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct DownlinkNonUEAssociatedLPPaTransport<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> DownlinkNonUEAssociatedLPPaTransport<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `DownlinkNonUEAssociatedLPPaTransport<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `DownlinkNonUEAssociatedLPPaTransport<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> DownlinkNonUEAssociatedLPPaTransport<'static> {
             DownlinkNonUEAssociatedLPPaTransport {
@@ -25379,7 +25788,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for DownlinkNonUEAssociatedLPPaTransport<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -25391,12 +25800,21 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `DownlinkS1cdma2000tunnelling ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`E_RABSubjecttoDataForwardingList`](crate::ie::E_RABSubjecttoDataForwardingList) | [`ERABSubjecttoDataForwardingList`] | optional | ignore |
+    /// | [`cdma2000HOStatus`](crate::ie::cdma2000HOStatus) | [`Cdma2000HOStatus`] | optional | ignore |
+    /// | [`cdma2000RATType`](crate::ie::cdma2000RATType) | [`Cdma2000RATType`] | mandatory | reject |
+    /// | [`cdma2000PDU`](crate::ie::cdma2000PDU) | [`Cdma2000PDU`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct DownlinkS1cdma2000tunnelling<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> DownlinkS1cdma2000tunnelling<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `DownlinkS1cdma2000tunnelling<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `DownlinkS1cdma2000tunnelling<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> DownlinkS1cdma2000tunnelling<'static> {
             DownlinkS1cdma2000tunnelling {
@@ -25420,7 +25838,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for DownlinkS1cdma2000tunnelling<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -25432,12 +25850,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `DownlinkUEAssociatedLPPaTransport ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`Routing_ID`](crate::ie::Routing_ID) | [`RoutingID`] | mandatory | reject |
+    /// | [`LPPa_PDU`](crate::ie::LPPa_PDU) | [`LPPaPDU`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct DownlinkUEAssociatedLPPaTransport<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> DownlinkUEAssociatedLPPaTransport<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `DownlinkUEAssociatedLPPaTransport<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `DownlinkUEAssociatedLPPaTransport<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> DownlinkUEAssociatedLPPaTransport<'static> {
             DownlinkUEAssociatedLPPaTransport {
@@ -25461,7 +25886,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for DownlinkUEAssociatedLPPaTransport<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -25485,7 +25910,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABAdmittedItem<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABAdmittedItem<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABAdmittedItem<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABAdmittedItem<'static> {
             ERABAdmittedItem {
@@ -25541,11 +25966,12 @@ pub mod s1_ap_pdu_contents {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -25573,7 +25999,7 @@ pub mod s1_ap_pdu_contents {
                     | u64::from(self.ul_gtp_teid.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 6,
-            );
+            )?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.transport_layer_address
                 .encode(writer)
@@ -25611,7 +26037,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABAdmittedList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABAdmittedList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABAdmittedList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABAdmittedList<'static> {
             ERABAdmittedList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -25627,14 +26053,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABAdmittedList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABAdmittedList<'_> {
@@ -25665,7 +26086,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABDataForwardingItem<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABDataForwardingItem<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABDataForwardingItem<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABDataForwardingItem<'static> {
             ERABDataForwardingItem {
@@ -25716,11 +26137,12 @@ pub mod s1_ap_pdu_contents {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -25746,7 +26168,7 @@ pub mod s1_ap_pdu_contents {
                     | u64::from(self.ul_gtp_teid.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 6,
-            );
+            )?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             if let Some(value) = &self.dl_transport_layer_address {
                 value
@@ -25786,11 +26208,12 @@ pub mod s1_ap_pdu_contents {
             let e_rab_id = ERABID::decode(reader).map_err(in_field("e_rab_id"))?;
             let cause = Cause::decode(reader).map_err(in_field("cause"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -25806,7 +26229,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABFailedToResumeItemResumeReq {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.cause.encode(writer).map_err(in_field("cause"))?;
             if let Some(value) = &self.ie_extensions {
@@ -25831,11 +26254,12 @@ pub mod s1_ap_pdu_contents {
             let e_rab_id = ERABID::decode(reader).map_err(in_field("e_rab_id"))?;
             let cause = Cause::decode(reader).map_err(in_field("cause"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -25851,7 +26275,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABFailedToResumeItemResumeRes {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.cause.encode(writer).map_err(in_field("cause"))?;
             if let Some(value) = &self.ie_extensions {
@@ -25870,7 +26294,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABFailedToResumeListResumeReq<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABFailedToResumeListResumeReq<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABFailedToResumeListResumeReq<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABFailedToResumeListResumeReq<'static> {
             ERABFailedToResumeListResumeReq(
@@ -25888,14 +26312,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABFailedToResumeListResumeReq<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABFailedToResumeListResumeReq<'_> {
@@ -25925,7 +26344,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABFailedToResumeListResumeRes<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABFailedToResumeListResumeRes<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABFailedToResumeListResumeRes<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABFailedToResumeListResumeRes<'static> {
             ERABFailedToResumeListResumeRes(
@@ -25943,14 +26362,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABFailedToResumeListResumeRes<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABFailedToResumeListResumeRes<'_> {
@@ -25986,11 +26400,12 @@ pub mod s1_ap_pdu_contents {
             let e_rab_id = ERABID::decode(reader).map_err(in_field("e_rab_id"))?;
             let cause = Cause::decode(reader).map_err(in_field("cause"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -26006,7 +26421,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABFailedToSetupItemHOReqAck {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.cause.encode(writer).map_err(in_field("cause"))?;
             if let Some(value) = &self.ie_extensions {
@@ -26025,7 +26440,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABFailedtoSetupListHOReqAck<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABFailedtoSetupListHOReqAck<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABFailedtoSetupListHOReqAck<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABFailedtoSetupListHOReqAck<'static> {
             ERABFailedtoSetupListHOReqAck(
@@ -26043,14 +26458,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABFailedtoSetupListHOReqAck<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABFailedtoSetupListHOReqAck<'_> {
@@ -26071,12 +26481,22 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `E-RABModificationConfirm ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`E_RABModifyListBearerModConf`](crate::ie::E_RABModifyListBearerModConf) | [`ERABModifyListBearerModConf`] | optional | ignore |
+    /// | [`E_RABFailedToModifyListBearerModConf`](crate::ie::E_RABFailedToModifyListBearerModConf) | [`ERABList`] | optional | ignore |
+    /// | [`E_RABToBeReleasedListBearerModConf`](crate::ie::E_RABToBeReleasedListBearerModConf) | [`ERABList`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`CSGMembershipStatus`](crate::ie::CSGMembershipStatus) | [`CSGMembershipStatus`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ERABModificationConfirm<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ERABModificationConfirm<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABModificationConfirm<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABModificationConfirm<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABModificationConfirm<'static> {
             ERABModificationConfirm {
@@ -26100,7 +26520,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABModificationConfirm<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -26112,12 +26532,23 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `E-RABModificationIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`E_RABToBeModifiedListBearerModInd`](crate::ie::E_RABToBeModifiedListBearerModInd) | [`ERABToBeModifiedListBearerModInd`] | mandatory | reject |
+    /// | [`E_RABNotToBeModifiedListBearerModInd`](crate::ie::E_RABNotToBeModifiedListBearerModInd) | [`ERABNotToBeModifiedListBearerModInd`] | optional | reject |
+    /// | [`CSGMembershipInfo`](crate::ie::CSGMembershipInfo) | [`CSGMembershipInfo`] | optional | reject |
+    /// | [`Tunnel_Information_for_BBF`](crate::ie::Tunnel_Information_for_BBF) | [`TunnelInformation`] | optional | ignore |
+    /// | [`SecondaryRATDataUsageReportList`](crate::ie::SecondaryRATDataUsageReportList) | [`SecondaryRATDataUsageReportList`] | optional | ignore |
+    /// | [`UserLocationInformation`](crate::ie::UserLocationInformation) | [`UserLocationInformation`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ERABModificationIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ERABModificationIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABModificationIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABModificationIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABModificationIndication<'static> {
             ERABModificationIndication {
@@ -26141,7 +26572,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABModificationIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -26166,11 +26597,12 @@ pub mod s1_ap_pdu_contents {
             let present = reader.bits(2)?;
             let e_rab_id = ERABID::decode(reader).map_err(in_field("e_rab_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -26185,7 +26617,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABModifyItemBearerModConf {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             if let Some(value) = &self.ie_extensions {
                 value.encode(writer).map_err(in_field("ie_extensions"))?;
@@ -26207,11 +26639,12 @@ pub mod s1_ap_pdu_contents {
             let present = reader.bits(2)?;
             let e_rab_id = ERABID::decode(reader).map_err(in_field("e_rab_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -26226,7 +26659,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABModifyItemBearerModRes {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             if let Some(value) = &self.ie_extensions {
                 value.encode(writer).map_err(in_field("ie_extensions"))?;
@@ -26244,7 +26677,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABModifyListBearerModConf<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABModifyListBearerModConf<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABModifyListBearerModConf<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABModifyListBearerModConf<'static> {
             ERABModifyListBearerModConf(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -26260,14 +26693,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABModifyListBearerModConf<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABModifyListBearerModConf<'_> {
@@ -26297,7 +26725,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABModifyListBearerModRes<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABModifyListBearerModRes<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABModifyListBearerModRes<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABModifyListBearerModRes<'static> {
             ERABModifyListBearerModRes(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -26313,14 +26741,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABModifyListBearerModRes<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABModifyListBearerModRes<'_> {
@@ -26341,12 +26764,20 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `E-RABModifyRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`uEaggregateMaximumBitrate`](crate::ie::uEaggregateMaximumBitrate) | [`UEAggregateMaximumBitrate`] | optional | reject |
+    /// | [`E_RABToBeModifiedListBearerModReq`](crate::ie::E_RABToBeModifiedListBearerModReq) | [`ERABToBeModifiedListBearerModReq`] | mandatory | reject |
+    /// | [`SecondaryRATDataUsageRequest`](crate::ie::SecondaryRATDataUsageRequest) | [`SecondaryRATDataUsageRequest`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ERABModifyRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ERABModifyRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABModifyRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABModifyRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABModifyRequest<'static> {
             ERABModifyRequest {
@@ -26370,7 +26801,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABModifyRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -26382,12 +26813,22 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `E-RABModifyResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`E_RABModifyListBearerModRes`](crate::ie::E_RABModifyListBearerModRes) | [`ERABModifyListBearerModRes`] | optional | ignore |
+    /// | [`E_RABFailedToModifyList`](crate::ie::E_RABFailedToModifyList) | [`ERABList`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`SecondaryRATDataUsageReportList`](crate::ie::SecondaryRATDataUsageReportList) | [`SecondaryRATDataUsageReportList`] | optional | ignore |
+    /// | [`UserLocationInformation`](crate::ie::UserLocationInformation) | [`UserLocationInformation`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ERABModifyResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ERABModifyResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABModifyResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABModifyResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABModifyResponse<'static> {
             ERABModifyResponse {
@@ -26411,7 +26852,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABModifyResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -26431,7 +26872,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABNotToBeModifiedItemBearerModInd<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABNotToBeModifiedItemBearerModInd<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABNotToBeModifiedItemBearerModInd<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABNotToBeModifiedItemBearerModInd<'static> {
             ERABNotToBeModifiedItemBearerModInd {
@@ -26453,11 +26894,12 @@ pub mod s1_ap_pdu_contents {
                 .map_err(in_field("transport_layer_address"))?;
             let dl_gtp_teid = GTPTEID::decode(reader).map_err(in_field("dl_gtp_teid"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -26474,7 +26916,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABNotToBeModifiedItemBearerModInd<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.transport_layer_address
                 .encode(writer)
@@ -26498,7 +26940,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABNotToBeModifiedListBearerModInd<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABNotToBeModifiedListBearerModInd<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABNotToBeModifiedListBearerModInd<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABNotToBeModifiedListBearerModInd<'static> {
             ERABNotToBeModifiedListBearerModInd(
@@ -26516,14 +26958,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABNotToBeModifiedListBearerModInd<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABNotToBeModifiedListBearerModInd<'_> {
@@ -26544,12 +26981,20 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `E-RABReleaseCommand ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`uEaggregateMaximumBitrate`](crate::ie::uEaggregateMaximumBitrate) | [`UEAggregateMaximumBitrate`] | optional | reject |
+    /// | [`E_RABToBeReleasedList`](crate::ie::E_RABToBeReleasedList) | [`ERABList`] | mandatory | ignore |
+    /// | [`NAS_PDU`](crate::ie::NAS_PDU) | [`NASPDU`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ERABReleaseCommand<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ERABReleaseCommand<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABReleaseCommand<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABReleaseCommand<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABReleaseCommand<'static> {
             ERABReleaseCommand {
@@ -26573,7 +27018,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABReleaseCommand<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -26585,12 +27030,20 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `E-RABReleaseIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`E_RABReleasedList`](crate::ie::E_RABReleasedList) | [`ERABList`] | mandatory | ignore |
+    /// | [`UserLocationInformation`](crate::ie::UserLocationInformation) | [`UserLocationInformation`] | optional | ignore |
+    /// | [`SecondaryRATDataUsageReportList`](crate::ie::SecondaryRATDataUsageReportList) | [`SecondaryRATDataUsageReportList`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ERABReleaseIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ERABReleaseIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABReleaseIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABReleaseIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABReleaseIndication<'static> {
             ERABReleaseIndication {
@@ -26614,7 +27067,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABReleaseIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -26639,11 +27092,12 @@ pub mod s1_ap_pdu_contents {
             let present = reader.bits(2)?;
             let e_rab_id = ERABID::decode(reader).map_err(in_field("e_rab_id"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -26658,7 +27112,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABReleaseItemBearerRelComp {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             if let Some(value) = &self.ie_extensions {
                 value.encode(writer).map_err(in_field("ie_extensions"))?;
@@ -26676,7 +27130,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABReleaseListBearerRelComp<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABReleaseListBearerRelComp<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABReleaseListBearerRelComp<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABReleaseListBearerRelComp<'static> {
             ERABReleaseListBearerRelComp(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -26692,14 +27146,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABReleaseListBearerRelComp<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABReleaseListBearerRelComp<'_> {
@@ -26720,12 +27169,22 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `E-RABReleaseResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`E_RABReleaseListBearerRelComp`](crate::ie::E_RABReleaseListBearerRelComp) | [`ERABReleaseListBearerRelComp`] | optional | ignore |
+    /// | [`E_RABFailedToReleaseList`](crate::ie::E_RABFailedToReleaseList) | [`ERABList`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`UserLocationInformation`](crate::ie::UserLocationInformation) | [`UserLocationInformation`] | optional | ignore |
+    /// | [`SecondaryRATDataUsageReportList`](crate::ie::SecondaryRATDataUsageReportList) | [`SecondaryRATDataUsageReportList`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ERABReleaseResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ERABReleaseResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABReleaseResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABReleaseResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABReleaseResponse<'static> {
             ERABReleaseResponse {
@@ -26749,7 +27208,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABReleaseResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -26769,7 +27228,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABSetupItemBearerSURes<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABSetupItemBearerSURes<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABSetupItemBearerSURes<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABSetupItemBearerSURes<'static> {
             ERABSetupItemBearerSURes {
@@ -26791,11 +27250,12 @@ pub mod s1_ap_pdu_contents {
                 .map_err(in_field("transport_layer_address"))?;
             let gtp_teid = GTPTEID::decode(reader).map_err(in_field("gtp_teid"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -26812,7 +27272,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABSetupItemBearerSURes<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.transport_layer_address
                 .encode(writer)
@@ -26833,7 +27293,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABSetupItemCtxtSURes<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABSetupItemCtxtSURes<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABSetupItemCtxtSURes<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABSetupItemCtxtSURes<'static> {
             ERABSetupItemCtxtSURes {
@@ -26855,11 +27315,12 @@ pub mod s1_ap_pdu_contents {
                 .map_err(in_field("transport_layer_address"))?;
             let gtp_teid = GTPTEID::decode(reader).map_err(in_field("gtp_teid"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -26876,7 +27337,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABSetupItemCtxtSURes<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.transport_layer_address
                 .encode(writer)
@@ -26898,7 +27359,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABSetupListBearerSURes<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABSetupListBearerSURes<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABSetupListBearerSURes<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABSetupListBearerSURes<'static> {
             ERABSetupListBearerSURes(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -26914,14 +27375,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABSetupListBearerSURes<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABSetupListBearerSURes<'_> {
@@ -26951,7 +27407,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABSetupListCtxtSURes<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABSetupListCtxtSURes<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABSetupListCtxtSURes<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABSetupListCtxtSURes<'static> {
             ERABSetupListCtxtSURes(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -26967,14 +27423,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABSetupListCtxtSURes<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABSetupListCtxtSURes<'_> {
@@ -26995,12 +27446,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `E-RABSetupRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`uEaggregateMaximumBitrate`](crate::ie::uEaggregateMaximumBitrate) | [`UEAggregateMaximumBitrate`] | optional | reject |
+    /// | [`E_RABToBeSetupListBearerSUReq`](crate::ie::E_RABToBeSetupListBearerSUReq) | [`ERABToBeSetupListBearerSUReq`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ERABSetupRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ERABSetupRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABSetupRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABSetupRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABSetupRequest<'static> {
             ERABSetupRequest {
@@ -27024,7 +27482,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABSetupRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -27036,12 +27494,21 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `E-RABSetupResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`E_RABSetupListBearerSURes`](crate::ie::E_RABSetupListBearerSURes) | [`ERABSetupListBearerSURes`] | optional | ignore |
+    /// | [`E_RABFailedToSetupListBearerSURes`](crate::ie::E_RABFailedToSetupListBearerSURes) | [`ERABList`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`UserLocationInformation`](crate::ie::UserLocationInformation) | [`UserLocationInformation`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ERABSetupResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ERABSetupResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABSetupResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABSetupResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABSetupResponse<'static> {
             ERABSetupResponse {
@@ -27065,7 +27532,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABSetupResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -27086,7 +27553,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABSubjecttoDataForwardingList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABSubjecttoDataForwardingList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABSubjecttoDataForwardingList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABSubjecttoDataForwardingList<'static> {
             ERABSubjecttoDataForwardingList(
@@ -27104,14 +27571,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABSubjecttoDataForwardingList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABSubjecttoDataForwardingList<'_> {
@@ -27140,7 +27602,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABToBeModifiedItemBearerModInd<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeModifiedItemBearerModInd<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeModifiedItemBearerModInd<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeModifiedItemBearerModInd<'static> {
             ERABToBeModifiedItemBearerModInd {
@@ -27162,11 +27624,12 @@ pub mod s1_ap_pdu_contents {
                 .map_err(in_field("transport_layer_address"))?;
             let dl_gtp_teid = GTPTEID::decode(reader).map_err(in_field("dl_gtp_teid"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -27183,7 +27646,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABToBeModifiedItemBearerModInd<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.transport_layer_address
                 .encode(writer)
@@ -27206,7 +27669,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABToBeModifiedItemBearerModReq<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeModifiedItemBearerModReq<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeModifiedItemBearerModReq<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeModifiedItemBearerModReq<'static> {
             ERABToBeModifiedItemBearerModReq {
@@ -27228,11 +27691,19 @@ pub mod s1_ap_pdu_contents {
                 .map_err(in_field("e_rab_level_qos_parameters"))?;
             let nas_pdu = NASPDU::decode(reader).map_err(in_field("nas_pdu"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(
+                            185,
+                            "TransportInformation",
+                            oxirush_aper::Criticality::Reject,
+                        )],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -27249,7 +27720,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABToBeModifiedItemBearerModReq<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.e_rab_level_qos_parameters
                 .encode(writer)
@@ -27271,7 +27742,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABToBeModifiedListBearerModInd<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeModifiedListBearerModInd<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeModifiedListBearerModInd<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeModifiedListBearerModInd<'static> {
             ERABToBeModifiedListBearerModInd(
@@ -27289,14 +27760,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABToBeModifiedListBearerModInd<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABToBeModifiedListBearerModInd<'_> {
@@ -27326,7 +27792,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABToBeModifiedListBearerModReq<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeModifiedListBearerModReq<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeModifiedListBearerModReq<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeModifiedListBearerModReq<'static> {
             ERABToBeModifiedListBearerModReq(
@@ -27344,14 +27810,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABToBeModifiedListBearerModReq<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABToBeModifiedListBearerModReq<'_> {
@@ -27382,7 +27843,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABToBeSetupItemBearerSUReq<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeSetupItemBearerSUReq<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeSetupItemBearerSUReq<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeSetupItemBearerSUReq<'static> {
             ERABToBeSetupItemBearerSUReq {
@@ -27409,11 +27870,25 @@ pub mod s1_ap_pdu_contents {
             let gtp_teid = GTPTEID::decode(reader).map_err(in_field("gtp_teid"))?;
             let nas_pdu = NASPDU::decode(reader).map_err(in_field("nas_pdu"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (156, "Correlation-ID", oxirush_aper::Criticality::Ignore),
+                            (
+                                183,
+                                "SIPTO-Correlation-ID",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (233, "BearerType", oxirush_aper::Criticality::Reject),
+                            (305, "Ethernet-Type", oxirush_aper::Criticality::Ignore),
+                            (332, "SecurityIndication", oxirush_aper::Criticality::Reject),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -27432,7 +27907,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABToBeSetupItemBearerSUReq<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.e_rab_level_qos_parameters
                 .encode(writer)
@@ -27459,7 +27934,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABToBeSetupItemCtxtSUReq<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeSetupItemCtxtSUReq<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeSetupItemCtxtSUReq<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeSetupItemCtxtSUReq<'static> {
             ERABToBeSetupItemCtxtSUReq {
@@ -27490,11 +27965,25 @@ pub mod s1_ap_pdu_contents {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (156, "Correlation-ID", oxirush_aper::Criticality::Ignore),
+                            (
+                                183,
+                                "SIPTO-Correlation-ID",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (233, "BearerType", oxirush_aper::Criticality::Reject),
+                            (305, "Ethernet-Type", oxirush_aper::Criticality::Ignore),
+                            (332, "SecurityIndication", oxirush_aper::Criticality::Reject),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -27516,7 +28005,7 @@ pub mod s1_ap_pdu_contents {
             writer.bits(
                 u64::from(self.nas_pdu.is_some()) << 1 | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.e_rab_level_qos_parameters
                 .encode(writer)
@@ -27544,7 +28033,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABToBeSetupItemHOReq<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeSetupItemHOReq<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeSetupItemHOReq<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeSetupItemHOReq<'static> {
             ERABToBeSetupItemHOReq {
@@ -27569,11 +28058,24 @@ pub mod s1_ap_pdu_contents {
             let e_rab_level_qos_parameters = ERABLevelQoSParameters::decode(reader)
                 .map_err(in_field("e_rab_level_qos_parameters"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[
+                            (
+                                143,
+                                "Data-Forwarding-Not-Possible",
+                                oxirush_aper::Criticality::Ignore,
+                            ),
+                            (233, "BearerType", oxirush_aper::Criticality::Reject),
+                            (305, "Ethernet-Type", oxirush_aper::Criticality::Ignore),
+                            (332, "SecurityIndication", oxirush_aper::Criticality::Reject),
+                        ],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -27591,7 +28093,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABToBeSetupItemHOReq<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.transport_layer_address
                 .encode(writer)
@@ -27616,7 +28118,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABToBeSetupListBearerSUReq<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeSetupListBearerSUReq<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeSetupListBearerSUReq<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeSetupListBearerSUReq<'static> {
             ERABToBeSetupListBearerSUReq(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -27632,14 +28134,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABToBeSetupListBearerSUReq<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABToBeSetupListBearerSUReq<'_> {
@@ -27669,7 +28166,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABToBeSetupListCtxtSUReq<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeSetupListCtxtSUReq<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeSetupListCtxtSUReq<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeSetupListCtxtSUReq<'static> {
             ERABToBeSetupListCtxtSUReq(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -27685,14 +28182,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABToBeSetupListCtxtSUReq<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABToBeSetupListCtxtSUReq<'_> {
@@ -27722,7 +28214,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABToBeSetupListHOReq<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeSetupListHOReq<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeSetupListHOReq<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeSetupListHOReq<'static> {
             ERABToBeSetupListHOReq(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -27738,14 +28230,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABToBeSetupListHOReq<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABToBeSetupListHOReq<'_> {
@@ -27774,7 +28261,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABToBeSwitchedDLItem<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeSwitchedDLItem<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeSwitchedDLItem<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeSwitchedDLItem<'static> {
             ERABToBeSwitchedDLItem {
@@ -27796,11 +28283,15 @@ pub mod s1_ap_pdu_contents {
                 .map_err(in_field("transport_layer_address"))?;
             let gtp_teid = GTPTEID::decode(reader).map_err(in_field("gtp_teid"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(
+                        Self::NAME,
+                        &[(332, "SecurityIndication", oxirush_aper::Criticality::Ignore)],
+                    );
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -27817,7 +28308,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABToBeSwitchedDLItem<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.transport_layer_address
                 .encode(writer)
@@ -27839,7 +28330,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABToBeSwitchedDLList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeSwitchedDLList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeSwitchedDLList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeSwitchedDLList<'static> {
             ERABToBeSwitchedDLList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -27855,14 +28346,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABToBeSwitchedDLList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABToBeSwitchedDLList<'_> {
@@ -27891,7 +28377,7 @@ pub mod s1_ap_pdu_contents {
         pub ie_extensions: Option<ProtocolExtensionContainer<'static>>,
     }
     impl<'a> ERABToBeSwitchedULItem<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeSwitchedULItem<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeSwitchedULItem<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeSwitchedULItem<'static> {
             ERABToBeSwitchedULItem {
@@ -27913,11 +28399,12 @@ pub mod s1_ap_pdu_contents {
                 .map_err(in_field("transport_layer_address"))?;
             let gtp_teid = GTPTEID::decode(reader).map_err(in_field("gtp_teid"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -27934,7 +28421,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ERABToBeSwitchedULItem<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             self.transport_layer_address
                 .encode(writer)
@@ -27956,7 +28443,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABToBeSwitchedULList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeSwitchedULList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeSwitchedULList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeSwitchedULList<'static> {
             ERABToBeSwitchedULList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -27972,14 +28459,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABToBeSwitchedULList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABToBeSwitchedULList<'_> {
@@ -28019,11 +28501,12 @@ pub mod s1_ap_pdu_contents {
                 None
             };
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -28043,7 +28526,7 @@ pub mod s1_ap_pdu_contents {
                 u64::from(self.security_indication.is_some()) << 1
                     | u64::from(self.ie_extensions.is_some()),
                 3,
-            );
+            )?;
             self.e_rab_id.encode(writer).map_err(in_field("e_rab_id"))?;
             if let Some(value) = &self.security_indication {
                 value
@@ -28066,7 +28549,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> ERABToBeUpdatedList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ERABToBeUpdatedList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ERABToBeUpdatedList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ERABToBeUpdatedList<'static> {
             ERABToBeUpdatedList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -28082,14 +28565,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for ERABToBeUpdatedList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for ERABToBeUpdatedList<'_> {
@@ -28110,12 +28588,21 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ENBCPRelocationIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`S_TMSI`](crate::ie::S_TMSI) | [`STMSI`] | mandatory | reject |
+    /// | [`EUTRAN_CGI`](crate::ie::EUTRAN_CGI) | [`EUTRANCGI`] | mandatory | ignore |
+    /// | [`TAI`](crate::ie::TAI) | [`TAI`] | mandatory | ignore |
+    /// | [`UL_CP_SecurityInformation`](crate::ie::UL_CP_SecurityInformation) | [`ULCPSecurityInformation`] | mandatory | reject |
+    /// | [`LTE_NTN_TAI_Information`](crate::ie::LTE_NTN_TAI_Information) | [`LTENTNTAIInformation`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ENBCPRelocationIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ENBCPRelocationIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBCPRelocationIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBCPRelocationIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBCPRelocationIndication<'static> {
             ENBCPRelocationIndication {
@@ -28139,7 +28626,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ENBCPRelocationIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28151,12 +28638,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ENBConfigurationTransfer ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`SONConfigurationTransferECT`](crate::ie::SONConfigurationTransferECT) | [`SONConfigurationTransfer`] | optional | ignore |
+    /// | [`EN_DCSONConfigurationTransfer_ECT`](crate::ie::EN_DCSONConfigurationTransfer_ECT) | [`ENDCSONConfigurationTransfer`] | optional | ignore |
+    /// | [`IntersystemSONConfigurationTransferECT`](crate::ie::IntersystemSONConfigurationTransferECT) | [`IntersystemSONConfigurationTransfer`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ENBConfigurationTransfer<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ENBConfigurationTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBConfigurationTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBConfigurationTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBConfigurationTransfer<'static> {
             ENBConfigurationTransfer {
@@ -28180,7 +28673,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ENBConfigurationTransfer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28192,12 +28685,22 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ENBConfigurationUpdate ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`eNBname`](crate::ie::eNBname) | [`ENBname`] | optional | ignore |
+    /// | [`SupportedTAs`](crate::ie::SupportedTAs) | [`SupportedTAs`] | optional | reject |
+    /// | [`CSG_IdList`](crate::ie::CSG_IdList) | [`CSGIdList`] | optional | reject |
+    /// | [`DefaultPagingDRX`](crate::ie::DefaultPagingDRX) | [`PagingDRX`] | optional | ignore |
+    /// | [`NB_IoT_DefaultPagingDRX`](crate::ie::NB_IoT_DefaultPagingDRX) | [`NBIoTDefaultPagingDRX`] | optional | ignore |
+    /// | [`ConnectedengNBToAddList`](crate::ie::ConnectedengNBToAddList) | [`ConnectedengNBList`] | optional | ignore |
+    /// | [`ConnectedengNBToRemoveList`](crate::ie::ConnectedengNBToRemoveList) | [`ConnectedengNBList`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ENBConfigurationUpdate<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ENBConfigurationUpdate<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBConfigurationUpdate<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBConfigurationUpdate<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBConfigurationUpdate<'static> {
             ENBConfigurationUpdate {
@@ -28221,7 +28724,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ENBConfigurationUpdate<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28233,12 +28736,16 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ENBConfigurationUpdateAcknowledge ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ENBConfigurationUpdateAcknowledge<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ENBConfigurationUpdateAcknowledge<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBConfigurationUpdateAcknowledge<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBConfigurationUpdateAcknowledge<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBConfigurationUpdateAcknowledge<'static> {
             ENBConfigurationUpdateAcknowledge {
@@ -28262,7 +28769,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ENBConfigurationUpdateAcknowledge<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28274,12 +28781,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ENBConfigurationUpdateFailure ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`TimeToWait`](crate::ie::TimeToWait) | [`TimeToWait`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ENBConfigurationUpdateFailure<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ENBConfigurationUpdateFailure<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBConfigurationUpdateFailure<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBConfigurationUpdateFailure<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBConfigurationUpdateFailure<'static> {
             ENBConfigurationUpdateFailure {
@@ -28303,7 +28816,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ENBConfigurationUpdateFailure<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28315,12 +28828,16 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ENBDirectInformationTransfer ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Inter_SystemInformationTransferTypeEDT`](crate::ie::Inter_SystemInformationTransferTypeEDT) | [`InterSystemInformationTransferType`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ENBDirectInformationTransfer<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ENBDirectInformationTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBDirectInformationTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBDirectInformationTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBDirectInformationTransfer<'static> {
             ENBDirectInformationTransfer {
@@ -28344,7 +28861,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ENBDirectInformationTransfer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28356,12 +28873,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ENBEarlyStatusTransfer ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`eNB_EarlyStatusTransfer_TransparentContainer`](crate::ie::eNB_EarlyStatusTransfer_TransparentContainer) | [`ENBEarlyStatusTransferTransparentContainer`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ENBEarlyStatusTransfer<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ENBEarlyStatusTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBEarlyStatusTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBEarlyStatusTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBEarlyStatusTransfer<'static> {
             ENBEarlyStatusTransfer {
@@ -28385,7 +28908,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ENBEarlyStatusTransfer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28397,12 +28920,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ENBStatusTransfer ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`eNB_StatusTransfer_TransparentContainer`](crate::ie::eNB_StatusTransfer_TransparentContainer) | [`ENBStatusTransferTransparentContainer`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ENBStatusTransfer<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ENBStatusTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ENBStatusTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ENBStatusTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ENBStatusTransfer<'static> {
             ENBStatusTransfer {
@@ -28426,7 +28955,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ENBStatusTransfer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28438,12 +28967,20 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ErrorIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | optional | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | optional | ignore |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`S_TMSI`](crate::ie::S_TMSI) | [`STMSI`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ErrorIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ErrorIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ErrorIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ErrorIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ErrorIndication<'static> {
             ErrorIndication {
@@ -28467,7 +29004,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ErrorIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28479,12 +29016,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `HandoverCancel ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct HandoverCancel<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> HandoverCancel<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `HandoverCancel<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `HandoverCancel<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> HandoverCancel<'static> {
             HandoverCancel {
@@ -28508,7 +29051,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for HandoverCancel<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28520,12 +29063,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `HandoverCancelAcknowledge ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct HandoverCancelAcknowledge<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> HandoverCancelAcknowledge<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `HandoverCancelAcknowledge<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `HandoverCancelAcknowledge<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> HandoverCancelAcknowledge<'static> {
             HandoverCancelAcknowledge {
@@ -28549,7 +29098,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for HandoverCancelAcknowledge<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28561,12 +29110,24 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `HandoverCommand ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`HandoverType`](crate::ie::HandoverType) | [`HandoverType`] | mandatory | reject |
+    /// | [`NASSecurityParametersfromE_UTRAN`](crate::ie::NASSecurityParametersfromE_UTRAN) | [`NASSecurityParametersfromEUTRAN`] | conditional | reject |
+    /// | [`E_RABSubjecttoDataForwardingList`](crate::ie::E_RABSubjecttoDataForwardingList) | [`ERABSubjecttoDataForwardingList`] | optional | ignore |
+    /// | [`E_RABtoReleaseListHOCmd`](crate::ie::E_RABtoReleaseListHOCmd) | [`ERABList`] | optional | ignore |
+    /// | [`Target_ToSource_TransparentContainer`](crate::ie::Target_ToSource_TransparentContainer) | [`TargetToSourceTransparentContainer`] | mandatory | reject |
+    /// | [`Target_ToSource_TransparentContainer_Secondary`](crate::ie::Target_ToSource_TransparentContainer_Secondary) | [`TargetToSourceTransparentContainer`] | optional | reject |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct HandoverCommand<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> HandoverCommand<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `HandoverCommand<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `HandoverCommand<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> HandoverCommand<'static> {
             HandoverCommand {
@@ -28590,7 +29151,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for HandoverCommand<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28602,12 +29163,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `HandoverFailure ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct HandoverFailure<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> HandoverFailure<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `HandoverFailure<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `HandoverFailure<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> HandoverFailure<'static> {
             HandoverFailure {
@@ -28631,7 +29198,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for HandoverFailure<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28643,12 +29210,24 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `HandoverNotify ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`EUTRAN_CGI`](crate::ie::EUTRAN_CGI) | [`EUTRANCGI`] | mandatory | ignore |
+    /// | [`TAI`](crate::ie::TAI) | [`TAI`] | mandatory | ignore |
+    /// | [`Tunnel_Information_for_BBF`](crate::ie::Tunnel_Information_for_BBF) | [`TunnelInformation`] | optional | ignore |
+    /// | [`LHN_ID`](crate::ie::LHN_ID) | [`LHNID`] | optional | ignore |
+    /// | [`PSCellInformation`](crate::ie::PSCellInformation) | [`PSCellInformation`] | optional | ignore |
+    /// | [`NotifySourceeNB`](crate::ie::NotifySourceeNB) | [`NotifySourceeNB`] | optional | ignore |
+    /// | [`LTE_NTN_TAI_Information`](crate::ie::LTE_NTN_TAI_Information) | [`LTENTNTAIInformation`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct HandoverNotify<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> HandoverNotify<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `HandoverNotify<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `HandoverNotify<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> HandoverNotify<'static> {
             HandoverNotify {
@@ -28672,7 +29251,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for HandoverNotify<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28684,12 +29263,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `HandoverPreparationFailure ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct HandoverPreparationFailure<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> HandoverPreparationFailure<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `HandoverPreparationFailure<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `HandoverPreparationFailure<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> HandoverPreparationFailure<'static> {
             HandoverPreparationFailure {
@@ -28713,7 +29299,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for HandoverPreparationFailure<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28725,12 +29311,53 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `HandoverRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`HandoverType`](crate::ie::HandoverType) | [`HandoverType`] | mandatory | reject |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`uEaggregateMaximumBitrate`](crate::ie::uEaggregateMaximumBitrate) | [`UEAggregateMaximumBitrate`] | mandatory | reject |
+    /// | [`E_RABToBeSetupListHOReq`](crate::ie::E_RABToBeSetupListHOReq) | [`ERABToBeSetupListHOReq`] | mandatory | reject |
+    /// | [`Source_ToTarget_TransparentContainer`](crate::ie::Source_ToTarget_TransparentContainer) | [`SourceToTargetTransparentContainer`] | mandatory | reject |
+    /// | [`UESecurityCapabilities`](crate::ie::UESecurityCapabilities) | [`UESecurityCapabilities`] | mandatory | reject |
+    /// | [`HandoverRestrictionList`](crate::ie::HandoverRestrictionList) | [`HandoverRestrictionList`] | optional | ignore |
+    /// | [`TraceActivation`](crate::ie::TraceActivation) | [`TraceActivation`] | optional | ignore |
+    /// | [`RequestType`](crate::ie::RequestType) | [`RequestType`] | optional | ignore |
+    /// | [`SRVCCOperationPossible`](crate::ie::SRVCCOperationPossible) | [`SRVCCOperationPossible`] | optional | ignore |
+    /// | [`SecurityContext`](crate::ie::SecurityContext) | [`SecurityContext`] | mandatory | reject |
+    /// | [`NASSecurityParameterstoE_UTRAN`](crate::ie::NASSecurityParameterstoE_UTRAN) | [`NASSecurityParameterstoEUTRAN`] | conditional | reject |
+    /// | [`CSG_Id`](crate::ie::CSG_Id) | [`CSGId`] | optional | reject |
+    /// | [`CSGMembershipStatus`](crate::ie::CSGMembershipStatus) | [`CSGMembershipStatus`] | optional | ignore |
+    /// | [`GUMMEI_ID`](crate::ie::GUMMEI_ID) | [`GUMMEI`] | optional | ignore |
+    /// | [`MME_UE_S1AP_ID_2`](crate::ie::MME_UE_S1AP_ID_2) | [`MMEUES1APID`] | optional | ignore |
+    /// | [`ManagementBasedMDTAllowed`](crate::ie::ManagementBasedMDTAllowed) | [`ManagementBasedMDTAllowed`] | optional | ignore |
+    /// | [`ManagementBasedMDTPLMNList`](crate::ie::ManagementBasedMDTPLMNList) | [`MDTPLMNList`] | optional | ignore |
+    /// | [`Masked_IMEISV`](crate::ie::Masked_IMEISV) | [`MaskedIMEISV`] | optional | ignore |
+    /// | [`ExpectedUEBehaviour`](crate::ie::ExpectedUEBehaviour) | [`ExpectedUEBehaviour`] | optional | ignore |
+    /// | [`ProSeAuthorized`](crate::ie::ProSeAuthorized) | [`ProSeAuthorized`] | optional | ignore |
+    /// | [`UEUserPlaneCIoTSupportIndicator`](crate::ie::UEUserPlaneCIoTSupportIndicator) | [`UEUserPlaneCIoTSupportIndicator`] | optional | ignore |
+    /// | [`V2XServicesAuthorized`](crate::ie::V2XServicesAuthorized) | [`V2XServicesAuthorized`] | optional | ignore |
+    /// | [`UESidelinkAggregateMaximumBitrate`](crate::ie::UESidelinkAggregateMaximumBitrate) | [`UESidelinkAggregateMaximumBitrate`] | optional | ignore |
+    /// | [`EnhancedCoverageRestricted`](crate::ie::EnhancedCoverageRestricted) | [`EnhancedCoverageRestricted`] | optional | ignore |
+    /// | [`NRUESecurityCapabilities`](crate::ie::NRUESecurityCapabilities) | [`NRUESecurityCapabilities`] | optional | ignore |
+    /// | [`CE_ModeBRestricted`](crate::ie::CE_ModeBRestricted) | [`CEModeBRestricted`] | optional | ignore |
+    /// | [`AerialUEsubscriptionInformation`](crate::ie::AerialUEsubscriptionInformation) | [`AerialUEsubscriptionInformation`] | optional | ignore |
+    /// | [`PendingDataIndication`](crate::ie::PendingDataIndication) | [`PendingDataIndication`] | optional | ignore |
+    /// | [`Subscription_Based_UE_DifferentiationInfo`](crate::ie::Subscription_Based_UE_DifferentiationInfo) | [`SubscriptionBasedUEDifferentiationInfo`] | optional | ignore |
+    /// | [`AdditionalRRMPriorityIndex`](crate::ie::AdditionalRRMPriorityIndex) | [`AdditionalRRMPriorityIndex`] | optional | ignore |
+    /// | [`IAB_Authorized`](crate::ie::IAB_Authorized) | [`IABAuthorized`] | optional | reject |
+    /// | [`NRV2XServicesAuthorized`](crate::ie::NRV2XServicesAuthorized) | [`NRV2XServicesAuthorized`] | optional | ignore |
+    /// | [`NRUESidelinkAggregateMaximumBitrate`](crate::ie::NRUESidelinkAggregateMaximumBitrate) | [`NRUESidelinkAggregateMaximumBitrate`] | optional | ignore |
+    /// | [`PC5QoSParameters`](crate::ie::PC5QoSParameters) | [`PC5QoSParameters`] | optional | ignore |
+    /// | [`UERadioCapabilityID`](crate::ie::UERadioCapabilityID) | [`UERadioCapabilityID`] | optional | reject |
+    /// | [`TimeRefDistribution`](crate::ie::TimeRefDistribution) | [`TimeRefDistribution`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct HandoverRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> HandoverRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `HandoverRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `HandoverRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> HandoverRequest<'static> {
             HandoverRequest {
@@ -28754,7 +29381,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for HandoverRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28766,12 +29393,24 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `HandoverRequestAcknowledge ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`E_RABAdmittedList`](crate::ie::E_RABAdmittedList) | [`ERABAdmittedList`] | mandatory | ignore |
+    /// | [`E_RABFailedToSetupListHOReqAck`](crate::ie::E_RABFailedToSetupListHOReqAck) | [`ERABFailedtoSetupListHOReqAck`] | optional | ignore |
+    /// | [`Target_ToSource_TransparentContainer`](crate::ie::Target_ToSource_TransparentContainer) | [`TargetToSourceTransparentContainer`] | mandatory | reject |
+    /// | [`CSG_Id`](crate::ie::CSG_Id) | [`CSGId`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`CellAccessMode`](crate::ie::CellAccessMode) | [`CellAccessMode`] | optional | ignore |
+    /// | [`CE_mode_B_SupportIndicator`](crate::ie::CE_mode_B_SupportIndicator) | [`CEModeBSupportIndicator`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct HandoverRequestAcknowledge<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> HandoverRequestAcknowledge<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `HandoverRequestAcknowledge<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `HandoverRequestAcknowledge<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> HandoverRequestAcknowledge<'static> {
             HandoverRequestAcknowledge {
@@ -28795,7 +29434,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for HandoverRequestAcknowledge<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28807,12 +29446,29 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `HandoverRequired ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`HandoverType`](crate::ie::HandoverType) | [`HandoverType`] | mandatory | reject |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`TargetID`](crate::ie::TargetID) | [`TargetID`] | mandatory | reject |
+    /// | [`Direct_Forwarding_Path_Availability`](crate::ie::Direct_Forwarding_Path_Availability) | [`DirectForwardingPathAvailability`] | optional | ignore |
+    /// | [`SRVCCHOIndication`](crate::ie::SRVCCHOIndication) | [`SRVCCHOIndication`] | optional | reject |
+    /// | [`Source_ToTarget_TransparentContainer`](crate::ie::Source_ToTarget_TransparentContainer) | [`SourceToTargetTransparentContainer`] | mandatory | reject |
+    /// | [`Source_ToTarget_TransparentContainer_Secondary`](crate::ie::Source_ToTarget_TransparentContainer_Secondary) | [`SourceToTargetTransparentContainer`] | optional | reject |
+    /// | [`MSClassmark2`](crate::ie::MSClassmark2) | [`MSClassmark2`] | conditional | reject |
+    /// | [`MSClassmark3`](crate::ie::MSClassmark3) | [`MSClassmark3`] | conditional | ignore |
+    /// | [`CSG_Id`](crate::ie::CSG_Id) | [`CSGId`] | optional | reject |
+    /// | [`CellAccessMode`](crate::ie::CellAccessMode) | [`CellAccessMode`] | optional | reject |
+    /// | [`PS_ServiceNotAvailable`](crate::ie::PS_ServiceNotAvailable) | [`PSServiceNotAvailable`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct HandoverRequired<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> HandoverRequired<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `HandoverRequired<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `HandoverRequired<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> HandoverRequired<'static> {
             HandoverRequired {
@@ -28836,7 +29492,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for HandoverRequired<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28848,12 +29504,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `HandoverSuccess ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct HandoverSuccess<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> HandoverSuccess<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `HandoverSuccess<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `HandoverSuccess<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> HandoverSuccess<'static> {
             HandoverSuccess {
@@ -28877,7 +29538,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for HandoverSuccess<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28889,12 +29550,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `InitialContextSetupFailure ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct InitialContextSetupFailure<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> InitialContextSetupFailure<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `InitialContextSetupFailure<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `InitialContextSetupFailure<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> InitialContextSetupFailure<'static> {
             InitialContextSetupFailure {
@@ -28918,7 +29586,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for InitialContextSetupFailure<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28930,12 +29598,54 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `InitialContextSetupRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`uEaggregateMaximumBitrate`](crate::ie::uEaggregateMaximumBitrate) | [`UEAggregateMaximumBitrate`] | mandatory | reject |
+    /// | [`E_RABToBeSetupListCtxtSUReq`](crate::ie::E_RABToBeSetupListCtxtSUReq) | [`ERABToBeSetupListCtxtSUReq`] | mandatory | reject |
+    /// | [`UESecurityCapabilities`](crate::ie::UESecurityCapabilities) | [`UESecurityCapabilities`] | mandatory | reject |
+    /// | [`SecurityKey`](crate::ie::SecurityKey) | [`SecurityKey`] | mandatory | reject |
+    /// | [`TraceActivation`](crate::ie::TraceActivation) | [`TraceActivation`] | optional | ignore |
+    /// | [`HandoverRestrictionList`](crate::ie::HandoverRestrictionList) | [`HandoverRestrictionList`] | optional | ignore |
+    /// | [`UERadioCapability`](crate::ie::UERadioCapability) | [`UERadioCapability`] | optional | ignore |
+    /// | [`SubscriberProfileIDforRFP`](crate::ie::SubscriberProfileIDforRFP) | [`SubscriberProfileIDforRFP`] | optional | ignore |
+    /// | [`CSFallbackIndicator`](crate::ie::CSFallbackIndicator) | [`CSFallbackIndicator`] | optional | reject |
+    /// | [`SRVCCOperationPossible`](crate::ie::SRVCCOperationPossible) | [`SRVCCOperationPossible`] | optional | ignore |
+    /// | [`CSGMembershipStatus`](crate::ie::CSGMembershipStatus) | [`CSGMembershipStatus`] | optional | ignore |
+    /// | [`RegisteredLAI`](crate::ie::RegisteredLAI) | [`LAI`] | optional | ignore |
+    /// | [`GUMMEI_ID`](crate::ie::GUMMEI_ID) | [`GUMMEI`] | optional | ignore |
+    /// | [`MME_UE_S1AP_ID_2`](crate::ie::MME_UE_S1AP_ID_2) | [`MMEUES1APID`] | optional | ignore |
+    /// | [`ManagementBasedMDTAllowed`](crate::ie::ManagementBasedMDTAllowed) | [`ManagementBasedMDTAllowed`] | optional | ignore |
+    /// | [`ManagementBasedMDTPLMNList`](crate::ie::ManagementBasedMDTPLMNList) | [`MDTPLMNList`] | optional | ignore |
+    /// | [`AdditionalCSFallbackIndicator`](crate::ie::AdditionalCSFallbackIndicator) | [`AdditionalCSFallbackIndicator`] | conditional | ignore |
+    /// | [`Masked_IMEISV`](crate::ie::Masked_IMEISV) | [`MaskedIMEISV`] | optional | ignore |
+    /// | [`ExpectedUEBehaviour`](crate::ie::ExpectedUEBehaviour) | [`ExpectedUEBehaviour`] | optional | ignore |
+    /// | [`ProSeAuthorized`](crate::ie::ProSeAuthorized) | [`ProSeAuthorized`] | optional | ignore |
+    /// | [`UEUserPlaneCIoTSupportIndicator`](crate::ie::UEUserPlaneCIoTSupportIndicator) | [`UEUserPlaneCIoTSupportIndicator`] | optional | ignore |
+    /// | [`V2XServicesAuthorized`](crate::ie::V2XServicesAuthorized) | [`V2XServicesAuthorized`] | optional | ignore |
+    /// | [`UESidelinkAggregateMaximumBitrate`](crate::ie::UESidelinkAggregateMaximumBitrate) | [`UESidelinkAggregateMaximumBitrate`] | optional | ignore |
+    /// | [`EnhancedCoverageRestricted`](crate::ie::EnhancedCoverageRestricted) | [`EnhancedCoverageRestricted`] | optional | ignore |
+    /// | [`NRUESecurityCapabilities`](crate::ie::NRUESecurityCapabilities) | [`NRUESecurityCapabilities`] | optional | ignore |
+    /// | [`CE_ModeBRestricted`](crate::ie::CE_ModeBRestricted) | [`CEModeBRestricted`] | optional | ignore |
+    /// | [`AerialUEsubscriptionInformation`](crate::ie::AerialUEsubscriptionInformation) | [`AerialUEsubscriptionInformation`] | optional | ignore |
+    /// | [`PendingDataIndication`](crate::ie::PendingDataIndication) | [`PendingDataIndication`] | optional | ignore |
+    /// | [`Subscription_Based_UE_DifferentiationInfo`](crate::ie::Subscription_Based_UE_DifferentiationInfo) | [`SubscriptionBasedUEDifferentiationInfo`] | optional | ignore |
+    /// | [`AdditionalRRMPriorityIndex`](crate::ie::AdditionalRRMPriorityIndex) | [`AdditionalRRMPriorityIndex`] | optional | ignore |
+    /// | [`IAB_Authorized`](crate::ie::IAB_Authorized) | [`IABAuthorized`] | optional | ignore |
+    /// | [`NRV2XServicesAuthorized`](crate::ie::NRV2XServicesAuthorized) | [`NRV2XServicesAuthorized`] | optional | ignore |
+    /// | [`NRUESidelinkAggregateMaximumBitrate`](crate::ie::NRUESidelinkAggregateMaximumBitrate) | [`NRUESidelinkAggregateMaximumBitrate`] | optional | ignore |
+    /// | [`PC5QoSParameters`](crate::ie::PC5QoSParameters) | [`PC5QoSParameters`] | optional | ignore |
+    /// | [`UERadioCapabilityID`](crate::ie::UERadioCapabilityID) | [`UERadioCapabilityID`] | optional | reject |
+    /// | [`CoarseUELocation`](crate::ie::CoarseUELocation) | [`CoarseUELocation`] | optional | ignore |
+    /// | [`TimeRefDistribution`](crate::ie::TimeRefDistribution) | [`TimeRefDistribution`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct InitialContextSetupRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> InitialContextSetupRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `InitialContextSetupRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `InitialContextSetupRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> InitialContextSetupRequest<'static> {
             InitialContextSetupRequest {
@@ -28959,7 +29669,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for InitialContextSetupRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -28971,12 +29681,20 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `InitialContextSetupResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`E_RABSetupListCtxtSURes`](crate::ie::E_RABSetupListCtxtSURes) | [`ERABSetupListCtxtSURes`] | mandatory | ignore |
+    /// | [`E_RABFailedToSetupListCtxtSURes`](crate::ie::E_RABFailedToSetupListCtxtSURes) | [`ERABList`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct InitialContextSetupResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> InitialContextSetupResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `InitialContextSetupResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `InitialContextSetupResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> InitialContextSetupResponse<'static> {
             InitialContextSetupResponse {
@@ -29000,7 +29718,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for InitialContextSetupResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29012,12 +29730,40 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `InitialUEMessage ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`NAS_PDU`](crate::ie::NAS_PDU) | [`NASPDU`] | mandatory | reject |
+    /// | [`TAI`](crate::ie::TAI) | [`TAI`] | mandatory | reject |
+    /// | [`EUTRAN_CGI`](crate::ie::EUTRAN_CGI) | [`EUTRANCGI`] | mandatory | ignore |
+    /// | [`RRC_Establishment_Cause`](crate::ie::RRC_Establishment_Cause) | [`RRCEstablishmentCause`] | mandatory | ignore |
+    /// | [`S_TMSI`](crate::ie::S_TMSI) | [`STMSI`] | optional | reject |
+    /// | [`CSG_Id`](crate::ie::CSG_Id) | [`CSGId`] | optional | reject |
+    /// | [`GUMMEI_ID`](crate::ie::GUMMEI_ID) | [`GUMMEI`] | optional | reject |
+    /// | [`CellAccessMode`](crate::ie::CellAccessMode) | [`CellAccessMode`] | optional | reject |
+    /// | [`GW_TransportLayerAddress`](crate::ie::GW_TransportLayerAddress) | [`TransportLayerAddress`] | optional | ignore |
+    /// | [`RelayNode_Indicator`](crate::ie::RelayNode_Indicator) | [`RelayNodeIndicator`] | optional | reject |
+    /// | [`GUMMEIType`](crate::ie::GUMMEIType) | [`GUMMEIType`] | optional | ignore |
+    /// | [`Tunnel_Information_for_BBF`](crate::ie::Tunnel_Information_for_BBF) | [`TunnelInformation`] | optional | ignore |
+    /// | [`SIPTO_L_GW_TransportLayerAddress`](crate::ie::SIPTO_L_GW_TransportLayerAddress) | [`TransportLayerAddress`] | optional | ignore |
+    /// | [`LHN_ID`](crate::ie::LHN_ID) | [`LHNID`] | optional | ignore |
+    /// | [`MME_Group_ID`](crate::ie::MME_Group_ID) | [`MMEGroupID`] | optional | ignore |
+    /// | [`UE_Usage_Type`](crate::ie::UE_Usage_Type) | [`UEUsageType`] | optional | ignore |
+    /// | [`CE_mode_B_SupportIndicator`](crate::ie::CE_mode_B_SupportIndicator) | [`CEModeBSupportIndicator`] | optional | ignore |
+    /// | [`DCN_ID`](crate::ie::DCN_ID) | [`DCNID`] | optional | ignore |
+    /// | [`Coverage_Level`](crate::ie::Coverage_Level) | [`CoverageLevel`] | optional | ignore |
+    /// | [`UE_Application_Layer_Measurement_Capability`](crate::ie::UE_Application_Layer_Measurement_Capability) | [`UEApplicationLayerMeasurementCapability`] | optional | ignore |
+    /// | [`EDT_Session`](crate::ie::EDT_Session) | [`EDTSession`] | optional | ignore |
+    /// | [`IAB_Node_Indication`](crate::ie::IAB_Node_Indication) | [`IABNodeIndication`] | optional | reject |
+    /// | [`LTE_NTN_TAI_Information`](crate::ie::LTE_NTN_TAI_Information) | [`LTENTNTAIInformation`] | optional | ignore |
+    /// | [`CoarseUELocationRequested`](crate::ie::CoarseUELocationRequested) | [`CoarseUELocationRequested`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct InitialUEMessage<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> InitialUEMessage<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `InitialUEMessage<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `InitialUEMessage<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> InitialUEMessage<'static> {
             InitialUEMessage {
@@ -29041,7 +29787,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for InitialUEMessage<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29059,7 +29805,7 @@ pub mod s1_ap_pdu_contents {
         rIMTransfer(RIMTransfer<'a>),
     }
     impl<'a> InterSystemInformationTransferType<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `InterSystemInformationTransferType<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `InterSystemInformationTransferType<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> InterSystemInformationTransferType<'static> {
             match self {
@@ -29089,7 +29835,7 @@ pub mod s1_ap_pdu_contents {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::rIMTransfer(value) => {
-                    writer.index(0, 1, true);
+                    writer.index(0, 1, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -29097,12 +29843,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `KillRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MessageIdentifier`](crate::ie::MessageIdentifier) | [`MessageIdentifier`] | mandatory | reject |
+    /// | [`SerialNumber`](crate::ie::SerialNumber) | [`SerialNumber`] | mandatory | reject |
+    /// | [`WarningAreaList`](crate::ie::WarningAreaList) | [`WarningAreaList`] | optional | ignore |
+    /// | [`KillAllWarningMessages`](crate::ie::KillAllWarningMessages) | [`KillAllWarningMessages`] | optional | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct KillRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> KillRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `KillRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `KillRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> KillRequest<'static> {
             KillRequest {
@@ -29126,7 +29879,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for KillRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29138,12 +29891,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `KillResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MessageIdentifier`](crate::ie::MessageIdentifier) | [`MessageIdentifier`] | mandatory | reject |
+    /// | [`SerialNumber`](crate::ie::SerialNumber) | [`SerialNumber`] | mandatory | reject |
+    /// | [`BroadcastCancelledAreaList`](crate::ie::BroadcastCancelledAreaList) | [`BroadcastCancelledAreaList`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct KillResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> KillResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `KillResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `KillResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> KillResponse<'static> {
             KillResponse {
@@ -29167,7 +29927,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for KillResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29179,12 +29939,22 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `LocationReport ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`EUTRAN_CGI`](crate::ie::EUTRAN_CGI) | [`EUTRANCGI`] | mandatory | ignore |
+    /// | [`TAI`](crate::ie::TAI) | [`TAI`] | mandatory | ignore |
+    /// | [`RequestType`](crate::ie::RequestType) | [`RequestType`] | mandatory | ignore |
+    /// | [`PSCellInformation`](crate::ie::PSCellInformation) | [`PSCellInformation`] | optional | ignore |
+    /// | [`LTE_NTN_TAI_Information`](crate::ie::LTE_NTN_TAI_Information) | [`LTENTNTAIInformation`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct LocationReport<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> LocationReport<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `LocationReport<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `LocationReport<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> LocationReport<'static> {
             LocationReport {
@@ -29208,7 +29978,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for LocationReport<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29220,12 +29990,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `LocationReportingControl ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`RequestType`](crate::ie::RequestType) | [`RequestType`] | mandatory | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct LocationReportingControl<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> LocationReportingControl<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `LocationReportingControl<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `LocationReportingControl<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> LocationReportingControl<'static> {
             LocationReportingControl {
@@ -29249,7 +30025,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for LocationReportingControl<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29261,12 +30037,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `LocationReportingFailureIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct LocationReportingFailureIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> LocationReportingFailureIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `LocationReportingFailureIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `LocationReportingFailureIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> LocationReportingFailureIndication<'static> {
             LocationReportingFailureIndication {
@@ -29290,7 +30072,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for LocationReportingFailureIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29302,12 +30084,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `MMECPRelocationIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct MMECPRelocationIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> MMECPRelocationIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MMECPRelocationIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MMECPRelocationIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> MMECPRelocationIndication<'static> {
             MMECPRelocationIndication {
@@ -29331,7 +30118,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for MMECPRelocationIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29343,12 +30130,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `MMEConfigurationTransfer ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`SONConfigurationTransferMCT`](crate::ie::SONConfigurationTransferMCT) | [`SONConfigurationTransfer`] | optional | ignore |
+    /// | [`EN_DCSONConfigurationTransfer_MCT`](crate::ie::EN_DCSONConfigurationTransfer_MCT) | [`ENDCSONConfigurationTransfer`] | optional | ignore |
+    /// | [`IntersystemSONConfigurationTransferMCT`](crate::ie::IntersystemSONConfigurationTransferMCT) | [`IntersystemSONConfigurationTransfer`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct MMEConfigurationTransfer<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> MMEConfigurationTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MMEConfigurationTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MMEConfigurationTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> MMEConfigurationTransfer<'static> {
             MMEConfigurationTransfer {
@@ -29372,7 +30165,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for MMEConfigurationTransfer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29384,12 +30177,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `MMEConfigurationUpdate ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MMEname`](crate::ie::MMEname) | [`MMEname`] | optional | ignore |
+    /// | [`ServedGUMMEIs`](crate::ie::ServedGUMMEIs) | [`ServedGUMMEIs`] | optional | reject |
+    /// | [`RelativeMMECapacity`](crate::ie::RelativeMMECapacity) | [`RelativeMMECapacity`] | optional | reject |
+    /// | [`ServedDCNs`](crate::ie::ServedDCNs) | [`ServedDCNs`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct MMEConfigurationUpdate<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> MMEConfigurationUpdate<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MMEConfigurationUpdate<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MMEConfigurationUpdate<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> MMEConfigurationUpdate<'static> {
             MMEConfigurationUpdate {
@@ -29413,7 +30213,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for MMEConfigurationUpdate<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29425,12 +30225,16 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `MMEConfigurationUpdateAcknowledge ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct MMEConfigurationUpdateAcknowledge<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> MMEConfigurationUpdateAcknowledge<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MMEConfigurationUpdateAcknowledge<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MMEConfigurationUpdateAcknowledge<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> MMEConfigurationUpdateAcknowledge<'static> {
             MMEConfigurationUpdateAcknowledge {
@@ -29454,7 +30258,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for MMEConfigurationUpdateAcknowledge<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29466,12 +30270,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `MMEConfigurationUpdateFailure ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`TimeToWait`](crate::ie::TimeToWait) | [`TimeToWait`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct MMEConfigurationUpdateFailure<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> MMEConfigurationUpdateFailure<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MMEConfigurationUpdateFailure<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MMEConfigurationUpdateFailure<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> MMEConfigurationUpdateFailure<'static> {
             MMEConfigurationUpdateFailure {
@@ -29495,7 +30305,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for MMEConfigurationUpdateFailure<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29507,12 +30317,16 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `MMEDirectInformationTransfer ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Inter_SystemInformationTransferTypeMDT`](crate::ie::Inter_SystemInformationTransferTypeMDT) | [`InterSystemInformationTransferType`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct MMEDirectInformationTransfer<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> MMEDirectInformationTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MMEDirectInformationTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MMEDirectInformationTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> MMEDirectInformationTransfer<'static> {
             MMEDirectInformationTransfer {
@@ -29536,7 +30350,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for MMEDirectInformationTransfer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29548,12 +30362,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `MMEEarlyStatusTransfer ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`eNB_EarlyStatusTransfer_TransparentContainer`](crate::ie::eNB_EarlyStatusTransfer_TransparentContainer) | [`ENBEarlyStatusTransferTransparentContainer`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct MMEEarlyStatusTransfer<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> MMEEarlyStatusTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MMEEarlyStatusTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MMEEarlyStatusTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> MMEEarlyStatusTransfer<'static> {
             MMEEarlyStatusTransfer {
@@ -29577,7 +30397,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for MMEEarlyStatusTransfer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29589,12 +30409,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `MMEStatusTransfer ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`eNB_StatusTransfer_TransparentContainer`](crate::ie::eNB_StatusTransfer_TransparentContainer) | [`ENBStatusTransferTransparentContainer`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct MMEStatusTransfer<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> MMEStatusTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `MMEStatusTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `MMEStatusTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> MMEStatusTransfer<'static> {
             MMEStatusTransfer {
@@ -29618,7 +30444,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for MMEStatusTransfer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29630,12 +30456,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `NASDeliveryIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct NASDeliveryIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> NASDeliveryIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `NASDeliveryIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `NASDeliveryIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> NASDeliveryIndication<'static> {
             NASDeliveryIndication {
@@ -29659,7 +30490,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for NASDeliveryIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29671,12 +30502,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `NASNonDeliveryIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`NAS_PDU`](crate::ie::NAS_PDU) | [`NASPDU`] | mandatory | ignore |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct NASNonDeliveryIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> NASNonDeliveryIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `NASNonDeliveryIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `NASNonDeliveryIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> NASNonDeliveryIndication<'static> {
             NASNonDeliveryIndication {
@@ -29700,7 +30538,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for NASNonDeliveryIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29712,12 +30550,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `OverloadStart ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`OverloadResponse`](crate::ie::OverloadResponse) | [`OverloadResponse`] | mandatory | reject |
+    /// | [`GUMMEIList`](crate::ie::GUMMEIList) | [`GUMMEIList`] | optional | ignore |
+    /// | [`TrafficLoadReductionIndication`](crate::ie::TrafficLoadReductionIndication) | [`TrafficLoadReductionIndication`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct OverloadStart<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> OverloadStart<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `OverloadStart<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `OverloadStart<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> OverloadStart<'static> {
             OverloadStart {
@@ -29741,7 +30585,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for OverloadStart<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29753,12 +30597,16 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `OverloadStop ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`GUMMEIList`](crate::ie::GUMMEIList) | [`GUMMEIList`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct OverloadStop<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> OverloadStop<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `OverloadStop<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `OverloadStop<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> OverloadStop<'static> {
             OverloadStop {
@@ -29782,7 +30630,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for OverloadStop<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29794,12 +30642,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `PWSFailureIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`PWSfailedECGIList`](crate::ie::PWSfailedECGIList) | [`PWSfailedECGIList`] | mandatory | reject |
+    /// | [`Global_ENB_ID`](crate::ie::Global_ENB_ID) | [`GlobalENBID`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct PWSFailureIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> PWSFailureIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `PWSFailureIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `PWSFailureIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> PWSFailureIndication<'static> {
             PWSFailureIndication {
@@ -29823,7 +30676,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for PWSFailureIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29835,12 +30688,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `PWSRestartIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`ECGIListForRestart`](crate::ie::ECGIListForRestart) | [`ECGIListForRestart`] | mandatory | reject |
+    /// | [`Global_ENB_ID`](crate::ie::Global_ENB_ID) | [`GlobalENBID`] | mandatory | reject |
+    /// | [`TAIListForRestart`](crate::ie::TAIListForRestart) | [`TAIListForRestart`] | mandatory | reject |
+    /// | [`EmergencyAreaIDListForRestart`](crate::ie::EmergencyAreaIDListForRestart) | [`EmergencyAreaIDListForRestart`] | optional | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct PWSRestartIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> PWSRestartIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `PWSRestartIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `PWSRestartIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> PWSRestartIndication<'static> {
             PWSRestartIndication {
@@ -29864,7 +30724,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for PWSRestartIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29876,12 +30736,34 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `Paging ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`UEIdentityIndexValue`](crate::ie::UEIdentityIndexValue) | [`UEIdentityIndexValue`] | mandatory | ignore |
+    /// | [`UEPagingID`](crate::ie::UEPagingID) | [`UEPagingID`] | mandatory | ignore |
+    /// | [`pagingDRX`](crate::ie::pagingDRX) | [`PagingDRX`] | optional | ignore |
+    /// | [`CNDomain`](crate::ie::CNDomain) | [`CNDomain`] | mandatory | ignore |
+    /// | [`TAIList`](crate::ie::TAIList) | [`TAIList`] | mandatory | ignore |
+    /// | [`CSG_IdList`](crate::ie::CSG_IdList) | [`CSGIdList`] | optional | ignore |
+    /// | [`PagingPriority`](crate::ie::PagingPriority) | [`PagingPriority`] | optional | ignore |
+    /// | [`UERadioCapabilityForPaging`](crate::ie::UERadioCapabilityForPaging) | [`UERadioCapabilityForPaging`] | optional | ignore |
+    /// | [`AssistanceDataForPaging`](crate::ie::AssistanceDataForPaging) | [`AssistanceDataForPaging`] | optional | ignore |
+    /// | [`Paging_eDRXInformation`](crate::ie::Paging_eDRXInformation) | [`PagingEDRXInformation`] | optional | ignore |
+    /// | [`extended_UEIdentityIndexValue`](crate::ie::extended_UEIdentityIndexValue) | [`ExtendedUEIdentityIndexValue`] | optional | ignore |
+    /// | [`NB_IoT_Paging_eDRXInformation`](crate::ie::NB_IoT_Paging_eDRXInformation) | [`NBIoTPagingEDRXInformation`] | optional | ignore |
+    /// | [`NB_IoT_UEIdentityIndexValue`](crate::ie::NB_IoT_UEIdentityIndexValue) | [`NBIoTUEIdentityIndexValue`] | optional | ignore |
+    /// | [`EnhancedCoverageRestricted`](crate::ie::EnhancedCoverageRestricted) | [`EnhancedCoverageRestricted`] | optional | ignore |
+    /// | [`CE_ModeBRestricted`](crate::ie::CE_ModeBRestricted) | [`CEModeBRestricted`] | optional | ignore |
+    /// | [`DataSize`](crate::ie::DataSize) | [`DataSize`] | optional | ignore |
+    /// | [`WUS_Assistance_Information`](crate::ie::WUS_Assistance_Information) | [`WUSAssistanceInformation`] | optional | ignore |
+    /// | [`NB_IoT_PagingDRX`](crate::ie::NB_IoT_PagingDRX) | [`NBIoTPagingDRX`] | optional | ignore |
+    /// | [`PagingCause`](crate::ie::PagingCause) | [`PagingCause`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct Paging<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> Paging<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `Paging<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `Paging<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> Paging<'static> {
             Paging {
@@ -29905,7 +30787,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for Paging<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29917,12 +30799,31 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `PathSwitchRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`E_RABToBeSwitchedDLList`](crate::ie::E_RABToBeSwitchedDLList) | [`ERABToBeSwitchedDLList`] | mandatory | reject |
+    /// | [`SourceMME_UE_S1AP_ID`](crate::ie::SourceMME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`EUTRAN_CGI`](crate::ie::EUTRAN_CGI) | [`EUTRANCGI`] | mandatory | ignore |
+    /// | [`TAI`](crate::ie::TAI) | [`TAI`] | mandatory | ignore |
+    /// | [`UESecurityCapabilities`](crate::ie::UESecurityCapabilities) | [`UESecurityCapabilities`] | mandatory | ignore |
+    /// | [`CSG_Id`](crate::ie::CSG_Id) | [`CSGId`] | optional | ignore |
+    /// | [`CellAccessMode`](crate::ie::CellAccessMode) | [`CellAccessMode`] | optional | ignore |
+    /// | [`SourceMME_GUMMEI`](crate::ie::SourceMME_GUMMEI) | [`GUMMEI`] | optional | ignore |
+    /// | [`CSGMembershipStatus`](crate::ie::CSGMembershipStatus) | [`CSGMembershipStatus`] | optional | ignore |
+    /// | [`Tunnel_Information_for_BBF`](crate::ie::Tunnel_Information_for_BBF) | [`TunnelInformation`] | optional | ignore |
+    /// | [`LHN_ID`](crate::ie::LHN_ID) | [`LHNID`] | optional | ignore |
+    /// | [`RRC_Resume_Cause`](crate::ie::RRC_Resume_Cause) | [`RRCEstablishmentCause`] | optional | ignore |
+    /// | [`NRUESecurityCapabilities`](crate::ie::NRUESecurityCapabilities) | [`NRUESecurityCapabilities`] | optional | ignore |
+    /// | [`PSCellInformation`](crate::ie::PSCellInformation) | [`PSCellInformation`] | optional | ignore |
+    /// | [`LTE_NTN_TAI_Information`](crate::ie::LTE_NTN_TAI_Information) | [`LTENTNTAIInformation`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct PathSwitchRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> PathSwitchRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `PathSwitchRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `PathSwitchRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> PathSwitchRequest<'static> {
             PathSwitchRequest {
@@ -29946,7 +30847,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for PathSwitchRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29958,12 +30859,43 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `PathSwitchRequestAcknowledge ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`uEaggregateMaximumBitrate`](crate::ie::uEaggregateMaximumBitrate) | [`UEAggregateMaximumBitrate`] | optional | ignore |
+    /// | [`E_RABToBeSwitchedULList`](crate::ie::E_RABToBeSwitchedULList) | [`ERABToBeSwitchedULList`] | optional | ignore |
+    /// | [`E_RABToBeReleasedList`](crate::ie::E_RABToBeReleasedList) | [`ERABList`] | optional | ignore |
+    /// | [`SecurityContext`](crate::ie::SecurityContext) | [`SecurityContext`] | mandatory | reject |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`MME_UE_S1AP_ID_2`](crate::ie::MME_UE_S1AP_ID_2) | [`MMEUES1APID`] | optional | ignore |
+    /// | [`CSGMembershipStatus`](crate::ie::CSGMembershipStatus) | [`CSGMembershipStatus`] | optional | ignore |
+    /// | [`ProSeAuthorized`](crate::ie::ProSeAuthorized) | [`ProSeAuthorized`] | optional | ignore |
+    /// | [`UEUserPlaneCIoTSupportIndicator`](crate::ie::UEUserPlaneCIoTSupportIndicator) | [`UEUserPlaneCIoTSupportIndicator`] | optional | ignore |
+    /// | [`V2XServicesAuthorized`](crate::ie::V2XServicesAuthorized) | [`V2XServicesAuthorized`] | optional | ignore |
+    /// | [`UESidelinkAggregateMaximumBitrate`](crate::ie::UESidelinkAggregateMaximumBitrate) | [`UESidelinkAggregateMaximumBitrate`] | optional | ignore |
+    /// | [`EnhancedCoverageRestricted`](crate::ie::EnhancedCoverageRestricted) | [`EnhancedCoverageRestricted`] | optional | ignore |
+    /// | [`NRUESecurityCapabilities`](crate::ie::NRUESecurityCapabilities) | [`NRUESecurityCapabilities`] | optional | ignore |
+    /// | [`CE_ModeBRestricted`](crate::ie::CE_ModeBRestricted) | [`CEModeBRestricted`] | optional | ignore |
+    /// | [`AerialUEsubscriptionInformation`](crate::ie::AerialUEsubscriptionInformation) | [`AerialUEsubscriptionInformation`] | optional | ignore |
+    /// | [`PendingDataIndication`](crate::ie::PendingDataIndication) | [`PendingDataIndication`] | optional | ignore |
+    /// | [`Subscription_Based_UE_DifferentiationInfo`](crate::ie::Subscription_Based_UE_DifferentiationInfo) | [`SubscriptionBasedUEDifferentiationInfo`] | optional | ignore |
+    /// | [`HandoverRestrictionList`](crate::ie::HandoverRestrictionList) | [`HandoverRestrictionList`] | optional | ignore |
+    /// | [`AdditionalRRMPriorityIndex`](crate::ie::AdditionalRRMPriorityIndex) | [`AdditionalRRMPriorityIndex`] | optional | ignore |
+    /// | [`NRV2XServicesAuthorized`](crate::ie::NRV2XServicesAuthorized) | [`NRV2XServicesAuthorized`] | optional | ignore |
+    /// | [`NRUESidelinkAggregateMaximumBitrate`](crate::ie::NRUESidelinkAggregateMaximumBitrate) | [`NRUESidelinkAggregateMaximumBitrate`] | optional | ignore |
+    /// | [`PC5QoSParameters`](crate::ie::PC5QoSParameters) | [`PC5QoSParameters`] | optional | ignore |
+    /// | [`UERadioCapabilityID`](crate::ie::UERadioCapabilityID) | [`UERadioCapabilityID`] | optional | reject |
+    /// | [`UESecurityCapabilities`](crate::ie::UESecurityCapabilities) | [`UESecurityCapabilities`] | optional | ignore |
+    /// | [`E_RABToBeUpdatedList`](crate::ie::E_RABToBeUpdatedList) | [`ERABToBeUpdatedList`] | optional | ignore |
+    /// | [`TimeRefDistribution`](crate::ie::TimeRefDistribution) | [`TimeRefDistribution`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct PathSwitchRequestAcknowledge<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> PathSwitchRequestAcknowledge<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `PathSwitchRequestAcknowledge<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `PathSwitchRequestAcknowledge<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> PathSwitchRequestAcknowledge<'static> {
             PathSwitchRequestAcknowledge {
@@ -29987,7 +30919,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for PathSwitchRequestAcknowledge<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -29999,12 +30931,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `PathSwitchRequestFailure ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct PathSwitchRequestFailure<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> PathSwitchRequestFailure<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `PathSwitchRequestFailure<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `PathSwitchRequestFailure<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> PathSwitchRequestFailure<'static> {
             PathSwitchRequestFailure {
@@ -30028,7 +30967,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for PathSwitchRequestFailure<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30047,7 +30986,7 @@ pub mod s1_ap_pdu_contents {
         pub value: Octets<'a>,
     }
     impl<'a> AnonymousPrivateMessagePrivateIEs<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `AnonymousPrivateMessagePrivateIEs<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `AnonymousPrivateMessagePrivateIEs<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> AnonymousPrivateMessagePrivateIEs<'static> {
             AnonymousPrivateMessagePrivateIEs {
@@ -30092,7 +31031,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> PrivateMessagePrivateIEs<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `PrivateMessagePrivateIEs<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `PrivateMessagePrivateIEs<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> PrivateMessagePrivateIEs<'static> {
             PrivateMessagePrivateIEs(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -30133,7 +31072,7 @@ pub mod s1_ap_pdu_contents {
         pub private_ies: PrivateMessagePrivateIEs<'a>,
     }
     impl<'a> PrivateMessage<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `PrivateMessage<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `PrivateMessage<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> PrivateMessage<'static> {
             PrivateMessage {
@@ -30157,7 +31096,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for PrivateMessage<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.private_ies
                 .encode(writer)
                 .map_err(in_field("private_ies"))?;
@@ -30165,12 +31104,21 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `RerouteNASRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | optional | ignore |
+    /// | [`S1_Message`](crate::ie::S1_Message) | [`Octets`] | mandatory | reject |
+    /// | [`MME_Group_ID`](crate::ie::MME_Group_ID) | [`MMEGroupID`] | mandatory | reject |
+    /// | [`Additional_GUTI`](crate::ie::Additional_GUTI) | [`AdditionalGUTI`] | optional | ignore |
+    /// | [`UE_Usage_Type`](crate::ie::UE_Usage_Type) | [`UEUsageType`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct RerouteNASRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> RerouteNASRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RerouteNASRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RerouteNASRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> RerouteNASRequest<'static> {
             RerouteNASRequest {
@@ -30194,7 +31142,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for RerouteNASRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30206,12 +31154,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `Reset ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`ResetType`](crate::ie::ResetType) | [`ResetType`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct Reset<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> Reset<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `Reset<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `Reset<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> Reset<'static> {
             Reset {
@@ -30235,7 +31188,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for Reset<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30247,12 +31200,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `ResetAcknowledge ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`UE_associatedLogicalS1_ConnectionListResAck`](crate::ie::UE_associatedLogicalS1_ConnectionListResAck) | [`UEAssociatedLogicalS1ConnectionListResAck`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct ResetAcknowledge<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> ResetAcknowledge<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ResetAcknowledge<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ResetAcknowledge<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ResetAcknowledge<'static> {
             ResetAcknowledge {
@@ -30276,7 +31234,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for ResetAcknowledge<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30314,8 +31272,7 @@ pub mod s1_ap_pdu_contents {
     impl Encode for ResetAll {
         #[inline]
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.index(self.index(), 1, true);
-            Ok(())
+            writer.index(self.index(), 1, true)
         }
     }
     /// `ResetType ::= CHOICE`, with an extension marker.
@@ -30326,7 +31283,7 @@ pub mod s1_ap_pdu_contents {
         partOfS1_Interface(UEAssociatedLogicalS1ConnectionListRes<'a>),
     }
     impl<'a> ResetType<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `ResetType<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `ResetType<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> ResetType<'static> {
             match self {
@@ -30364,11 +31321,11 @@ pub mod s1_ap_pdu_contents {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::s1_Interface(value) => {
-                    writer.index(0, 2, true);
+                    writer.index(0, 2, true)?;
                     value.encode(writer)?;
                 }
                 Self::partOfS1_Interface(value) => {
-                    writer.index(1, 2, true);
+                    writer.index(1, 2, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -30376,12 +31333,16 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `RetrieveUEInformation ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`S_TMSI`](crate::ie::S_TMSI) | [`STMSI`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct RetrieveUEInformation<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> RetrieveUEInformation<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `RetrieveUEInformation<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `RetrieveUEInformation<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> RetrieveUEInformation<'static> {
             RetrieveUEInformation {
@@ -30405,7 +31366,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for RetrieveUEInformation<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30417,12 +31378,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `S1RemovalFailure ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct S1RemovalFailure<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> S1RemovalFailure<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `S1RemovalFailure<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `S1RemovalFailure<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> S1RemovalFailure<'static> {
             S1RemovalFailure {
@@ -30446,7 +31412,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for S1RemovalFailure<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30458,12 +31424,16 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `S1RemovalRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Global_ENB_ID`](crate::ie::Global_ENB_ID) | [`GlobalENBID`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct S1RemovalRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> S1RemovalRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `S1RemovalRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `S1RemovalRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> S1RemovalRequest<'static> {
             S1RemovalRequest {
@@ -30487,7 +31457,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for S1RemovalRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30499,12 +31469,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `S1RemovalResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MMEname`](crate::ie::MMEname) | [`MMEname`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct S1RemovalResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> S1RemovalResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `S1RemovalResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `S1RemovalResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> S1RemovalResponse<'static> {
             S1RemovalResponse {
@@ -30528,7 +31503,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for S1RemovalResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30540,12 +31515,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `S1SetupFailure ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`TimeToWait`](crate::ie::TimeToWait) | [`TimeToWait`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct S1SetupFailure<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> S1SetupFailure<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `S1SetupFailure<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `S1SetupFailure<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> S1SetupFailure<'static> {
             S1SetupFailure {
@@ -30569,7 +31550,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for S1SetupFailure<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30581,12 +31562,23 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `S1SetupRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Global_ENB_ID`](crate::ie::Global_ENB_ID) | [`GlobalENBID`] | mandatory | reject |
+    /// | [`eNBname`](crate::ie::eNBname) | [`ENBname`] | optional | ignore |
+    /// | [`SupportedTAs`](crate::ie::SupportedTAs) | [`SupportedTAs`] | mandatory | reject |
+    /// | [`DefaultPagingDRX`](crate::ie::DefaultPagingDRX) | [`PagingDRX`] | mandatory | ignore |
+    /// | [`CSG_IdList`](crate::ie::CSG_IdList) | [`CSGIdList`] | optional | reject |
+    /// | [`UE_RetentionInformation`](crate::ie::UE_RetentionInformation) | [`UERetentionInformation`] | optional | ignore |
+    /// | [`NB_IoT_DefaultPagingDRX`](crate::ie::NB_IoT_DefaultPagingDRX) | [`NBIoTDefaultPagingDRX`] | optional | ignore |
+    /// | [`ConnectedengNBList`](crate::ie::ConnectedengNBList) | [`ConnectedengNBList`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct S1SetupRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> S1SetupRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `S1SetupRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `S1SetupRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> S1SetupRequest<'static> {
             S1SetupRequest {
@@ -30610,7 +31602,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for S1SetupRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30622,12 +31614,23 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `S1SetupResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MMEname`](crate::ie::MMEname) | [`MMEname`] | optional | ignore |
+    /// | [`ServedGUMMEIs`](crate::ie::ServedGUMMEIs) | [`ServedGUMMEIs`] | mandatory | reject |
+    /// | [`RelativeMMECapacity`](crate::ie::RelativeMMECapacity) | [`RelativeMMECapacity`] | mandatory | ignore |
+    /// | [`MMERelaySupportIndicator`](crate::ie::MMERelaySupportIndicator) | [`MMERelaySupportIndicator`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`UE_RetentionInformation`](crate::ie::UE_RetentionInformation) | [`UERetentionInformation`] | optional | ignore |
+    /// | [`ServedDCNs`](crate::ie::ServedDCNs) | [`ServedDCNs`] | optional | ignore |
+    /// | [`IAB_Supported`](crate::ie::IAB_Supported) | [`IABSupported`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct S1SetupResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> S1SetupResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `S1SetupResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `S1SetupResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> S1SetupResponse<'static> {
             S1SetupResponse {
@@ -30651,7 +31654,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for S1SetupResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30663,12 +31666,21 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `SecondaryRATDataUsageReport ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`SecondaryRATDataUsageReportList`](crate::ie::SecondaryRATDataUsageReportList) | [`SecondaryRATDataUsageReportList`] | mandatory | ignore |
+    /// | [`HandoverFlag`](crate::ie::HandoverFlag) | [`HandoverFlag`] | optional | ignore |
+    /// | [`UserLocationInformation`](crate::ie::UserLocationInformation) | [`UserLocationInformation`] | optional | ignore |
+    /// | [`TimeSinceSecondaryNodeRelease`](crate::ie::TimeSinceSecondaryNodeRelease) | [`TimeSinceSecondaryNodeRelease`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct SecondaryRATDataUsageReport<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> SecondaryRATDataUsageReport<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SecondaryRATDataUsageReport<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SecondaryRATDataUsageReport<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> SecondaryRATDataUsageReport<'static> {
             SecondaryRATDataUsageReport {
@@ -30692,7 +31704,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for SecondaryRATDataUsageReport<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30717,11 +31729,12 @@ pub mod s1_ap_pdu_contents {
             let present = reader.bits(2)?;
             let tai = TAI::decode(reader).map_err(in_field("tai"))?;
             let ie_extensions = if present & 1 != 0 {
-                Some(
+                Some({
+                    reader.extension_container(Self::NAME, &[]);
                     (ProtocolExtensionContainer::decode(reader)
                         .map_err(in_field("ie_extensions"))?)
-                    .into_owned(),
-                )
+                    .into_owned()
+                })
             } else {
                 None
             };
@@ -30733,7 +31746,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for TAIItem {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(u64::from(self.ie_extensions.is_some()), 2);
+            writer.bits(u64::from(self.ie_extensions.is_some()), 2)?;
             self.tai.encode(writer).map_err(in_field("tai"))?;
             if let Some(value) = &self.ie_extensions {
                 value.encode(writer).map_err(in_field("ie_extensions"))?;
@@ -30751,7 +31764,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> TAIList<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TAIList<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TAIList<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> TAIList<'static> {
             TAIList(self.0.into_iter().map(|item| item.into_owned()).collect())
@@ -30767,14 +31780,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for TAIList<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for TAIList<'_> {
@@ -30795,12 +31803,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `TraceFailureIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`E_UTRAN_Trace_ID`](crate::ie::E_UTRAN_Trace_ID) | [`EUTRANTraceID`] | mandatory | ignore |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct TraceFailureIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> TraceFailureIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TraceFailureIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TraceFailureIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> TraceFailureIndication<'static> {
             TraceFailureIndication {
@@ -30824,7 +31839,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for TraceFailureIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30836,12 +31851,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `TraceStart ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`TraceActivation`](crate::ie::TraceActivation) | [`TraceActivation`] | mandatory | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct TraceStart<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> TraceStart<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `TraceStart<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `TraceStart<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> TraceStart<'static> {
             TraceStart {
@@ -30865,7 +31886,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for TraceStart<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -30886,7 +31907,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> UEAssociatedLogicalS1ConnectionListRes<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEAssociatedLogicalS1ConnectionListRes<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEAssociatedLogicalS1ConnectionListRes<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEAssociatedLogicalS1ConnectionListRes<'static> {
             UEAssociatedLogicalS1ConnectionListRes(
@@ -30904,14 +31925,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for UEAssociatedLogicalS1ConnectionListRes<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for UEAssociatedLogicalS1ConnectionListRes<'_> {
@@ -30941,7 +31957,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
     impl<'a> UEAssociatedLogicalS1ConnectionListResAck<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEAssociatedLogicalS1ConnectionListResAck<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEAssociatedLogicalS1ConnectionListResAck<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEAssociatedLogicalS1ConnectionListResAck<'static> {
             UEAssociatedLogicalS1ConnectionListResAck(
@@ -30959,14 +31975,9 @@ pub mod s1_ap_pdu_contents {
     }
     impl<'a> Decode<'a> for UEAssociatedLogicalS1ConnectionListResAck<'a> {
         fn decode(reader: &mut Reader<'a>) -> Result<Self, Error> {
-            Ok(Self({
-                let count = reader.size(1, 256)?;
-                let mut list = reader.list(count);
-                for _ in 0..count {
-                    list.push(ProtocolIEField::decode(reader)?);
-                }
-                list
-            }))
+            Ok(Self(oxirush_aper::protocol::__read_items::<Self, _>(
+                reader,
+            )?))
         }
     }
     impl Encode for UEAssociatedLogicalS1ConnectionListResAck<'_> {
@@ -30987,12 +31998,23 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UECapabilityInfoIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`UERadioCapability`](crate::ie::UERadioCapability) | [`UERadioCapability`] | mandatory | ignore |
+    /// | [`UERadioCapabilityForPaging`](crate::ie::UERadioCapabilityForPaging) | [`UERadioCapabilityForPaging`] | optional | ignore |
+    /// | [`UE_Application_Layer_Measurement_Capability`](crate::ie::UE_Application_Layer_Measurement_Capability) | [`UEApplicationLayerMeasurementCapability`] | optional | ignore |
+    /// | [`LTE_M_Indication`](crate::ie::LTE_M_Indication) | [`LTEMIndication`] | optional | ignore |
+    /// | [`UERadioCapability_NR_Format`](crate::ie::UERadioCapability_NR_Format) | [`UERadioCapability`] | optional | ignore |
+    /// | [`UERadioCapabilityForPaging_NR_Format`](crate::ie::UERadioCapabilityForPaging_NR_Format) | [`UERadioCapabilityForPaging`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UECapabilityInfoIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UECapabilityInfoIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UECapabilityInfoIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UECapabilityInfoIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UECapabilityInfoIndication<'static> {
             UECapabilityInfoIndication {
@@ -31016,7 +32038,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UECapabilityInfoIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31028,12 +32050,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextModificationConfirm ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`CSGMembershipStatus`](crate::ie::CSGMembershipStatus) | [`CSGMembershipStatus`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextModificationConfirm<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextModificationConfirm<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextModificationConfirm<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextModificationConfirm<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextModificationConfirm<'static> {
             UEContextModificationConfirm {
@@ -31057,7 +32086,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextModificationConfirm<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31069,12 +32098,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextModificationFailure ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextModificationFailure<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextModificationFailure<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextModificationFailure<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextModificationFailure<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextModificationFailure<'static> {
             UEContextModificationFailure {
@@ -31098,7 +32134,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextModificationFailure<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31110,12 +32146,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextModificationIndication ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`CSGMembershipInfo`](crate::ie::CSGMembershipInfo) | [`CSGMembershipInfo`] | optional | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextModificationIndication<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextModificationIndication<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextModificationIndication<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextModificationIndication<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextModificationIndication<'static> {
             UEContextModificationIndication {
@@ -31139,7 +32181,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextModificationIndication<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31151,12 +32193,39 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextModificationRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`SecurityKey`](crate::ie::SecurityKey) | [`SecurityKey`] | optional | reject |
+    /// | [`SubscriberProfileIDforRFP`](crate::ie::SubscriberProfileIDforRFP) | [`SubscriberProfileIDforRFP`] | optional | ignore |
+    /// | [`uEaggregateMaximumBitrate`](crate::ie::uEaggregateMaximumBitrate) | [`UEAggregateMaximumBitrate`] | optional | ignore |
+    /// | [`CSFallbackIndicator`](crate::ie::CSFallbackIndicator) | [`CSFallbackIndicator`] | optional | reject |
+    /// | [`UESecurityCapabilities`](crate::ie::UESecurityCapabilities) | [`UESecurityCapabilities`] | optional | reject |
+    /// | [`CSGMembershipStatus`](crate::ie::CSGMembershipStatus) | [`CSGMembershipStatus`] | optional | ignore |
+    /// | [`RegisteredLAI`](crate::ie::RegisteredLAI) | [`LAI`] | optional | ignore |
+    /// | [`AdditionalCSFallbackIndicator`](crate::ie::AdditionalCSFallbackIndicator) | [`AdditionalCSFallbackIndicator`] | conditional | ignore |
+    /// | [`ProSeAuthorized`](crate::ie::ProSeAuthorized) | [`ProSeAuthorized`] | optional | ignore |
+    /// | [`SRVCCOperationPossible`](crate::ie::SRVCCOperationPossible) | [`SRVCCOperationPossible`] | optional | ignore |
+    /// | [`SRVCCOperationNotPossible`](crate::ie::SRVCCOperationNotPossible) | [`SRVCCOperationNotPossible`] | optional | ignore |
+    /// | [`V2XServicesAuthorized`](crate::ie::V2XServicesAuthorized) | [`V2XServicesAuthorized`] | optional | ignore |
+    /// | [`UESidelinkAggregateMaximumBitrate`](crate::ie::UESidelinkAggregateMaximumBitrate) | [`UESidelinkAggregateMaximumBitrate`] | optional | ignore |
+    /// | [`NRUESecurityCapabilities`](crate::ie::NRUESecurityCapabilities) | [`NRUESecurityCapabilities`] | optional | ignore |
+    /// | [`AerialUEsubscriptionInformation`](crate::ie::AerialUEsubscriptionInformation) | [`AerialUEsubscriptionInformation`] | optional | ignore |
+    /// | [`AdditionalRRMPriorityIndex`](crate::ie::AdditionalRRMPriorityIndex) | [`AdditionalRRMPriorityIndex`] | optional | ignore |
+    /// | [`IAB_Authorized`](crate::ie::IAB_Authorized) | [`IABAuthorized`] | optional | ignore |
+    /// | [`NRV2XServicesAuthorized`](crate::ie::NRV2XServicesAuthorized) | [`NRV2XServicesAuthorized`] | optional | ignore |
+    /// | [`NRUESidelinkAggregateMaximumBitrate`](crate::ie::NRUESidelinkAggregateMaximumBitrate) | [`NRUESidelinkAggregateMaximumBitrate`] | optional | ignore |
+    /// | [`PC5QoSParameters`](crate::ie::PC5QoSParameters) | [`PC5QoSParameters`] | optional | ignore |
+    /// | [`UERadioCapabilityID`](crate::ie::UERadioCapabilityID) | [`UERadioCapabilityID`] | optional | reject |
+    /// | [`TimeRefDistribution`](crate::ie::TimeRefDistribution) | [`TimeRefDistribution`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextModificationRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextModificationRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextModificationRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextModificationRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextModificationRequest<'static> {
             UEContextModificationRequest {
@@ -31180,7 +32249,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextModificationRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31192,12 +32261,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextModificationResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextModificationResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextModificationResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextModificationResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextModificationResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextModificationResponse<'static> {
             UEContextModificationResponse {
@@ -31221,7 +32296,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextModificationResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31233,12 +32308,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextReleaseCommand ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`UE_S1AP_IDs`](crate::ie::UE_S1AP_IDs) | [`UES1APIDs`] | mandatory | reject |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextReleaseCommand<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextReleaseCommand<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextReleaseCommand<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextReleaseCommand<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextReleaseCommand<'static> {
             UEContextReleaseCommand {
@@ -31262,7 +32342,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextReleaseCommand<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31274,12 +32354,23 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextReleaseComplete ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`UserLocationInformation`](crate::ie::UserLocationInformation) | [`UserLocationInformation`] | optional | ignore |
+    /// | [`InformationOnRecommendedCellsAndENBsForPaging`](crate::ie::InformationOnRecommendedCellsAndENBsForPaging) | [`InformationOnRecommendedCellsAndENBsForPaging`] | optional | ignore |
+    /// | [`CellIdentifierAndCELevelForCECapableUEs`](crate::ie::CellIdentifierAndCELevelForCECapableUEs) | [`CellIdentifierAndCELevelForCECapableUEs`] | optional | ignore |
+    /// | [`SecondaryRATDataUsageReportList`](crate::ie::SecondaryRATDataUsageReportList) | [`SecondaryRATDataUsageReportList`] | optional | ignore |
+    /// | [`TimeSinceSecondaryNodeRelease`](crate::ie::TimeSinceSecondaryNodeRelease) | [`TimeSinceSecondaryNodeRelease`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextReleaseComplete<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextReleaseComplete<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextReleaseComplete<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextReleaseComplete<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextReleaseComplete<'static> {
             UEContextReleaseComplete {
@@ -31303,7 +32394,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextReleaseComplete<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31315,12 +32406,20 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextReleaseRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`GWContextReleaseIndication`](crate::ie::GWContextReleaseIndication) | [`GWContextReleaseIndication`] | optional | reject |
+    /// | [`SecondaryRATDataUsageReportList`](crate::ie::SecondaryRATDataUsageReportList) | [`SecondaryRATDataUsageReportList`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextReleaseRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextReleaseRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextReleaseRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextReleaseRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextReleaseRequest<'static> {
             UEContextReleaseRequest {
@@ -31344,7 +32443,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextReleaseRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31356,12 +32455,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextResumeFailure ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`Cause`](crate::ie::Cause) | [`Cause`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextResumeFailure<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextResumeFailure<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextResumeFailure<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextResumeFailure<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextResumeFailure<'static> {
             UEContextResumeFailure {
@@ -31385,7 +32491,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextResumeFailure<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31397,12 +32503,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextResumeRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`E_RABFailedToResumeListResumeReq`](crate::ie::E_RABFailedToResumeListResumeReq) | [`ERABFailedToResumeListResumeReq`] | optional | reject |
+    /// | [`RRC_Resume_Cause`](crate::ie::RRC_Resume_Cause) | [`RRCEstablishmentCause`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextResumeRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextResumeRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextResumeRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextResumeRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextResumeRequest<'static> {
             UEContextResumeRequest {
@@ -31426,7 +32539,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextResumeRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31438,12 +32551,21 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextResumeResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`E_RABFailedToResumeListResumeRes`](crate::ie::E_RABFailedToResumeListResumeRes) | [`ERABFailedToResumeListResumeRes`] | optional | reject |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`SecurityContext`](crate::ie::SecurityContext) | [`SecurityContext`] | optional | reject |
+    /// | [`PendingDataIndication`](crate::ie::PendingDataIndication) | [`PendingDataIndication`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextResumeResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextResumeResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextResumeResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextResumeResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextResumeResponse<'static> {
             UEContextResumeResponse {
@@ -31467,7 +32589,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextResumeResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31479,12 +32601,22 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextSuspendRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`InformationOnRecommendedCellsAndENBsForPaging`](crate::ie::InformationOnRecommendedCellsAndENBsForPaging) | [`InformationOnRecommendedCellsAndENBsForPaging`] | optional | ignore |
+    /// | [`CellIdentifierAndCELevelForCECapableUEs`](crate::ie::CellIdentifierAndCELevelForCECapableUEs) | [`CellIdentifierAndCELevelForCECapableUEs`] | optional | ignore |
+    /// | [`SecondaryRATDataUsageReportList`](crate::ie::SecondaryRATDataUsageReportList) | [`SecondaryRATDataUsageReportList`] | optional | ignore |
+    /// | [`UserLocationInformation`](crate::ie::UserLocationInformation) | [`UserLocationInformation`] | optional | ignore |
+    /// | [`TimeSinceSecondaryNodeRelease`](crate::ie::TimeSinceSecondaryNodeRelease) | [`TimeSinceSecondaryNodeRelease`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextSuspendRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextSuspendRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextSuspendRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextSuspendRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextSuspendRequest<'static> {
             UEContextSuspendRequest {
@@ -31508,7 +32640,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextSuspendRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31520,12 +32652,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEContextSuspendResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
+    /// | [`SecurityContext`](crate::ie::SecurityContext) | [`SecurityContext`] | optional | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEContextSuspendResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEContextSuspendResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEContextSuspendResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEContextSuspendResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEContextSuspendResponse<'static> {
             UEContextSuspendResponse {
@@ -31549,7 +32688,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEContextSuspendResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31561,12 +32700,21 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UEInformationTransfer ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`S_TMSI`](crate::ie::S_TMSI) | [`STMSI`] | mandatory | reject |
+    /// | [`UE_Level_QoS_Parameters`](crate::ie::UE_Level_QoS_Parameters) | [`ERABLevelQoSParameters`] | optional | ignore |
+    /// | [`UERadioCapability`](crate::ie::UERadioCapability) | [`UERadioCapability`] | optional | ignore |
+    /// | [`Subscription_Based_UE_DifferentiationInfo`](crate::ie::Subscription_Based_UE_DifferentiationInfo) | [`SubscriptionBasedUEDifferentiationInfo`] | optional | ignore |
+    /// | [`PendingDataIndication`](crate::ie::PendingDataIndication) | [`PendingDataIndication`] | optional | ignore |
+    /// | [`Masked_IMEISV`](crate::ie::Masked_IMEISV) | [`MaskedIMEISV`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UEInformationTransfer<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UEInformationTransfer<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UEInformationTransfer<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UEInformationTransfer<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UEInformationTransfer<'static> {
             UEInformationTransfer {
@@ -31590,7 +32738,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UEInformationTransfer<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31602,12 +32750,16 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UERadioCapabilityIDMappingRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`UERadioCapabilityID`](crate::ie::UERadioCapabilityID) | [`UERadioCapabilityID`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UERadioCapabilityIDMappingRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UERadioCapabilityIDMappingRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UERadioCapabilityIDMappingRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UERadioCapabilityIDMappingRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UERadioCapabilityIDMappingRequest<'static> {
             UERadioCapabilityIDMappingRequest {
@@ -31631,7 +32783,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UERadioCapabilityIDMappingRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31643,12 +32795,18 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UERadioCapabilityIDMappingResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`UERadioCapabilityID`](crate::ie::UERadioCapabilityID) | [`UERadioCapabilityID`] | mandatory | reject |
+    /// | [`UERadioCapability`](crate::ie::UERadioCapability) | [`UERadioCapability`] | mandatory | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UERadioCapabilityIDMappingResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UERadioCapabilityIDMappingResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UERadioCapabilityIDMappingResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UERadioCapabilityIDMappingResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UERadioCapabilityIDMappingResponse<'static> {
             UERadioCapabilityIDMappingResponse {
@@ -31672,7 +32830,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UERadioCapabilityIDMappingResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31684,12 +32842,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UERadioCapabilityMatchRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`UERadioCapability`](crate::ie::UERadioCapability) | [`UERadioCapability`] | optional | ignore |
+    /// | [`UERadioCapabilityID`](crate::ie::UERadioCapabilityID) | [`UERadioCapabilityID`] | optional | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UERadioCapabilityMatchRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UERadioCapabilityMatchRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UERadioCapabilityMatchRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UERadioCapabilityMatchRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UERadioCapabilityMatchRequest<'static> {
             UERadioCapabilityMatchRequest {
@@ -31713,7 +32878,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UERadioCapabilityMatchRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31725,12 +32890,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UERadioCapabilityMatchResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | ignore |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | ignore |
+    /// | [`VoiceSupportMatchIndicator`](crate::ie::VoiceSupportMatchIndicator) | [`VoiceSupportMatchIndicator`] | mandatory | reject |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UERadioCapabilityMatchResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UERadioCapabilityMatchResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UERadioCapabilityMatchResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UERadioCapabilityMatchResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UERadioCapabilityMatchResponse<'static> {
             UERadioCapabilityMatchResponse {
@@ -31754,7 +32926,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UERadioCapabilityMatchResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31766,12 +32938,25 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UplinkNASTransport ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`NAS_PDU`](crate::ie::NAS_PDU) | [`NASPDU`] | mandatory | reject |
+    /// | [`EUTRAN_CGI`](crate::ie::EUTRAN_CGI) | [`EUTRANCGI`] | mandatory | ignore |
+    /// | [`TAI`](crate::ie::TAI) | [`TAI`] | mandatory | ignore |
+    /// | [`GW_TransportLayerAddress`](crate::ie::GW_TransportLayerAddress) | [`TransportLayerAddress`] | optional | ignore |
+    /// | [`SIPTO_L_GW_TransportLayerAddress`](crate::ie::SIPTO_L_GW_TransportLayerAddress) | [`TransportLayerAddress`] | optional | ignore |
+    /// | [`LHN_ID`](crate::ie::LHN_ID) | [`LHNID`] | optional | ignore |
+    /// | [`PSCellInformation`](crate::ie::PSCellInformation) | [`PSCellInformation`] | optional | ignore |
+    /// | [`LTE_NTN_TAI_Information`](crate::ie::LTE_NTN_TAI_Information) | [`LTENTNTAIInformation`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UplinkNASTransport<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UplinkNASTransport<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UplinkNASTransport<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UplinkNASTransport<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UplinkNASTransport<'static> {
             UplinkNASTransport {
@@ -31795,7 +32980,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UplinkNASTransport<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31807,12 +32992,17 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UplinkNonUEAssociatedLPPaTransport ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`Routing_ID`](crate::ie::Routing_ID) | [`RoutingID`] | mandatory | reject |
+    /// | [`LPPa_PDU`](crate::ie::LPPa_PDU) | [`LPPaPDU`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UplinkNonUEAssociatedLPPaTransport<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UplinkNonUEAssociatedLPPaTransport<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UplinkNonUEAssociatedLPPaTransport<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UplinkNonUEAssociatedLPPaTransport<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UplinkNonUEAssociatedLPPaTransport<'static> {
             UplinkNonUEAssociatedLPPaTransport {
@@ -31836,7 +33026,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UplinkNonUEAssociatedLPPaTransport<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31848,12 +33038,24 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UplinkS1cdma2000tunnelling ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`cdma2000RATType`](crate::ie::cdma2000RATType) | [`Cdma2000RATType`] | mandatory | reject |
+    /// | [`cdma2000SectorID`](crate::ie::cdma2000SectorID) | [`Cdma2000SectorID`] | mandatory | reject |
+    /// | [`cdma2000HORequiredIndication`](crate::ie::cdma2000HORequiredIndication) | [`Cdma2000HORequiredIndication`] | optional | ignore |
+    /// | [`cdma2000OneXSRVCCInfo`](crate::ie::cdma2000OneXSRVCCInfo) | [`Cdma2000OneXSRVCCInfo`] | optional | reject |
+    /// | [`cdma2000OneXRAND`](crate::ie::cdma2000OneXRAND) | [`Cdma2000OneXRAND`] | optional | reject |
+    /// | [`cdma2000PDU`](crate::ie::cdma2000PDU) | [`Cdma2000PDU`] | mandatory | reject |
+    /// | [`EUTRANRoundTripDelayEstimationInfo`](crate::ie::EUTRANRoundTripDelayEstimationInfo) | [`EUTRANRoundTripDelayEstimationInfo`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UplinkS1cdma2000tunnelling<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UplinkS1cdma2000tunnelling<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UplinkS1cdma2000tunnelling<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UplinkS1cdma2000tunnelling<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UplinkS1cdma2000tunnelling<'static> {
             UplinkS1cdma2000tunnelling {
@@ -31877,7 +33079,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UplinkS1cdma2000tunnelling<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31889,12 +33091,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `UplinkUEAssociatedLPPaTransport ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MME_UE_S1AP_ID`](crate::ie::MME_UE_S1AP_ID) | [`MMEUES1APID`] | mandatory | reject |
+    /// | [`eNB_UE_S1AP_ID`](crate::ie::eNB_UE_S1AP_ID) | [`ENBUES1APID`] | mandatory | reject |
+    /// | [`Routing_ID`](crate::ie::Routing_ID) | [`RoutingID`] | mandatory | reject |
+    /// | [`LPPa_PDU`](crate::ie::LPPa_PDU) | [`LPPaPDU`] | mandatory | reject |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct UplinkUEAssociatedLPPaTransport<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> UplinkUEAssociatedLPPaTransport<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UplinkUEAssociatedLPPaTransport<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UplinkUEAssociatedLPPaTransport<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> UplinkUEAssociatedLPPaTransport<'static> {
             UplinkUEAssociatedLPPaTransport {
@@ -31918,7 +33127,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for UplinkUEAssociatedLPPaTransport<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31930,12 +33139,27 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `WriteReplaceWarningRequest ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MessageIdentifier`](crate::ie::MessageIdentifier) | [`MessageIdentifier`] | mandatory | reject |
+    /// | [`SerialNumber`](crate::ie::SerialNumber) | [`SerialNumber`] | mandatory | reject |
+    /// | [`WarningAreaList`](crate::ie::WarningAreaList) | [`WarningAreaList`] | optional | ignore |
+    /// | [`RepetitionPeriod`](crate::ie::RepetitionPeriod) | [`RepetitionPeriod`] | mandatory | reject |
+    /// | [`ExtendedRepetitionPeriod`](crate::ie::ExtendedRepetitionPeriod) | [`ExtendedRepetitionPeriod`] | optional | reject |
+    /// | [`NumberofBroadcastRequest`](crate::ie::NumberofBroadcastRequest) | [`NumberofBroadcastRequest`] | mandatory | reject |
+    /// | [`WarningType`](crate::ie::WarningType) | [`WarningType`] | optional | ignore |
+    /// | [`WarningSecurityInfo`](crate::ie::WarningSecurityInfo) | [`WarningSecurityInfo`] | optional | ignore |
+    /// | [`DataCodingScheme`](crate::ie::DataCodingScheme) | [`DataCodingScheme`] | optional | ignore |
+    /// | [`WarningMessageContents`](crate::ie::WarningMessageContents) | [`WarningMessageContents`] | optional | ignore |
+    /// | [`ConcurrentWarningMessageIndicator`](crate::ie::ConcurrentWarningMessageIndicator) | [`ConcurrentWarningMessageIndicator`] | optional | reject |
+    /// | [`WarningAreaCoordinates`](crate::ie::WarningAreaCoordinates) | [`WarningAreaCoordinates`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct WriteReplaceWarningRequest<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> WriteReplaceWarningRequest<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `WriteReplaceWarningRequest<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `WriteReplaceWarningRequest<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> WriteReplaceWarningRequest<'static> {
             WriteReplaceWarningRequest {
@@ -31959,7 +33183,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for WriteReplaceWarningRequest<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -31971,12 +33195,19 @@ pub mod s1_ap_pdu_contents {
         }
     }
     /// `WriteReplaceWarningResponse ::= SEQUENCE`, with an extension marker.
+    ///
+    /// | IE | Type | Presence | Criticality |
+    /// | --- | --- | --- | --- |
+    /// | [`MessageIdentifier`](crate::ie::MessageIdentifier) | [`MessageIdentifier`] | mandatory | reject |
+    /// | [`SerialNumber`](crate::ie::SerialNumber) | [`SerialNumber`] | mandatory | reject |
+    /// | [`BroadcastCompletedAreaList`](crate::ie::BroadcastCompletedAreaList) | [`BroadcastCompletedAreaList`] | optional | ignore |
+    /// | [`CriticalityDiagnostics`](crate::ie::CriticalityDiagnostics) | [`CriticalityDiagnostics`] | optional | ignore |
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     pub struct WriteReplaceWarningResponse<'a> {
         pub protocol_ies: ProtocolIEContainer<'a>,
     }
     impl<'a> WriteReplaceWarningResponse<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `WriteReplaceWarningResponse<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `WriteReplaceWarningResponse<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         pub fn into_owned(self) -> WriteReplaceWarningResponse<'static> {
             WriteReplaceWarningResponse {
@@ -32000,7 +33231,7 @@ pub mod s1_ap_pdu_contents {
     }
     impl Encode for WriteReplaceWarningResponse<'_> {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
-            writer.bits(0, 1);
+            writer.bits(0, 1)?;
             self.protocol_ies
                 .encode(writer)
                 .map_err(in_field("protocol_ies"))?;
@@ -32012,6 +33243,7 @@ pub mod s1_ap_pdu_contents {
         }
     }
 }
+/// The PDU.
 #[allow(
     non_camel_case_types,
     non_snake_case,
@@ -32053,7 +33285,7 @@ pub mod s1_ap_pdu_descriptions {
         pub value: Octets<'a>,
     }
     impl<'a> InitiatingMessage<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `InitiatingMessage<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `InitiatingMessage<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> InitiatingMessage<'static> {
@@ -32103,7 +33335,7 @@ pub mod s1_ap_pdu_descriptions {
         unsuccessfulOutcome(UnsuccessfulOutcome<'a>),
     }
     impl<'a> S1APPDU<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `S1APPDU<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `S1APPDU<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> S1APPDU<'static> {
@@ -32149,15 +33381,15 @@ pub mod s1_ap_pdu_descriptions {
         fn encode(&self, writer: &mut Writer<'_>) -> Result<(), Error> {
             match self {
                 Self::initiatingMessage(value) => {
-                    writer.index(0, 3, true);
+                    writer.index(0, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::successfulOutcome(value) => {
-                    writer.index(1, 3, true);
+                    writer.index(1, 3, true)?;
                     value.encode(writer)?;
                 }
                 Self::unsuccessfulOutcome(value) => {
-                    writer.index(2, 3, true);
+                    writer.index(2, 3, true)?;
                     value.encode(writer)?;
                 }
             }
@@ -32189,7 +33421,7 @@ pub mod s1_ap_pdu_descriptions {
         pub value: Octets<'a>,
     }
     impl<'a> SuccessfulOutcome<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `SuccessfulOutcome<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `SuccessfulOutcome<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> SuccessfulOutcome<'static> {
@@ -32255,7 +33487,7 @@ pub mod s1_ap_pdu_descriptions {
         pub value: Octets<'a>,
     }
     impl<'a> UnsuccessfulOutcome<'a> {
-        /// The same value, which borrows nothing and is kept as long as it is needed: a `UnsuccessfulOutcome<'static>`, which is the type to write in a struct. What the value borrowed from the octets that it was decoded from is copied.
+        /// Copies the octets that the value borrows, so that you can keep it: a `UnsuccessfulOutcome<'static>`.
         #[doc(alias("to_owned", "owned", "keep"))]
         #[inline]
         pub fn into_owned(self) -> UnsuccessfulOutcome<'static> {
