@@ -261,6 +261,26 @@ pub use oxirush_utils::identity;
 ///
 /// To read and edit the tree of a PDU, use [`inspect`]. The functions of this module take
 /// plain paths, such as `/ies/0`.
+///
+/// With the matching `oxirush-aper` 0.5 checkout, reuse a parsed S1AP
+/// path for reads and edits. The [`tree::Tree`] implementation reads and
+/// writes the same message tree as [`s1ap::S1APPDU::to_tree`].
+///
+/// ```
+/// use oxirush_s1ap::{inspect, s1ap::S1APPDU, tree};
+///
+/// let mut message = tree!({"message": "UEContextReleaseRequest", "ies": [
+///     {"MME-UE-S1AP-ID": 42},
+///     {"eNB-UE-S1AP-ID": 7},
+///     {"Cause": {"radioNetwork": "user-inactivity"}},
+/// ]});
+/// let enb_id = tree::Path::new("/s1ap/eNB-UE-S1AP-ID")?;
+/// inspect::set(&mut message, &enb_id, tree!(9))?;
+/// assert_eq!(inspect::select(&message, &enb_id)?, [&tree!(9)]);
+/// let pdu: S1APPDU<'static> = tree::from_value(&message)?;
+/// assert_eq!(pdu.to_tree(), message);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
 #[cfg(feature = "inspect")]
 pub use oxirush_utils::tree;
 

@@ -56,8 +56,9 @@ hex = "0.4" # for the examples of this page
 
 No features are enabled by default. Enable `inspect` to read and edit JSON trees.
 Use `oxirush_s1ap::aper`, `oxirush_s1ap::identity` and, with `inspect`,
-`oxirush_s1ap::tree` for the versions that this crate uses. The parsed-path
-examples require the matching 0.5 checkout of `oxirush-aper`. If you depend
+`oxirush_s1ap::tree` for the versions that this crate uses. Parsed paths in `inspect`
+and the `tree::Tree` implementation require the matching `oxirush-aper` 0.5
+checkout. If you depend
 directly on a shared Git crate, copy both its URL and revision from
 [`Cargo.toml`](Cargo.toml) so Cargo uses one copy of its types.
 
@@ -433,9 +434,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ]);
 
     // Set a value, and pick another alternative of a CHOICE
-    let enb_id = tree::Path::new("/s1ap/eNB-UE-S1AP-ID")?;
-    inspect::set(&mut tree, &enb_id, tree!(9))?;
-    assert_eq!(inspect::select(&tree, &enb_id)?, [&tree!(9)]);
+    let enb_id = "/s1ap/eNB-UE-S1AP-ID";
+    inspect::set(&mut tree, enb_id, tree!(9))?;
+    assert_eq!(inspect::select(&tree, enb_id)?, [&tree!(9)]);
     inspect::set(&mut tree, "/s1ap/Cause/nas", tree!("Normal Release"))?;
     let edited = tree!({"message": "UEContextReleaseRequest", "ies": [
         {"MME-UE-S1AP-ID": 42},
