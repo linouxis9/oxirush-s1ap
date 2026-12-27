@@ -55,7 +55,11 @@ hex = "0.4" # for the examples of this page
 ```
 
 No features are enabled by default. Enable `inspect` to read and edit JSON trees.
-The crate re-exports its aligned PER codec as `oxirush_s1ap::aper`.
+Use `oxirush_s1ap::aper`, `oxirush_s1ap::identity` and, with `inspect`,
+`oxirush_s1ap::tree` for the versions that this crate uses. The parsed-path
+examples require the matching 0.5 checkout of `oxirush-aper`. If you depend
+directly on a shared Git crate, copy both its URL and revision from
+[`Cargo.toml`](Cargo.toml) so Cargo uses one copy of its types.
 
 ## Which function do I use?
 
@@ -398,7 +402,9 @@ peer sent an invalid message.
 ## Edit a PDU as JSON
 
 With the `inspect` feature, [`inspect`] reads and edits a PDU as a JSON tree.
-A path starts with `/s1ap` followed by the IE name.
+A path starts with `/s1ap` followed by the IE name. Pass a string or parse
+a `tree::Path` once for repeated reads and edits. The `tree::Tree` implementation
+of `S1APPDU` uses the same message tree as `S1APPDU::to_tree`.
 
 A tree can contain key material and complete NAS messages. Keep it out of logs.
 
@@ -427,7 +433,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ]);
 
     // Set a value, and pick another alternative of a CHOICE
-    inspect::set(&mut tree, "/s1ap/eNB-UE-S1AP-ID", tree!(9))?;
+    let enb_id = tree::Path::new("/s1ap/eNB-UE-S1AP-ID")?;
+    inspect::set(&mut tree, &enb_id, tree!(9))?;
+    assert_eq!(inspect::select(&tree, &enb_id)?, [&tree!(9)]);
     inspect::set(&mut tree, "/s1ap/Cause/nas", tree!("Normal Release"))?;
     let edited = tree!({"message": "UEContextReleaseRequest", "ies": [
         {"MME-UE-S1AP-ID": 42},

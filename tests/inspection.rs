@@ -72,6 +72,35 @@ fn every_message_of_the_fixtures_is_its_octets_through_its_tree() {
     }
 }
 
+/// A generic tree consumer can read a borrowed PDU and rebuild an owned
+/// PDU from the same semantic tree. Parse each path once, then use it
+/// for both the read and the edit.
+#[test]
+fn the_tree_trait_and_parsed_paths_use_the_s1ap_message_tree() {
+    use tree::{Path, Tree};
+
+    let wire = fixture("InitialContextSetupRequest");
+    let pdu = S1APPDU::decode(&wire).unwrap();
+    let mut value = Tree::to_tree(&pdu);
+    assert!(value == pdu.to_tree());
+    let list = "/s1ap/E-RABToBeSetupListCtxtSUReq";
+    let items = Path::new(&format!("{list}/*")).unwrap();
+    let entries = inspect::select(&value, &items).unwrap();
+    let next = entries.len();
+    let entry = entries[0].clone();
+    let append = Path::new(&format!("{list}/-")).unwrap();
+    inspect::insert(&mut value, &append, entry).unwrap();
+    assert_eq!(inspect::select(&value, &items).unwrap().len(), next + 1);
+    let id = Path::new(&format!("{list}/{next}/e-RAB-ID")).unwrap();
+    inspect::set(&mut value, &id, tree!(8)).unwrap();
+    assert_eq!(inspect::select(&value, &id).unwrap(), [&tree!(8)]);
+    let last = Path::new(&format!("{list}/{next}")).unwrap();
+    inspect::remove(&mut value, &last).unwrap();
+    let rebuilt: S1APPDU<'static> = tree::from_value(&value).unwrap();
+    assert!(rebuilt.encode().unwrap() == wire);
+    assert!(tree::from_value::<S1APPDU<'static>>(&tree!({"message":"UnknownS1Message"})).is_err());
+}
+
 /// The members of `value`, a tree or a part of one, that only repeat what its form says:
 /// those of an IE of another form, and a `criticality` that the tables have.
 fn redundant(value: &Value, found: &mut Vec<String>) {
@@ -620,7 +649,8 @@ fn the_octets_of_an_unregistered_container_are_written_as_they_are() {
     )
     .unwrap();
     let mut tree = pdu.to_tree();
-    inspect::open(&mut tree, &format!("/s1ap/{ie}/{name}")).unwrap();
+    let path = tree::Path::new(&format!("/s1ap/{ie}/{name}")).unwrap();
+    inspect::open(&mut tree, &path).unwrap();
     assert_eq!(tree["ies"][0][ie][name], oxirush_s1ap::tree!("0102"));
     // The two forms of the octets. The message is written in one pass, and a debug build
     // compares it with what the view of the tree writes.
