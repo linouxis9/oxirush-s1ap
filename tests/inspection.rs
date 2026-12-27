@@ -101,6 +101,47 @@ fn the_tree_trait_and_parsed_paths_use_the_s1ap_message_tree() {
     assert!(tree::from_value::<S1APPDU<'static>>(&tree!({"message":"UnknownS1Message"})).is_err());
 }
 
+/// TS 36.413 §§9.2.3.10, 9.2.3.46 and 9.2.3.47, TS 36.304 §7.1.
+/// An index is a number in the tree. On the wire its significant bits
+/// start at the first bit of the two-octet open type.
+#[test]
+fn the_three_paging_indexes_are_bounded_numbers_with_the_same_wire_bits() {
+    use oxirush_s1ap::{Bits, build_s1ap};
+
+    for (name, bits) in [
+        ("UEIdentityIndexValue", 10usize),
+        ("NB-IoT-UEIdentityIndexValue", 12),
+        ("extended-UEIdentityIndexValue", 14),
+    ] {
+        let path = tree::Path::new(&format!("/s1ap/{name}")).unwrap();
+        let limit = 1u64 << bits;
+        for index in [0, 1, limit / 2 + 1, limit - 1] {
+            let raw = Bits::low(index, bits);
+            let pdu=match bits {
+                10=>build_s1ap!(IGNORE Paging, IGNORE UEIdentityIndexValue(UEIdentityIndexValue(raw))),
+                12=>build_s1ap!(IGNORE Paging, IGNORE NB_IoT_UEIdentityIndexValue(NBIoTUEIdentityIndexValue(raw))),
+                _=>build_s1ap!(IGNORE Paging, IGNORE extended_UEIdentityIndexValue(ExtendedUEIdentityIndexValue(raw))),
+            }.unwrap();
+            let wire = pdu.encode().unwrap();
+            let decoded = S1APPDU::decode(&wire).unwrap();
+            let value = decoded.to_tree();
+            assert_eq!(
+                inspect::select(&value, &path).unwrap(),
+                [&tree!(index)],
+                "{name}"
+            );
+            let expected = ((index as u16) << (16 - bits)).to_be_bytes();
+            assert_eq!(octets_of(&decoded), [expected], "{name}");
+            assert_eq!(S1APPDU::from_tree(&value).unwrap().encode().unwrap(), wire);
+        }
+        let write =
+            |index: Value| S1APPDU::from_tree(&tree!({"message":"Paging","ies":[{(name):index}]}));
+        for invalid in [tree!(-1), tree!(limit), tree!("ffff")] {
+            assert!(write(invalid).is_err(), "{name}");
+        }
+    }
+}
+
 /// The members of `value`, a tree or a part of one, that only repeat what its form says:
 /// those of an IE of another form, and a `criticality` that the tables have.
 fn redundant(value: &Value, found: &mut Vec<String>) {

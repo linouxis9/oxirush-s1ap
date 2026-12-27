@@ -467,6 +467,15 @@ has the rules of the paths and more examples: adding and removing IEs,
 repeated IEs, list items, ENUMERATED names, handover containers, and
 `inspect::at`, which names the type at a path and what its tree takes.
 
+The three paging indexes are unsigned numbers in the message tree.
+The wire encoding uses the fixed widths in TS 36.413 §§9.2.3.10, 9.2.3.46 and 9.2.3.47.
+
+| Paging IE | Range in the tree | Bits on the wire |
+|---|---:|---:|
+| `UEIdentityIndexValue` | 0–1023 | 10 |
+| `NB-IoT-UEIdentityIndexValue` | 0–4095 | 12 |
+| `extended-UEIdentityIndexValue` | 0–16383 | 14 |
+
 ## Write a message from its tree
 
 A tree names the message, in any case, and lists its IEs. The name gives the

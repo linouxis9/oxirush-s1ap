@@ -33,6 +33,9 @@ oxirush-s1ap together.
 
 ### Breaking changes
 
+- The `inspect` tree reads and writes paging indexes as numbers. The ranges are
+  0–1023 for `UEIdentityIndexValue`, 0–4095 for `NB-IoT-UEIdentityIndexValue`
+  and 0–16383 for `extended-UEIdentityIndexValue`. Their APER bits are unchanged.
 - `build_s1ap!` and `Ie::field_of` require a defined IE. To send an unexpected one,
   specify a criticality with `IGNORE TimeToWait(value)` or `ie::TimeToWait::field(criticality, value)`.
 - `extract_s1ap_ies!` requires a defined IE. Use `pdu.ie::<T>()` to read another one.
