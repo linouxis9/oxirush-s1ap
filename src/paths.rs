@@ -22,16 +22,16 @@
 //! A tree is a [`Value`], and the macro [`tree!`](crate::tree!) writes one. It
 //! implements `Serialize` and `Deserialize` of serde.
 //!
-//! A tree can expose key material and complete NAS messages. Keep trees and
-//! encoded octets out of logs. PDU summaries omit opaque payloads.
+//! Keep trees out of logs. They can contain keys, raw NAS payloads and private UE data.
 //!
 //! # Examples
 //!
 //! ## Edit a message
 //!
+//! This edit deliberately removes a mandatory IE and adds an unexpected one.
+//!
 //! ```
-//! use oxirush_s1ap::{build_s1ap, inspect, s1ap::*};
-//! use oxirush_s1ap::tree;
+//! use oxirush_s1ap::{build_s1ap, paths, s1ap::*, tree};
 //!
 //! let pdu = build_s1ap!(UEContextReleaseRequest,
 //!     MME_UE_S1AP_ID(1),
@@ -39,22 +39,25 @@
 //!     Cause(CauseRadioNetwork::user_inactivity),
 //! )?;
 //! let mut tree = pdu.to_tree();
-//! assert_eq!(inspect::select(&tree, "/s1ap/eNB-UE-S1AP-ID")?, [&tree!(7)]);
+//! let id = tree::Path::new("/s1ap/eNB-UE-S1AP-ID").unwrap();
+//! assert_eq!(paths::select(&tree, &id)?, [&tree!(7)]);
+//! paths::set(&mut tree, &id, tree!(9))?;
+//! assert_eq!(paths::select(&tree, &id)?, [&tree!(9)]);
 //!
-//! inspect::set(&mut tree, "/s1ap/Cause", tree!({"nas": "normal-release"}))?;
-//! inspect::remove(&mut tree, "/s1ap/MME-UE-S1AP-ID")?;
+//! paths::set(&mut tree, "/s1ap/Cause", tree!({"nas": "normal-release"}))?;
+//! paths::remove(&mut tree, "/s1ap/MME-UE-S1AP-ID")?;
 //! let name = tree!({"eNBname": "enb-1", "criticality": "ignore"});
-//! inspect::insert(&mut tree, "/s1ap/-", name)?;
+//! paths::insert(&mut tree, "/s1ap/-", name)?;
 //! let edited = S1APPDU::from_tree(&tree)?.to_tree();
 //! assert_eq!(
 //!     edited["ies"],
 //!     tree!([
-//!         {"eNB-UE-S1AP-ID": 7},
+//!         {"eNB-UE-S1AP-ID": 9},
 //!         {"Cause": {"nas": "normal-release"}},
 //!         {"eNBname": "enb-1", "criticality": "ignore"},
 //!     ])
 //! );
-//! # Ok::<(), oxirush_s1ap::Error>(())
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! The other values of the PDU keep their octets.
@@ -62,44 +65,35 @@
 //! ## Add an IE at a position
 //!
 //! ```
-//! # use std::fmt::Write as _;
-//! # let mut printed = String::new();
-//! # macro_rules! println { ($($argument:tt)*) => { writeln!(printed, $($argument)*).unwrap() } }
-//! use oxirush_s1ap::{inspect, s1ap::S1APPDU};
-//! use oxirush_s1ap::tree;
+//! use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
 //!
 //! let bytes = hex::decode("0012401500000300000002002a000800020007000240020280").unwrap();
 //! let mut tree = S1APPDU::decode(&bytes).unwrap().to_tree();
 //!
 //! // Add an IE at the end
 //! let name = tree!({"eNBname": "enb-1", "criticality": "ignore"});
-//! inspect::insert(&mut tree, "/s1ap/-", name).unwrap();
+//! paths::insert(&mut tree, "/s1ap/-", name).unwrap();
 //!
 //! // Add an unknown IE before another IE, by its number and its octets
 //! let unknown = tree!({"60000": {"octets": "c0ffee"}, "criticality": "ignore"});
-//! inspect::insert(&mut tree, "/s1ap/Cause", unknown).unwrap();
+//! paths::insert(&mut tree, "/s1ap/Cause", unknown).unwrap();
 //!
 //! // Remove an IE
-//! inspect::remove(&mut tree, "/s1ap/MME-UE-S1AP-ID").unwrap();
+//! paths::remove(&mut tree, "/s1ap/MME-UE-S1AP-ID").unwrap();
 //!
-//! let edited = S1APPDU::from_tree(&tree).unwrap();
-//! println!("{}", edited.to_tree()["ies"]);
-//! # assert_eq!(printed, r##"[{"eNB-UE-S1AP-ID":7},{"60000":{"octets":"c0ffee"},"criticality":"ignore"},{"Cause":{"radioNetwork":"user-inactivity"}},{"eNBname":"enb-1","criticality":"ignore"}]
-//! # "##);
-//! ```
-//!
-//! ```text
-//! [{"eNB-UE-S1AP-ID":7},{"60000":{"octets":"c0ffee"},"criticality":"ignore"},{"Cause":{"radioNetwork":"user-inactivity"}},{"eNBname":"enb-1","criticality":"ignore"}]
+//! let edited = S1APPDU::from_tree(&tree).unwrap().to_tree();
+//! assert_eq!(edited["ies"], tree!([
+//!     {"eNB-UE-S1AP-ID": 7},
+//!     {"60000": {"octets": "c0ffee"}, "criticality": "ignore"},
+//!     {"Cause": {"radioNetwork": "user-inactivity"}},
+//!     {"eNBname": "enb-1", "criticality": "ignore"},
+//! ]));
 //! ```
 //!
 //! ## Read a repeated IE
 //!
 //! ```
-//! # use std::fmt::Write as _;
-//! # let mut printed = String::new();
-//! # macro_rules! println { ($($argument:tt)*) => { writeln!(printed, $($argument)*).unwrap() } }
-//! use oxirush_s1ap::{inspect, s1ap::S1APPDU};
-//! use oxirush_s1ap::tree;
+//! use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
 //!
 //! // A message that has one IE twice
 //! let mut tree = tree!({"message": "UEContextReleaseRequest", "ies": [
@@ -109,41 +103,25 @@
 //! ]});
 //!
 //! // The name selects both, in order
-//! let both = inspect::select(&tree, "/s1ap/MME-UE-S1AP-ID").unwrap();
+//! let both = paths::select(&tree, "/s1ap/MME-UE-S1AP-ID").unwrap();
 //! assert_eq!(both, [&tree!(1), &tree!(2)]);
 //!
 //! // A position selects one. Its name can follow
-//! inspect::set(&mut tree, "/s1ap/2/MME-UE-S1AP-ID", tree!(3)).unwrap();
+//! paths::set(&mut tree, "/s1ap/2/MME-UE-S1AP-ID", tree!(3)).unwrap();
 //!
 //! // The name of another IE is an error
-//! println!("{}", inspect::select(&tree, "/s1ap/2/eNB-UE-S1AP-ID").unwrap_err());
+//! let error = paths::select(&tree, "/s1ap/2/eNB-UE-S1AP-ID").unwrap_err();
+//! assert_eq!(error.kind(), tree::ErrorKind::Scalar);
 //!
 //! // `paths` uses positions for the repeated IE
-//! for (path, value) in inspect::paths(&tree) {
-//!     println!("{path} = {value}");
-//! }
-//! # assert_eq!(printed, r##"this IE is MME-UE-S1AP-ID, not eNB-UE-S1AP-ID: this value has no members, found "eNB-UE-S1AP-ID" at /s1ap/2/eNB-UE-S1AP-ID
-//! # /s1ap/0 = 1
-//! # /s1ap/eNB-UE-S1AP-ID = 7
-//! # /s1ap/2 = 3
-//! # "##);
-//! ```
-//!
-//! ```text
-//! this IE is MME-UE-S1AP-ID, not eNB-UE-S1AP-ID: this value has no members, found "eNB-UE-S1AP-ID" at /s1ap/2/eNB-UE-S1AP-ID
-//! /s1ap/0 = 1
-//! /s1ap/eNB-UE-S1AP-ID = 7
-//! /s1ap/2 = 3
+//! let listed: Vec<String> = paths::paths(&tree).into_iter().map(|(path, _)| path).collect();
+//! assert_eq!(listed, ["/s1ap/0", "/s1ap/eNB-UE-S1AP-ID", "/s1ap/2"]);
 //! ```
 //!
 //! ## Edit a list
 //!
 //! ```
-//! # use std::fmt::Write as _;
-//! # let mut printed = String::new();
-//! # macro_rules! println { ($($argument:tt)*) => { writeln!(printed, $($argument)*).unwrap() } }
-//! use oxirush_s1ap::{inspect, s1ap::S1APPDU};
-//! use oxirush_s1ap::{tree, tree::Value};
+//! use oxirush_s1ap::{paths, s1ap::S1APPDU, tree, tree::Value};
 //!
 //! // An IE that is a list of two items, which are IEs themselves
 //! let mut tree = tree!({"message": "E-RABReleaseCommand", "ies": [
@@ -155,7 +133,7 @@
 //!
 //! // Read one item by its position, then every item by its name
 //! let select = |tree, path| -> Vec<Value> {
-//!     let selected = inspect::select(tree, path).unwrap();
+//!     let selected = paths::select(tree, path).unwrap();
 //!     selected.into_iter().cloned().collect()
 //! };
 //! assert_eq!(select(&tree, "/s1ap/E-RABToBeReleasedList/1/e-RAB-ID"), [tree!(6)]);
@@ -166,21 +144,18 @@
 //!
 //! // Add an item at the end, and remove the first one
 //! let item = tree!({"E-RABItem": {"e-RAB-ID": 7, "cause": {"radioNetwork": "unspecified"}}});
-//! inspect::insert(&mut tree, "/s1ap/E-RABToBeReleasedList/-", item).unwrap();
-//! inspect::remove(&mut tree, "/s1ap/E-RABToBeReleasedList/0").unwrap();
+//! paths::insert(&mut tree, "/s1ap/E-RABToBeReleasedList/-", item).unwrap();
+//! paths::remove(&mut tree, "/s1ap/E-RABToBeReleasedList/0").unwrap();
 //!
 //! // Change the criticality of an item
 //! let path = "/s1ap/E-RABToBeReleasedList/0/criticality";
-//! inspect::set(&mut tree, path, tree!("reject")).unwrap();
+//! paths::set(&mut tree, path, tree!("reject")).unwrap();
 //!
-//! let edited = S1APPDU::from_tree(&tree).unwrap();
-//! println!("{}", edited.to_tree());
-//! # assert_eq!(printed, r##"{"message":"E-RABReleaseCommand","ies":[{"E-RABToBeReleasedList":[{"E-RABItem":{"e-RAB-ID":6,"cause":{"nas":"normal-release"}},"criticality":"reject"},{"E-RABItem":{"e-RAB-ID":7,"cause":{"radioNetwork":"unspecified"}}}]}]}
-//! # "##);
-//! ```
-//!
-//! ```text
-//! {"message":"E-RABReleaseCommand","ies":[{"E-RABToBeReleasedList":[{"E-RABItem":{"e-RAB-ID":6,"cause":{"nas":"normal-release"}},"criticality":"reject"},{"E-RABItem":{"e-RAB-ID":7,"cause":{"radioNetwork":"unspecified"}}}]}]}
+//! let edited = S1APPDU::from_tree(&tree).unwrap().to_tree();
+//! assert_eq!(edited["ies"], tree!([{"E-RABToBeReleasedList": [
+//!     {"E-RABItem": {"e-RAB-ID": 6, "cause": {"nas": "normal-release"}}, "criticality": "reject"},
+//!     {"E-RABItem": {"e-RAB-ID": 7, "cause": {"radioNetwork": "unspecified"}}},
+//! ]}]));
 //! ```
 //!
 //! ## Find the type at a path
@@ -190,20 +165,20 @@
 //!
 //! ```
 //! use oxirush_s1ap::tree::Takes;
-//! use oxirush_s1ap::{Presence, inspect, s1ap::*, tree};
+//! use oxirush_s1ap::{Presence, paths, s1ap::*, tree};
 //!
 //! fn main() -> Result<(), Box<dyn std::error::Error>> {
 //!     // The item of an E-RAB in the list of an INITIAL CONTEXT SETUP REQUEST
 //!     let item = "/s1ap/E-RABToBeSetupListCtxtSUReq/0/E-RABToBeSetupItemCtxtSUReq";
-//!     let at = inspect::at(item)?;
+//!     let at = paths::at(item)?;
 //!     assert_eq!((at.name, at.ie), ("E-RABToBeSetupItemCtxtSUReq", Some(52)));
 //!
 //!     // A member of its value
-//!     let qci = inspect::at(&format!("{item}/e-RABlevelQoSParameters/qCI"))?;
+//!     let qci = paths::at(&format!("{item}/e-RABlevelQoSParameters/qCI"))?;
 //!     assert_eq!((qci.name, qci.takes), ("QCI", Takes::Number(255)));
 //!
 //!     // Its extension container can have five IEs, all optional
-//!     let extensions = inspect::at(&format!("{item}/iE-Extensions"))?;
+//!     let extensions = paths::at(&format!("{item}/iE-Extensions"))?;
 //!     let ies = extensions.ies.ok_or("an extension container has IEs")?;
 //!     assert_eq!(ies.len(), 5);
 //!     assert!(ies.iter().all(|&(_, _, presence)| presence == Presence::Optional));
@@ -213,11 +188,11 @@
 //!         "uEaggregateMaximumBitRateDL": 100_000_000,
 //!         "uEaggregateMaximumBitRateUL": 50_000_000,
 //!     });
-//!     let value: UEAggregateMaximumBitrate = inspect::value_from_tree(&tree)?;
+//!     let value: UEAggregateMaximumBitrate = paths::value_from_tree(&tree)?;
 //!     let octets = oxirush_s1ap::encode(&value)?;
 //!     assert_eq!(hex::encode(&octets), "1805f5e1006002faf080");
 //!     let path = "/s1ap/uEaggregateMaximumBitrate";
-//!     assert_eq!(inspect::tree_at(path, &octets)?, tree);
+//!     assert_eq!(paths::tree_at(path, &octets)?, tree);
 //!     Ok(())
 //! }
 //! ```
@@ -225,53 +200,46 @@
 //! ## List the names of an ENUMERATED
 //!
 //! ```
-//! # use std::fmt::Write as _;
-//! # let mut printed = String::new();
-//! # macro_rules! println { ($($argument:tt)*) => { writeln!(printed, $($argument)*).unwrap() } }
-//! use oxirush_s1ap::inspect;
+//! use oxirush_s1ap::paths;
 //!
 //! // The names that the value can have
-//! let names = inspect::enumerated_at("UEContextReleaseRequest", "/s1ap/Cause/nas").unwrap();
-//! println!("{:?}", names.unwrap());
+//! let names = paths::enumerated_at("UEContextReleaseRequest", "/s1ap/Cause/nas").unwrap();
+//! assert_eq!(names.unwrap(), [
+//!     "normal-release",
+//!     "authentication-failure",
+//!     "detach",
+//!     "unspecified",
+//!     "csg-subscription-expiry",
+//!     "uE-not-in-PLMN-serving-area",
+//!     "iab-not-authorized",
+//! ]);
 //!
 //! // This value is a CHOICE
-//! let choice = inspect::enumerated_at("UEContextReleaseRequest", "/s1ap/Cause");
+//! let choice = paths::enumerated_at("UEContextReleaseRequest", "/s1ap/Cause");
 //! assert_eq!(choice, Ok(None));
-//! # assert_eq!(printed, r##"["normal-release", "authentication-failure", "detach", "unspecified", "csg-subscription-expiry", "uE-not-in-PLMN-serving-area", "iab-not-authorized"]
-//! # "##);
-//! ```
-//!
-//! ```text
-//! ["normal-release", "authentication-failure", "detach", "unspecified", "csg-subscription-expiry", "uE-not-in-PLMN-serving-area", "iab-not-authorized"]
 //! ```
 //!
 //! ## Check a path
 //!
 //! ```
-//! # use std::fmt::Write as _;
-//! # let mut printed = String::new();
-//! # macro_rules! println { ($($argument:tt)*) => { writeln!(printed, $($argument)*).unwrap() } }
-//! use oxirush_s1ap::inspect;
+//! use oxirush_s1ap::{paths, tree};
 //!
 //! // Paths that can select a value
-//! let check = |path| inspect::check_path("UEContextReleaseRequest", path);
+//! let check = |path| paths::check_path("UEContextReleaseRequest", path);
 //! assert_eq!(check("/s1ap/Cause/nas"), Ok(()));
 //! assert_eq!(check("/s1ap/*/radioNetwork"), Ok(()));
 //!
-//! // A misspelt name, the segment `value`, and an IE that the message cannot have
-//! for wrong in ["/s1ap/Cause/radioNetwrok", "/s1ap/eNB-UE-S1AP-ID/value", "/s1ap/GUMMEI-ID"] {
-//!     println!("{}", check(wrong).unwrap_err());
-//! }
-//! # assert_eq!(printed, r##""radioNetwrok" is not a member of Cause, which has radioNetwork, transport, nas, protocol, misc at /s1ap/Cause/radioNetwrok
-//! # a path is the tree's names joined: write `/s1ap/eNB-UE-S1AP-ID` at /s1ap/eNB-UE-S1AP-ID/value
-//! # "GUMMEI-ID" is not an IE of UEContextReleaseRequest, which has MME-UE-S1AP-ID, eNB-UE-S1AP-ID, Cause, GWContextReleaseIndication, SecondaryRATDataUsageReportList at /s1ap/GUMMEI-ID
-//! # "##);
-//! ```
+//! // A misspelt name
+//! let error = check("/s1ap/Cause/radioNetwrok").unwrap_err();
+//! assert_eq!(error.member(), Some("radioNetwrok"));
+//! assert_eq!(
+//!     error.to_string(),
+//!     "\"radioNetwrok\" is not a member of Cause, which has radioNetwork, transport, nas, \
+//!      protocol, misc at /s1ap/Cause/radioNetwrok",
+//! );
 //!
-//! ```text
-//! "radioNetwrok" is not a member of Cause, which has radioNetwork, transport, nas, protocol, misc at /s1ap/Cause/radioNetwrok
-//! a path is the tree's names joined: write `/s1ap/eNB-UE-S1AP-ID` at /s1ap/eNB-UE-S1AP-ID/value
-//! "GUMMEI-ID" is not an IE of UEContextReleaseRequest, which has MME-UE-S1AP-ID, eNB-UE-S1AP-ID, Cause, GWContextReleaseIndication, SecondaryRATDataUsageReportList at /s1ap/GUMMEI-ID
+//! // An IE that the message cannot have
+//! assert_eq!(check("/s1ap/GUMMEI-ID").unwrap_err().kind(), tree::ErrorKind::NoSuchMember);
 //! ```
 //!
 //! [`S1ap::object_set`](crate::S1ap::object_set) returns the IEs that a message can
@@ -283,11 +251,7 @@
 //! example.
 //!
 //! ```
-//! # use std::fmt::Write as _;
-//! # let mut printed = String::new();
-//! # macro_rules! println { ($($argument:tt)*) => { writeln!(printed, $($argument)*).unwrap() } }
-//! use oxirush_s1ap::{ErrorKind, inspect, s1ap::S1APPDU};
-//! use oxirush_s1ap::tree;
+//! use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
 //!
 //! // Write the container as a value, under the name of its type
 //! let name = "SourceeNB-ToTargeteNB-TransparentContainer";
@@ -303,33 +267,21 @@
 //!
 //! // The tree of the PDU shows its octets
 //! let mut tree = S1APPDU::from_tree(&required).unwrap().to_tree();
-//! println!("{}", tree["ies"][2]);
+//! assert_eq!(tree["ies"][2]["Source-ToTarget-TransparentContainer"], tree!("000201020002f83900012340200100"));
 //!
 //! // The path of a value in the container has the name of the type
-//! let container = format!("/s1ap/Source-ToTarget-TransparentContainer/{name}");
-//! let cell = format!("{container}/targetCell-ID/cell-ID");
-//! assert_eq!(inspect::check_path("HandoverRequired", &cell), Ok(()));
+//! let cell = format!("/s1ap/Source-ToTarget-TransparentContainer/{name}/targetCell-ID/cell-ID");
+//! assert_eq!(paths::check_path("HandoverRequired", &cell), Ok(()));
 //!
 //! // The path is an error until `open` decodes the octets
-//! assert_eq!(inspect::select(&tree, &cell).unwrap_err().kind(), ErrorKind::Path);
-//! inspect::open(&mut tree, &cell).unwrap();
-//! assert_eq!(inspect::select(&tree, &cell).unwrap(), [&tree!(4660)]);
-//! println!("{}", inspect::select(&tree, &container).unwrap()[0]);
+//! assert_eq!(paths::select(&tree, &cell).unwrap_err().kind(), tree::ErrorKind::OctetsOnly);
+//! paths::open(&mut tree, &cell).unwrap();
+//! assert_eq!(paths::select(&tree, &cell).unwrap(), [&tree!(4660)]);
 //!
 //! // Edit the container
-//! inspect::set(&mut tree, &cell, tree!(7)).unwrap();
-//! let edited = S1APPDU::from_tree(&tree).unwrap();
-//! println!("{}", edited.to_tree()["ies"][2]);
-//! # assert_eq!(printed, r##"{"Source-ToTarget-TransparentContainer":"000201020002f83900012340200100"}
-//! # {"rRC-Container":"0102","targetCell-ID":{"pLMNidentity":"208-93","cell-ID":4660},"uE-HistoryInformation":[{"uTRAN-Cell":"00"}]}
-//! # {"Source-ToTarget-TransparentContainer":"000201020002f83900000070200100"}
-//! # "##);
-//! ```
-//!
-//! ```text
-//! {"Source-ToTarget-TransparentContainer":"000201020002f83900012340200100"}
-//! {"rRC-Container":"0102","targetCell-ID":{"pLMNidentity":"208-93","cell-ID":4660},"uE-HistoryInformation":[{"uTRAN-Cell":"00"}]}
-//! {"Source-ToTarget-TransparentContainer":"000201020002f83900000070200100"}
+//! paths::set(&mut tree, &cell, tree!(7)).unwrap();
+//! let edited = S1APPDU::from_tree(&tree).unwrap().to_tree();
+//! assert_eq!(edited["ies"][2]["Source-ToTarget-TransparentContainer"], tree!("000201020002f83900000070200100"));
 //! ```
 //!
 //! # Paths
@@ -431,6 +383,7 @@
 //! | `PLMNidentity` | `"208-93"`, the MCC and the MNC | The octets: `"02f839"` or `"0x134001"` |
 //! | `TransportLayerAddress` | `"10.0.0.1"`, `"2001:db8::1"`, or both with a comma | |
 //! | `IMSI` | Its digits | |
+//! | `UEIdentityIndexValue`, `NB-IoT-UEIdentityIndexValue`, `extended-UEIdentityIndexValue` | A number of 10, 12 or 14 bits | |
 //! | `TAC`, `FiveGSTAC`, `LAC`, `RAC`, `CI`, `GTP-TEID`, `M-TMSI`, `MME-Group-ID`, `MME-Code`, `Port-Number`, `CellIdentity`, `NRCellIdentity`, `UL-NAS-Count` | A number | Hexadecimal: `"0x1a"` |
 //!
 //! The form of the ASN.1 type is also read. A value without a readable form, such as an
@@ -442,17 +395,20 @@
 //!
 //! # Errors
 //!
+//! The functions return [`tree::Error`](crate::tree::Error). `kind()` says what is wrong,
+//! `at()` where, and `member()` the name that is unknown or missing.
+//!
 //! | Kind | Cause |
 //! |---|---|
-//! | `UnknownMessage` | S1AP has no message with this name, or with this direction and procedure code |
-//! | `UnknownIe` | S1AP has no IE with this name, or the IE has no type here. Write its octets instead |
-//! | `Path` | The path has a wrong syntax or a name that the type cannot have, or an edit selects nothing |
-//! | `Value` | The JSON is not a value of the type, is not a tree or has more than 256 levels, or an edit removes something that is always present |
-//! | `UndecodableIe` | The path goes into a value that is shown as octets |
-//! | `Decode` | The octets that you give to [`tree_at`] do not decode |
-//!
-//! The kind is also `Path` if the path goes through octets that [`open`] has not
-//! decoded, or is over a limit: 64 segments, 4096 octets or 65,536 selected values.
+//! | `NoSuchMember` | S1AP has no message or IE with this name, or the type cannot have the member |
+//! | `MissingMember` | The tree lacks a member that the type always has |
+//! | `Value` | The tree does not have the form of its type |
+//! | `OctetsOnly` | The path goes into octets that [`open`] has not decoded, or the IE has no type here. Write its octets |
+//! | `NothingSelected` | An edit selects nothing |
+//! | `Refused` | An edit removes something that is always present or adds outside a list, or a container needs the tables of the other protocol |
+//! | `Path` | The path has a wrong syntax, or does not start with `/s1ap` |
+//! | `Limit` | The path has more than 64 segments or 4096 octets, or selects more than 65,536 values |
+//! | `NotAList`, `Scalar` | The path needs a list, or goes below a plain value |
 //!
 //! After an error, the tree is unchanged.
 //!
@@ -467,8 +423,8 @@
 //! | `Target-ToSource-TransparentContainer` | `TargeteNB-ToSourceeNB-TransparentContainer` | 9.2.1.57 |
 //!
 //! At a handover to 5GS, they contain types of TS 38.413. Call
-//! `oxirush_ngap::inspect::register()` once. Without it, the values inside
-//! them cannot be read (`Value`):
+//! `oxirush_ngap::paths::register()` once. Without it, the values inside
+//! them cannot be read (`Refused`):
 //!
 //! | IE | Its octets contain | Clause |
 //! |---|---|---|
@@ -493,7 +449,7 @@
 
 // The tables, the paths and the functions of the module, which oxirush-aper writes for
 // both protocols.
-oxirush_aper::__inspect! {
+oxirush_aper::__paths! {
     bindings s1ap, pdu S1APPDU, any crate::s1ap::ErrorIndication<'a>
 }
 
@@ -502,7 +458,7 @@ use oxirush_aper::Octets;
 use oxirush_aper::json::{self, Tree};
 use oxirush_aper::protocol::Pdu;
 
-/// The tree of a PDU (feature `inspect`).
+/// The tree of a PDU (feature `tree`).
 impl S1APPDU<'_> {
     /// Converts this PDU to a tree: the name of its message, and its IEs in order.
     ///
@@ -512,26 +468,25 @@ impl S1APPDU<'_> {
     /// ```
     ///
     /// ```
-    /// use oxirush_s1ap::{inspect, s1ap::S1APPDU};
-    /// use oxirush_s1ap::tree;
+    /// use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
     ///
     /// // A UE CONTEXT RELEASE REQUEST
     /// let octets = hex::decode("0012401500000300000002002a000800020007000240020280").unwrap();
     /// let pdu = S1APPDU::decode(&octets)?;
     /// let tree = pdu.to_tree();
     /// assert_eq!(tree["message"], tree!("UEContextReleaseRequest"));
-    /// assert_eq!(inspect::select(&tree, "/s1ap/Cause/radioNetwork")?, [&tree!("user-inactivity")]);
+    /// assert_eq!(paths::select(&tree, "/s1ap/Cause/radioNetwork")?, [&tree!("user-inactivity")]);
     ///
     /// // Convert it back
     /// assert_eq!(S1APPDU::from_tree(&tree)?.encode()?, octets);
-    /// # Ok::<(), oxirush_s1ap::Error>(())
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     ///
     /// # IEs
     ///
     /// - An IE is an object with its name and its value. An unknown IE has its number
     ///   and its octets: `{"60000": {"octets": "c0ffee"}}`.
-    /// - [Values](crate::inspect#values) describes the forms of the values.
+    /// - [Values](crate::paths#values) describes the forms of the values.
     /// - An IE is `{"octets": "…"}` if its value does not decode, has additions of a
     ///   later version or is not in the canonical form. [`from_tree`](Self::from_tree)
     ///   then writes the same octets again.
@@ -543,14 +498,14 @@ impl S1APPDU<'_> {
     /// {"E-RABToBeReleasedList": [{"E-RABItem": {"e-RAB-ID": 5, "cause": {"nas": "normal-release"}}}]}
     /// ```
     ///
-    /// An IE nested deeper than 64 levels is octets.
+    /// IEs beyond 64 levels of nesting remain opaque.
     ///
     /// # Unusual messages
     ///
     /// An unknown procedure has its code, its direction and its criticality:
     ///
     /// ```json
-    /// {"procedure_code": 200, "direction": "InitiatingMessage", "ies": [...], "criticality": "ignore"}
+    /// {"procedure_code": 200, "direction": "InitiatingMessage", "ies": [], "criticality": "ignore"}
     /// ```
     ///
     /// A message without a list of IEs, such as the private message, has its octets:
@@ -559,8 +514,8 @@ impl S1APPDU<'_> {
     ///
     /// # Memory
     ///
-    /// Tree allocation depends on the number, types and nesting of the IEs.
-    /// Limit the received PDU size before converting it to a tree.
+    /// Bound the size of received PDUs before building trees. Many small IEs take far
+    /// more memory as a tree than as octets.
     pub fn to_tree(&self) -> Value {
         let (direction, code) = (self.direction(), self.procedure_code());
         let criticality = self.criticality().to_tree();
@@ -572,8 +527,7 @@ impl S1APPDU<'_> {
     /// The IEs are encoded in the order of the tree.
     ///
     /// ```
-    /// use oxirush_s1ap::s1ap::S1APPDU;
-    /// use oxirush_s1ap::tree;
+    /// use oxirush_s1ap::{s1ap::S1APPDU, tree};
     ///
     /// let request = tree!({"message": "UEContextReleaseRequest", "ies": [
     ///     {"MME-UE-S1AP-ID": 42},
@@ -582,7 +536,7 @@ impl S1APPDU<'_> {
     /// ]});
     /// let octets = S1APPDU::from_tree(&request)?.encode()?;
     /// assert_eq!(hex::encode(octets), "0012401500000300000002002a000800020007000240020280");
-    /// # Ok::<(), oxirush_s1ap::Error>(())
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     ///
     /// The specification gives the procedure code, the direction and the criticalities.
@@ -601,8 +555,8 @@ impl S1APPDU<'_> {
     ///
     /// # Errors
     ///
-    /// - `UnknownMessage`: no message has this name.
-    /// - `UnknownIe`: no IE has this name.
+    /// - `NoSuchMember`: no message or IE has this name, or a value has an unknown member.
+    /// - `MissingMember`: a value lacks a member that its type requires.
     /// - `Value`: the tree has another form, a value is not of its type, or a
     ///   criticality is missing.
     pub fn from_tree(tree: &Value) -> Result<S1APPDU<'static>, Error> {
@@ -616,22 +570,23 @@ impl S1APPDU<'_> {
             value,
         ))
     }
+
     /// Returns the values at `path` in the [tree](Self::to_tree) of this PDU.
     ///
     /// The result is empty if the message does not decode.
     ///
-    /// Only the IE that `path` names is decoded, so this is faster than [`select`] in
-    /// the whole tree. If `path` has a position or `*` in place of the name, every IE is
-    /// decoded.
+    /// Naming an IE lets the decoder skip unrelated IE values. A wildcard or
+    /// position at the IE level requires decoding the entire list. Each call
+    /// returns owned values. For several paths, use [`select`] on one tree.
     ///
     /// # Errors
     ///
-    /// Those of [`select`].
+    /// Returns the same errors as [`select`].
     ///
     /// # Examples
     ///
     /// ```
-    /// use oxirush_s1ap::{inspect, s1ap::S1APPDU, tree};
+    /// use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
     ///
     /// // A UE CONTEXT RELEASE REQUEST
     /// let octets = hex::decode("0012401500000300000002002a000800020007000240020280").unwrap();
@@ -641,8 +596,8 @@ impl S1APPDU<'_> {
     ///
     /// pdu.set_at(&cause, tree!("unspecified"))?;
     /// assert_eq!(pdu.select_at(&cause)?, [tree!("unspecified")]);
-    /// assert_eq!(inspect::select(&pdu.to_tree(), "/s1ap/MME-UE-S1AP-ID")?, [&tree!(42)]);
-    /// # Ok::<(), oxirush_s1ap::Error>(())
+    /// assert_eq!(paths::select(&pdu.to_tree(), "/s1ap/MME-UE-S1AP-ID")?, [&tree!(42)]);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn select_at(&self, path: &crate::tree::Path) -> Result<Vec<Value>, Error> {
         let (direction, code) = (self.direction(), self.procedure_code());
@@ -661,15 +616,21 @@ impl S1APPDU<'_> {
 
     /// Sets the value at `path` in the [tree](Self::to_tree) of this PDU.
     ///
-    /// Only the IE that `path` names is encoded again. The other IEs keep their octets.
-    /// [`set`] describes the values.
+    /// A named IE can be edited without decoding unrelated values. The other
+    /// IEs keep their value octets, order and criticality. See [`set`] for the
+    /// accepted values.
     ///
     /// # Errors
     ///
-    /// Those of [`set`] and [`from_tree`](Self::from_tree). The PDU is then unchanged.
-    pub fn set_at(&mut self, path: &crate::tree::Path, value: Value) -> Result<(), Error> {
+    /// Returns the same errors as [`set`] and [`from_tree`](Self::from_tree).
+    /// On error the PDU remains unchanged.
+    pub fn set_at(
+        &mut self,
+        path: &crate::tree::Path,
+        value: impl Into<Value>,
+    ) -> Result<(), Error> {
         let mut tree = self.tree_for(path);
-        shared::set(&TABLES, &mut tree, path, value)?;
+        shared::set(&TABLES, &mut tree, path, value.into())?;
         *self = S1APPDU::from_tree(&tree)?;
         Ok(())
     }

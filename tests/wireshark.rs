@@ -17,18 +17,18 @@
 
 //! Compares the fields of the S1AP corpus with TShark 4.6.4.
 //!
-//! Run `cargo test --features inspect --test wireshark -- --ignored --nocapture`.
+//! Run `cargo test --features tree --test wireshark -- --ignored --nocapture`.
 //! Set `S1AP_WIRESHARK_CORPUS` to compare another TSV file and
 //! `S1AP_WIRESHARK_OUTPUT` to keep the report in a directory of your choice.
 
-#![cfg(feature = "inspect")]
+#![cfg(feature = "tree")]
 
 use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use oxirush_s1ap::inspect;
+use oxirush_s1ap::paths;
 use oxirush_s1ap::s1ap::S1APPDU;
 use oxirush_utils::tree::Value as Tree;
 use serde_json::{Value, json};
@@ -68,7 +68,7 @@ fn containers(tree: &mut Tree) {
                 continue;
             }
             let mut opened = tree.clone();
-            if inspect::open(&mut opened, &format!("/s1ap/{index}/{carried}")).is_err() {
+            if paths::open(&mut opened, &format!("/s1ap/{index}/{carried}")).is_err() {
                 continue;
             }
             // Octets that do not decode as the type keep their place in the tree

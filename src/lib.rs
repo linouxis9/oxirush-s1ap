@@ -74,7 +74,7 @@
 //! | Decode the octets of a handover container | [`decode`] and [`encode`] |
 //! | Find deviations and choose a protocol cause | [`S1APPDU::check`](s1ap::S1APPDU::check) and [`answer`] |
 //! | Find encoding errors of a peer | [`S1APPDU::check`](s1ap::S1APPDU::check), and [`aper::decode_with_faults`] for the octets around the message |
-//! | Print or edit a message as JSON (feature `inspect`) | [`S1APPDU::to_tree`](s1ap::S1APPDU::to_tree) and [`inspect`] |
+//! | Print or edit a message as JSON (feature `tree`) | [`S1APPDU::to_tree`](s1ap::S1APPDU::to_tree) and [`paths`] |
 //!
 //! # Errors
 //!
@@ -204,19 +204,19 @@
 //!
 //! Use [`aper`] for the aligned PER codec, [`identity`] for 3GPP identities and
 //! [oxirush-nas](https://docs.rs/oxirush-nas) to decode a NAS-PDU.
-// The links to the items of the feature `inspect` are checked in a build with this feature.
-#![cfg_attr(not(feature = "inspect"), allow(rustdoc::broken_intra_doc_links))]
+// The links to the items of the feature `tree` are checked in a build with this feature.
+#![cfg_attr(not(feature = "tree"), allow(rustdoc::broken_intra_doc_links))]
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
 extern crate alloc;
 
 pub mod helpers;
-#[cfg(feature = "inspect")]
-pub mod inspect;
-#[cfg(feature = "inspect")]
-mod inspect_registry;
 pub mod macros;
+#[cfg(feature = "tree")]
+pub mod paths;
+#[cfg(feature = "tree")]
+mod tree_registry;
 // The bindings are formatted where they are generated, by the rustfmt of the toolchain
 // that the generator runs with: a later one breaks some of their long lines otherwise.
 /// The types of TS 36.413, generated from its ASN.1 modules.
@@ -259,7 +259,7 @@ pub use oxirush_utils::identity;
 /// [`tree::Value`] is a JSON value that keeps the order of its members. The macro
 /// [`tree!`] writes one, as `serde_json::json!` does.
 ///
-/// To read and edit the tree of a PDU, use [`inspect`]. The functions of this module take
+/// To read and edit the tree of a PDU, use [`paths`]. The functions of this module take
 /// plain paths, such as `/ies/0`.
 ///
 /// With the matching `oxirush-aper` 0.5 checkout, reuse a parsed S1AP
@@ -267,7 +267,7 @@ pub use oxirush_utils::identity;
 /// writes the same message tree as [`s1ap::S1APPDU::to_tree`].
 ///
 /// ```
-/// use oxirush_s1ap::{inspect, s1ap::S1APPDU, tree};
+/// use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
 ///
 /// let mut message = tree!({"message": "UEContextReleaseRequest", "ies": [
 ///     {"MME-UE-S1AP-ID": 42},
@@ -275,20 +275,20 @@ pub use oxirush_utils::identity;
 ///     {"Cause": {"radioNetwork": "user-inactivity"}},
 /// ]});
 /// let enb_id = tree::Path::new("/s1ap/eNB-UE-S1AP-ID")?;
-/// inspect::set(&mut message, &enb_id, tree!(9))?;
-/// assert_eq!(inspect::select(&message, &enb_id)?, [&tree!(9)]);
+/// paths::set(&mut message, &enb_id, tree!(9))?;
+/// assert_eq!(paths::select(&message, &enb_id)?, [&tree!(9)]);
 /// let pdu: S1APPDU<'static> = tree::from_value(&message)?;
 /// assert_eq!(pdu.to_tree(), message);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
-#[cfg(feature = "inspect")]
+#[cfg(feature = "tree")]
 pub use oxirush_utils::tree;
 
 pub use oxirush_aper::check::answer;
 pub use oxirush_aper::protocol::{Ie, Message};
 pub use oxirush_aper::{
     AsnType, BitString, Bits, Criticality, Decode, Direction, Encode, Error, ErrorKind, Fault,
-    Faults, ObjectSet, Octets, Presence, decode, encode,
+    Faults, ObjectSet, Octets, OwnedOctets, Presence, decode, encode,
 };
 /// A difference between a PDU and its specification. `check()` of a PDU returns a list of
 /// them.
@@ -313,6 +313,6 @@ pub use registry::ie;
 pub use s1ap::S1apPduKind;
 
 /// Compiles and runs the examples of the README.
-#[cfg(all(doctest, feature = "inspect"))]
+#[cfg(all(doctest, feature = "tree"))]
 #[doc = include_str!("../README.md")]
 struct Readme;

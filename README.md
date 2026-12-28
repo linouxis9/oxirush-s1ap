@@ -50,15 +50,15 @@ Version 0.7 is unreleased. The examples below use the Git version and Rust 1.88 
 
 ```toml
 [dependencies]
-oxirush-s1ap = { git = "https://github.com/linouxis9/oxirush-s1ap", features = ["inspect"] }
+oxirush-s1ap = { git = "https://github.com/linouxis9/oxirush-s1ap", features = ["tree"] }
 hex = "0.4" # for the examples of this page
 ```
 
-No features are enabled by default. Enable `inspect` to read and edit JSON trees.
-Use `oxirush_s1ap::aper`, `oxirush_s1ap::identity` and, with `inspect`,
+No features are enabled by default. Enable `tree` to read and edit JSON trees.
+Use `oxirush_s1ap::aper`, `oxirush_s1ap::identity` and, with `tree`,
 `oxirush_s1ap::tree` for the versions that this crate uses.
 
-Parsed paths in `inspect` and the `tree::Tree` implementation require the matching
+Parsed paths in `tree` and the `tree::Tree` implementation require the matching
 `oxirush-aper` 0.5 checkout. If you depend directly on a shared Git crate, copy
 both its URL and revision from [`Cargo.toml`](Cargo.toml) so Cargo uses one copy
 of its types.
@@ -74,7 +74,7 @@ of its types.
 | Change an IE | `pdu.put_ie::<ie::Cause>(value)` |
 | Find deviations and select a protocol cause | `pdu.check()` and `answer()` |
 | Check the outer encoding, including trailing octets | `aper::decode_with_faults::<S1APPDU>` |
-| Read or edit a JSON tree | `pdu.to_tree()` and [`inspect`] |
+| Read or edit a JSON tree | `pdu.to_tree()` and [`paths`] |
 
 ## Answer an eNB, from S1 SETUP to INITIAL CONTEXT SETUP
 
@@ -403,7 +403,7 @@ peer sent an invalid message.
 
 ## Edit a PDU as JSON
 
-With the `inspect` feature, [`inspect`] reads and edits a PDU as a JSON tree.
+With the `tree` feature, [`paths`] reads and edits a PDU as a JSON tree.
 A path starts with `/s1ap` followed by the IE name. Pass a string or parse
 a `tree::Path` once for repeated reads and edits. The `tree::Tree` implementation
 of `S1APPDU` uses the same message tree as `S1APPDU::to_tree`.
@@ -411,7 +411,7 @@ of `S1APPDU` uses the same message tree as `S1APPDU::to_tree`.
 A tree can contain key material and complete NAS messages. Keep it out of logs.
 
 ```rust
-use oxirush_s1ap::{inspect, s1ap::S1APPDU, tree};
+use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // A UE CONTEXT RELEASE REQUEST, as a tree
@@ -424,7 +424,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ]}));
 
     // Each value with the path that selects it
-    let paths: Vec<String> = inspect::paths(&tree)
+    let paths: Vec<String> = paths::paths(&tree)
         .iter()
         .map(|(path, value)| format!("{path} = {value}"))
         .collect();
@@ -436,9 +436,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Set a value, and pick another alternative of a CHOICE
     let enb_id = "/s1ap/eNB-UE-S1AP-ID";
-    inspect::set(&mut tree, enb_id, tree!(9))?;
-    assert_eq!(inspect::select(&tree, enb_id)?, [&tree!(9)]);
-    inspect::set(&mut tree, "/s1ap/Cause/nas", tree!("Normal Release"))?;
+    paths::set(&mut tree, enb_id, tree!(9))?;
+    assert_eq!(paths::select(&tree, enb_id)?, [&tree!(9)]);
+    paths::set(&mut tree, "/s1ap/Cause/nas", tree!("Normal Release"))?;
     let edited = tree!({"message": "UEContextReleaseRequest", "ies": [
         {"MME-UE-S1AP-ID": 42},
         {"eNB-UE-S1AP-ID": 9},
@@ -448,7 +448,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // A misspelt name is refused, and the tree stays as it was
     let before = tree.clone();
-    let misspelt = inspect::set(&mut tree, "/s1ap/Cause/radioNetwrok", tree!("unspecified"));
+    let misspelt = paths::set(&mut tree, "/s1ap/Cause/radioNetwrok", tree!("unspecified"));
     let error = misspelt.unwrap_err();
     assert_eq!(
         error.to_string(),
@@ -462,10 +462,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 The tree is the crate's own JSON, with the names of the specification, and
 not the JSON Encoding Rules (ITU-T X.697).
-[The `inspect` module](https://docs.rs/oxirush-s1ap/latest/oxirush_s1ap/inspect/)
+[The `tree` module](https://docs.rs/oxirush-s1ap/latest/oxirush_s1ap/paths/)
 has the rules of the paths and more examples: adding and removing IEs,
 repeated IEs, list items, ENUMERATED names, handover containers, and
-`inspect::at`, which names the type at a path and what its tree takes.
+`paths::at`, which names the type at a path and what its tree takes.
 
 The three paging indexes are unsigned numbers in the message tree.
 The wire encoding uses the fixed widths in TS 36.413 §§9.2.3.10, 9.2.3.46 and 9.2.3.47.
@@ -485,7 +485,7 @@ purpose. A tree implements `Serialize` and `Deserialize`, so any format of
 serde writes it and reads it back.
 
 ```rust
-use oxirush_s1ap::{inspect, s1ap::S1APPDU, tree};
+use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let request = tree!({
@@ -514,7 +514,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
          eNB-UE-S1AP-ID 7",
     );
     let tree = pdu.to_tree();
-    let criticalities = inspect::select(&tree, "/s1ap/*/criticality")?;
+    let criticalities = paths::select(&tree, "/s1ap/*/criticality")?;
     assert_eq!(criticalities, [&tree!("ignore"), &tree!("reject")]);
     Ok(())
 }
@@ -526,7 +526,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 - A decoded PDU preserves opaque extension data. Rebuilding a typed value can discard
   additions unknown to the bindings.
 - RRC and most inter-system handover containers stay opaque. Call
-  `oxirush_ngap::inspect::register()` to open supported NG-RAN containers.
+  `oxirush_ngap::paths::register()` to open supported NG-RAN containers.
 - Bound incoming PDU sizes before allocating trees. Memory use depends on the IE types,
   lengths and nesting.
 
@@ -574,4 +574,4 @@ Use [oxirush-nas](https://github.com/linouxis9/oxirush-nas) to read the carried 
 Copyright 2025-2026 Valentin D'Emmanuele. Licensed under the Apache License,
 Version 2.0: see [LICENSE](LICENSE).
 
-[`inspect`]: https://docs.rs/oxirush-s1ap/latest/oxirush_s1ap/inspect/index.html
+[`paths`]: https://docs.rs/oxirush-s1ap/latest/oxirush_s1ap/paths/index.html

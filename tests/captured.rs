@@ -18,7 +18,7 @@
 //! The PDUs of `tests/fixtures/captured.tsv`, which another implementation sent:
 //! the MME of Open5GS, captured on the wire. Nothing of them was written or chosen
 //! with this crate. Each is read, and written back as the octets that its sender sent.
-//! With `inspect`, each is the same octets through its tree, in which every IE is read
+//! With `tree`, each is the same octets through its tree, in which every IE is read
 //! with its type, and has the name that tshark gives it.
 
 use std::collections::BTreeMap;
@@ -107,7 +107,7 @@ fn each_captured_pdu_is_read_and_written_as_the_octets_that_its_sender_sent() {
     assert_eq!(senders, [("Open5GS", 81)]);
 }
 
-#[cfg(feature = "inspect")]
+#[cfg(feature = "tree")]
 mod forms {
     use super::*;
     use oxirush_s1ap::S1ap;

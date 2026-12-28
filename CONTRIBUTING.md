@@ -23,7 +23,7 @@ Change the generator or the ASN.1 source to update them.
 |------|----------|
 | `src/s1ap.rs` | The types and their codecs |
 | `src/registry.rs` | The messages and the IEs, for the macros and `check` |
-| `src/inspect_registry.rs` | The types and their members, for the feature `inspect` |
+| `src/tree_registry.rs` | The types and their members, for the feature `tree` |
 | `rasn/src/bindings.rs` | The same types for rasn, for the benchmarks |
 | `fuzz/names.dict`, `fuzz/octets.dict` | The dictionaries of the fuzz targets |
 
@@ -36,7 +36,7 @@ curl -A "Mozilla/5.0" -O https://www.3gpp.org/ftp/Specs/archive/36_series/36.413
 python3 ../oxirush-aper/protocols/build/extract_asn1.py 36413-j20.zip
 sha256sum --check build/asn1.sha256
 CARGO="$(command -v cargo)" cargo run --locked --manifest-path build/Cargo.toml
-rustfmt --edition 2024 src/s1ap.rs src/registry.rs src/inspect_registry.rs \
+rustfmt --edition 2024 src/s1ap.rs src/registry.rs src/tree_registry.rs \
     rasn/src/bindings.rs
 python3 ../oxirush-aper/protocols/tests/extension_sets.py s1ap
 ```
@@ -53,7 +53,7 @@ The shared code and workflows live in oxirush-aper.
 
 | Directory of oxirush-aper | Contents |
 |------|----------------|
-| `src/protocol/`, `src/check.rs`, `src/inspect/` | The methods of a PDU, the macros, `check` and the JSON trees |
+| `src/protocol/`, `src/check.rs`, `src/paths/` | The methods of a PDU, the macros, `check` and the JSON trees |
 | `generator/` | The generator. `build/main.rs` here has the part for S1AP |
 | `protocols/build/`, `protocols/tests/` | The scripts for the ASN.1, the revisions, the package and the fixtures |
 | `protocols/fuzz/`, `protocols/benches/` | The fuzz targets and the benchmarks |
@@ -108,7 +108,7 @@ The ordinary tests check re-encoding. Run these independent checks separately.
 
   ```sh
   venv/bin/python ../oxirush-aper/protocols/tests/fixtures/generate.py --values values.jsonl
-  REFERENCE_VALUES=values.jsonl cargo test --features inspect --test vectors -- --ignored
+  REFERENCE_VALUES=values.jsonl cargo test --features tree --test vectors -- --ignored
   ```
 
 - Wireshark reads every fixture. This needs `tshark` and `text2pcap`:
@@ -123,7 +123,7 @@ Install TShark 4.6.4 and Python 3. Check out the oxirush-aper revision from `bui
 beside this repository. Then run the comparison explicitly.
 
 ```sh
-cargo test --features inspect --test wireshark -- --ignored --nocapture
+cargo test --features tree --test wireshark -- --ignored --nocapture
 ```
 
 The test compares `tests/wireshark/corpus.tsv` field by field. The test fails if no fields are compared
@@ -146,7 +146,7 @@ cargo +nightly fuzz run edit -- -max_total_time=60 -max_len=1024 -len_control=0 
 | `decode` | Any octets | A PDU encodes and decodes to the same PDU |
 | `exact` | Any octets | A PDU encodes to the same octets, unless `check` finds a fault of the encoding |
 | `json` | Any octets | The tree of a PDU gives the same PDU back, and every path selects its value |
-| `paths` | Any path and value | The functions of `inspect` return a value or an error |
+| `paths` | Any path and value | The functions of `paths` return a value or an error |
 | `edit` | Edits of a fixture | Only the edited IEs change |
 | `tree` | A tree with any IEs | Its PDU encodes and decodes to the same tree |
 | `transfer` | Any octets inside a fixture | The PDU encodes and decodes to the same tree |

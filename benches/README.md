@@ -114,11 +114,11 @@ last column is without debug information:
 | Build | Time | Peak memory | Peak memory, `CARGO_PROFILE_DEV_DEBUG=0` |
 |-------|------|-------------|------------------------------------------|
 | No feature | 10 s | 0.63 GiB | 0.56 GiB |
-| `inspect` | 20 s | 0.95 GiB | 0.80 GiB |
-| `inspect`, `--release` | 33 s | 0.89 GiB | the same |
+| `tree` | 20 s | 0.95 GiB | 0.80 GiB |
+| `tree`, `--release` | 33 s | 0.89 GiB | the same |
 
 ```sh
-python3 ../oxirush-aper/protocols/benches/build_cost.py +1.88.0 --features inspect
+python3 ../oxirush-aper/protocols/benches/build_cost.py +1.88.0 --features tree
 ```
 
 ## A very large message
@@ -132,7 +132,7 @@ that message.
 | `check` | 13.4 ms |
 | `to_tree` | 27 ms, with 9.4 MB of memory |
 | `from_tree` | 11.9 ms |
-| `inspect::paths` | 29 ms |
+| `paths::paths` | 29 ms |
 | An edit at a path | 0.011 ms |
 
 ```sh

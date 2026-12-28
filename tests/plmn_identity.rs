@@ -194,30 +194,30 @@ fn octets_that_are_no_plmn_identity_are_refused() {
     }
 }
 
-/// With the `inspect` feature such octets are shown as they are, in hexadecimal, and
+/// With the `tree` feature such octets are shown as they are, in hexadecimal, and
 /// are the same octets again: they are not shown as an MCC and an MNC that they are not.
-#[cfg(feature = "inspect")]
+#[cfg(feature = "tree")]
 #[test]
 fn octets_that_are_no_plmn_identity_are_shown_as_octets() {
-    use oxirush_s1ap::inspect;
+    use oxirush_s1ap::paths;
     use oxirush_s1ap::tree;
 
     for octets in ["abcdef", "02f8f9", "0ff839", "02f83f", "02a839"] {
         let wire = hex::decode(S1_SETUP.replacen("134001", octets, 1)).unwrap();
         let pdu = S1APPDU::decode(&wire).unwrap();
         let tree = pdu.to_tree();
-        let shown = inspect::select(&tree, "/s1ap/Global-ENB-ID/pLMNidentity").unwrap();
+        let shown = paths::select(&tree, "/s1ap/Global-ENB-ID/pLMNidentity").unwrap();
         assert_eq!(shown, [&tree!(octets)]);
         assert_eq!(S1APPDU::from_tree(&tree).unwrap().encode().unwrap(), wire);
     }
 }
 
-/// With the `inspect` feature a PLMN identity is written and shown as its MCC and its
+/// With the `tree` feature a PLMN identity is written and shown as its MCC and its
 /// MNC, `"310-410"`, in a tree: the same octets.
-#[cfg(feature = "inspect")]
+#[cfg(feature = "tree")]
 #[test]
 fn the_notation_of_a_plmn_identity_has_the_octets_of_the_clause() {
-    use oxirush_s1ap::inspect;
+    use oxirush_s1ap::paths;
     use oxirush_s1ap::tree;
 
     // Shown: the tree of the request names the networks that tshark reads.
@@ -233,7 +233,7 @@ fn the_notation_of_a_plmn_identity_has_the_octets_of_the_clause() {
     let mut edited = tree.clone();
     let of_the_enb = "/s1ap/Global-ENB-ID/pLMNidentity";
     assert_eq!(
-        inspect::select(&tree, of_the_enb).unwrap(),
+        paths::select(&tree, of_the_enb).unwrap(),
         [&tree!("310-410")]
     );
 
@@ -241,13 +241,13 @@ fn the_notation_of_a_plmn_identity_has_the_octets_of_the_clause() {
     // vectors, set through a path.
     assert_eq!(S1APPDU::from_tree(&tree).unwrap().encode().unwrap(), wire);
     for (mcc, mnc, octets) in IDENTITIES {
-        inspect::set(&mut edited, of_the_enb, tree!(format!("{mcc}-{mnc}"))).unwrap();
+        paths::set(&mut edited, of_the_enb, tree!(format!("{mcc}-{mnc}"))).unwrap();
         let written = S1APPDU::from_tree(&edited).unwrap();
         let request: S1SetupRequest = written.decode_value().unwrap();
         let enb: GlobalENBID = oxirush_s1ap::decode(&request.protocol_ies.0[0].value).unwrap();
         assert_eq!(&enb.plmn_identity.0.0[..], octets, "{mcc}-{mnc}");
         let shown = written.to_tree();
-        let shown = inspect::select(&shown, of_the_enb).unwrap();
+        let shown = paths::select(&shown, of_the_enb).unwrap();
         assert_eq!(shown, [&tree!(format!("{mcc}-{mnc}"))]);
     }
 }

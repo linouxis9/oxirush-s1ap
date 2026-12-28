@@ -1,4 +1,4 @@
-#![cfg(feature = "inspect")]
+#![cfg(feature = "tree")]
 //! The handover containers of NGAP in the messages of a handover from EPS to 5GS (TS
 //! 36.413 clauses 9.2.1.56 and 9.2.1.57, TS 23.502 clause 4.11.1.2.2): the source eNB
 //! sends the Source NG-RAN Node to Target NG-RAN Node Transparent Container of TS 38.413
@@ -9,8 +9,8 @@
 //! own HANDOVER REQUEST.
 
 use oxirush_ngap::ngap::NGAPPDU;
-use oxirush_s1ap::inspect::Value;
-use oxirush_s1ap::{inspect, s1ap::S1APPDU, tree};
+use oxirush_s1ap::paths::Value;
+use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
 
 const SOURCE: &str = "SourceNGRANNode-ToTargetNGRANNode-TransparentContainer";
 const TARGET: &str = "TargetNGRANNode-ToSourceNGRANNode-TransparentContainer";
@@ -51,7 +51,7 @@ fn octets(pdu: &S1APPDU<'_>, ie: &str) -> Value {
 
 #[test]
 fn the_handover_required_to_5gs_carries_the_container_of_the_source_node() {
-    oxirush_ngap::inspect::register();
+    oxirush_ngap::paths::register();
     let required = S1APPDU::from_tree(&tree!({"message": "HandoverRequired", "ies": [
         {"MME-UE-S1AP-ID": 42},
         {"eNB-UE-S1AP-ID": 7},
@@ -74,21 +74,21 @@ fn the_handover_required_to_5gs_carries_the_container_of_the_source_node() {
     let size = format!(
         "{path}/uEHistoryInformation/0/lastVisitedCellInformation/nGRANCell/cellType/cellSize"
     );
-    assert_eq!(inspect::check_path("HandoverRequired", &size), Ok(()));
-    let sizes = inspect::enumerated_at("HandoverRequired", &size).unwrap();
+    assert_eq!(paths::check_path("HandoverRequired", &size), Ok(()));
+    let sizes = paths::enumerated_at("HandoverRequired", &size).unwrap();
     assert_eq!(sizes, Some(&["verysmall", "small", "medium", "large"][..]));
     let mut tree = required.to_tree();
-    inspect::open(&mut tree, &size).unwrap();
-    assert_eq!(inspect::select(&tree, &size).unwrap(), [&tree!("medium")]);
+    paths::open(&mut tree, &size).unwrap();
+    assert_eq!(paths::select(&tree, &size).unwrap(), [&tree!("medium")]);
     let cell = format!("{path}/targetCell-ID/nR-CGI/nRCellIdentity");
-    assert_eq!(inspect::select(&tree, &cell).unwrap(), [&tree!(4660)]);
-    for (path, value) in inspect::paths(&tree) {
-        assert_eq!(inspect::select(&tree, &path).unwrap(), [&value], "{path}");
+    assert_eq!(paths::select(&tree, &cell).unwrap(), [&tree!(4660)]);
+    for (path, value) in paths::paths(&tree) {
+        assert_eq!(paths::select(&tree, &path).unwrap(), [&value], "{path}");
     }
     assert_eq!(S1APPDU::from_tree(&tree).unwrap(), required);
 
     // Edited by the type of NGAP
-    inspect::set(&mut tree, &size, tree!("verysmall")).unwrap();
+    paths::set(&mut tree, &size, tree!("verysmall")).unwrap();
     let edited = S1APPDU::from_tree(&tree).unwrap();
     let mut small = source();
     let visited = &mut small["uEHistoryInformation"][0]["lastVisitedCellInformation"];
@@ -100,13 +100,13 @@ fn the_handover_required_to_5gs_carries_the_container_of_the_source_node() {
         small,
     );
     assert_eq!(octets(&edited, container), expected);
-    inspect::set(&mut tree, &size, tree!("huge")).unwrap();
+    paths::set(&mut tree, &size, tree!("huge")).unwrap();
     assert!(S1APPDU::from_tree(&tree).is_err());
 }
 
 #[test]
 fn the_handover_command_to_5gs_carries_the_container_of_the_target_node() {
-    oxirush_ngap::inspect::register();
+    oxirush_ngap::paths::register();
     let target = tree!({"rRCContainer": "0a0b0c"});
     let command = S1APPDU::from_tree(&tree!({"message": "HandoverCommand", "ies": [
         {"MME-UE-S1AP-ID": 42},
@@ -127,9 +127,9 @@ fn the_handover_command_to_5gs_carries_the_container_of_the_target_node() {
 
     let rrc = format!("/s1ap/{container}/{TARGET}/rRCContainer");
     let mut tree = command.to_tree();
-    inspect::open(&mut tree, &rrc).unwrap();
-    assert_eq!(inspect::select(&tree, &rrc).unwrap(), [&tree!("0a0b0c")]);
-    inspect::set(&mut tree, &rrc, tree!("ff")).unwrap();
+    paths::open(&mut tree, &rrc).unwrap();
+    assert_eq!(paths::select(&tree, &rrc).unwrap(), [&tree!("0a0b0c")]);
+    paths::set(&mut tree, &rrc, tree!("ff")).unwrap();
     let edited = S1APPDU::from_tree(&tree).unwrap();
     assert_eq!(octets(&edited, container), tree!("0001ff"));
     // A container of E-UTRAN is still written by the name of its type

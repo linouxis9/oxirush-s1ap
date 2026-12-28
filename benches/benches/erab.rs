@@ -5,7 +5,7 @@ use std::net::Ipv4Addr;
 
 use benches::counting::{Counting, allocations};
 use criterion::{Criterion, criterion_group, criterion_main};
-use oxirush_s1ap::{Error, build_s1ap, ie, inspect, s1ap::*, tree};
+use oxirush_s1ap::{Error, build_s1ap, ie, paths, s1ap::*, tree};
 
 #[global_allocator]
 static ALLOCATOR: Counting = Counting;
@@ -96,7 +96,7 @@ fn lists(criterion: &mut Criterion) {
             });
             let edit = || {
                 let mut tree = black_box(&pdu).to_tree();
-                inspect::set(&mut tree, path, tree!(2)).unwrap();
+                paths::set(&mut tree, path, tree!(2)).unwrap();
                 S1APPDU::from_tree(&tree).unwrap()
             };
             let mut changed = pdu.clone();

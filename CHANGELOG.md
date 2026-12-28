@@ -26,20 +26,27 @@ oxirush-s1ap together.
   writes the IE for `Some(value)`.
 - Convert an IPv4 address, an IPv6 address or a pair into `TransportLayerAddress`.
   Read the addresses with `ip_addresses()`.
-- With `inspect`, `select_at()` and `set_at()` take a parsed `tree::Path`.
+- With the feature `tree`, `select_at()` and `set_at()` take a parsed `tree::Path`.
 - `S1apPduKind::initiating()` identifies the initiating message for an outcome.
 - `Error::is_of_later_version()` identifies an unknown addition to an extensible type.
 - Message documentation lists IE names and types.
 
 ### Breaking changes
 
-- The `inspect` tree reads and writes paging indexes as numbers. The ranges are
+- A tree reads and writes paging indexes as numbers. The ranges are
   0–1023 for `UEIdentityIndexValue`, 0–4095 for `NB-IoT-UEIdentityIndexValue`
   and 0–16383 for `extended-UEIdentityIndexValue`. Their APER bits are unchanged.
 - `build_s1ap!` and `Ie::field_of` require a defined IE. To send an unexpected one,
   specify a criticality with `IGNORE TimeToWait(value)` or `ie::TimeToWait::field(criticality, value)`.
 - `extract_s1ap_ies!` requires a defined IE. Use `pdu.ie::<T>()` to read another one.
-- `aper::Writer::bits()` and `index()` return a `Result`. Propagate errors with `?`.
+- The feature `inspect` is `tree`, and the module `inspect` is `paths`.
+  Write `features = ["tree"]` and `paths::select`.
+- The functions of trees and paths return `tree::Error`. `kind()` says what is
+  wrong, `at()` where, and `member()` the name.
+- `ErrorKind` has no `Path`, `Value`, `UnknownMessage` and `UnknownIe`.
+  Match on `tree::ErrorKind`.
+- `paths::set` and `insert` take any value that converts to a tree, such as a number. `set` with
+  `-` or the index after the last item adds to a list, as `insert` does.
 - `aper::Reader::finish()` takes `&mut self` and returns `()`. Check `rest()` first to reject
   trailing octets.
 - Use oxirush-utils 0.6 when depending on it directly.
@@ -47,13 +54,13 @@ oxirush-s1ap together.
   Name the item IE in the iterator type, as in `Items<'_, ie::E_RABToBeSetupItemCtxtSUReq>`.
 - Remove the lifetime and calls to `into_owned()` on `MDTConfiguration`, `MDTMode` and `SourceNodeID`.
 - Decoding accepts trailing octets. Use `check()` for a message or IE and
-  `aper::decode_with_faults` for the outer PDU.
+  `S1APPDU::decode_with_faults()` for the outer PDU.
 
 ### Changed
 
 - `to_tree()` omits an extension's criticality when it matches the ASN.1 assignment.
 - Run the Wireshark comparison explicitly with
-  `cargo test --features inspect --test wireshark -- --ignored`.
+  `cargo test --features tree --test wireshark -- --ignored`.
 
 ### Fixed
 
@@ -61,6 +68,9 @@ oxirush-s1ap together.
   An unknown extensible alternative produces `Deviation::OutsideRoot`.
 - `check()` validates assigned extension values, their order and the contents of CHOICE additions.
 - `from_tree()` can write opaque NGAP handover containers without registering NGAP.
+- An extension integer that does not fit in its `u64` or `i64` is a value of a later version.
+  `check()` reports `Deviation::OutsideRoot`, and the criticality of the IE decides.
+- `check()` reports a mandatory extension that is missing.
 - `helpers::eutran_cgi()` rejects an eNB ID with the wrong bit length.
 - The generator keeps the 256-cell aggressor list distinct from the 65,535-cell warning list.
 

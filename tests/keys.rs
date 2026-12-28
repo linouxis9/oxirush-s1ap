@@ -68,7 +68,7 @@ fn an_unexpected_key_stays_out_of_debug_output() -> Result<(), Error> {
     Ok(())
 }
 
-#[cfg(feature = "inspect")]
+#[cfg(feature = "tree")]
 #[test]
 fn an_invalid_hex_digit_never_quotes_the_key_prefix() {
     use oxirush_s1ap::tree;

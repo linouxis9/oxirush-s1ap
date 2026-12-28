@@ -1,4 +1,4 @@
-#![cfg(feature = "inspect")]
+#![cfg(feature = "tree")]
 //! The trees of the PDUs of S1AP: those of the fixtures and the paths of each of their
 //! values, the forms that are S1AP's, and its registry. TOY, the protocol of the tests of
 //! oxirush-aper, has the tests of what `to_tree`, `from_tree` and the paths do with the
@@ -6,7 +6,7 @@
 
 use oxirush_s1ap::tree;
 use oxirush_s1ap::tree::Value;
-use oxirush_s1ap::{S1ap, inspect, s1ap::*};
+use oxirush_s1ap::{S1ap, paths, s1ap::*};
 
 /// The name that ASN.1 gives the message of a PDU.
 fn name_of(pdu: &S1APPDU<'_>) -> Option<&'static str> {
@@ -31,7 +31,7 @@ fn fixtures() -> impl Iterator<Item = (&'static str, Vec<u8>)> {
 }
 
 /// The tree of the PDU that `tree` writes, which is written and decoded again.
-fn sent(tree: &Value) -> Result<Value, oxirush_s1ap::Error> {
+fn sent(tree: &Value) -> Result<Value, tree::Error> {
     Ok(S1APPDU::from_tree(tree)?.to_tree())
 }
 
@@ -43,7 +43,7 @@ fn octets_of(pdu: &S1APPDU<'_>) -> Vec<Vec<u8>> {
 
 /// The values at `path` in `tree`.
 fn select(tree: &Value, path: &str) -> Vec<Value> {
-    let selected = inspect::select(tree, path).unwrap();
+    let selected = paths::select(tree, path).unwrap();
     selected.into_iter().cloned().collect()
 }
 
@@ -85,17 +85,17 @@ fn the_tree_trait_and_parsed_paths_use_the_s1ap_message_tree() {
     assert!(value == pdu.to_tree());
     let list = "/s1ap/E-RABToBeSetupListCtxtSUReq";
     let items = Path::new(&format!("{list}/*")).unwrap();
-    let entries = inspect::select(&value, &items).unwrap();
+    let entries = paths::select(&value, &items).unwrap();
     let next = entries.len();
     let entry = entries[0].clone();
     let append = Path::new(&format!("{list}/-")).unwrap();
-    inspect::insert(&mut value, &append, entry).unwrap();
-    assert_eq!(inspect::select(&value, &items).unwrap().len(), next + 1);
+    paths::insert(&mut value, &append, entry).unwrap();
+    assert_eq!(paths::select(&value, &items).unwrap().len(), next + 1);
     let id = Path::new(&format!("{list}/{next}/e-RAB-ID")).unwrap();
-    inspect::set(&mut value, &id, tree!(8)).unwrap();
-    assert_eq!(inspect::select(&value, &id).unwrap(), [&tree!(8)]);
+    paths::set(&mut value, &id, tree!(8)).unwrap();
+    assert_eq!(paths::select(&value, &id).unwrap(), [&tree!(8)]);
     let last = Path::new(&format!("{list}/{next}")).unwrap();
-    inspect::remove(&mut value, &last).unwrap();
+    paths::remove(&mut value, &last).unwrap();
     let rebuilt: S1APPDU<'static> = tree::from_value(&value).unwrap();
     assert!(rebuilt.encode().unwrap() == wire);
     assert!(tree::from_value::<S1APPDU<'static>>(&tree!({"message":"UnknownS1Message"})).is_err());
@@ -126,7 +126,7 @@ fn the_three_paging_indexes_are_bounded_numbers_with_the_same_wire_bits() {
             let decoded = S1APPDU::decode(&wire).unwrap();
             let value = decoded.to_tree();
             assert_eq!(
-                inspect::select(&value, &path).unwrap(),
+                paths::select(&value, &path).unwrap(),
                 [&tree!(index)],
                 "{name}"
             );
@@ -238,7 +238,7 @@ fn an_edit_through_each_entry_reaches_every_entry_that_lacks_an_optional_member(
         tree!({"E-RABToBeSetupItemCtxtSUReq": (Value::Object(bearer.clone()))})
     };
     let bearers = Value::Array((0..7).map(bearer).collect());
-    inspect::set(&mut tree, list, bearers).unwrap();
+    paths::set(&mut tree, list, bearers).unwrap();
     let tree = sent(&tree).unwrap();
     for nas in [
         format!("{list}/*/nAS-PDU"),
@@ -248,19 +248,19 @@ fn an_edit_through_each_entry_reaches_every_entry_that_lacks_an_optional_member(
         assert_eq!(select(&tree, &nas), three, "{nas}");
 
         let mut set = tree.clone();
-        inspect::set(&mut set, &nas, tree!("0760ff")).unwrap();
+        paths::set(&mut set, &nas, tree!("0760ff")).unwrap();
         let set = sent(&set).unwrap();
         assert_eq!(select(&set, &nas), vec![tree!("0760ff"); 7], "{nas}");
         for at in 0..7 {
             let mut one = tree.clone();
             let path = format!("{list}/{at}/nAS-PDU");
-            inspect::set(&mut one, &path, tree!("0760ff")).unwrap();
+            paths::set(&mut one, &path, tree!("0760ff")).unwrap();
             let entry = format!("{list}/{at}");
             assert_eq!(select(&set, &entry), select(&one, &entry), "{path}");
         }
 
         let mut removed = tree.clone();
-        inspect::remove(&mut removed, &nas).unwrap();
+        paths::remove(&mut removed, &nas).unwrap();
         let removed = sent(&removed).unwrap();
         assert_eq!(select(&removed, &nas), Vec::<Value>::new(), "{nas}");
         let ids = format!("{list}/*/e-RAB-ID");
@@ -301,9 +301,9 @@ fn the_names_and_the_positions_of_a_tree_are_the_path_of_each_value() {
             for (path, value) in found {
                 let at = format!("{name} {path}");
                 assert_eq!(select(&tree, &path), std::slice::from_ref(&value), "{at}");
-                assert_eq!(inspect::check_path(name, &path), Ok(()), "{at}");
+                assert_eq!(paths::check_path(name, &path), Ok(()), "{at}");
                 let named = path.replacen(&format!("/{index}/"), "/", 1);
-                let selected = inspect::select(&tree, &named).expect(&at);
+                let selected = paths::select(&tree, &named).expect(&at);
                 assert!(selected.contains(&&value), "{at}");
                 values += 1;
             }
@@ -366,13 +366,13 @@ fn a_path_is_the_names_of_the_tree_and_value_after_an_ie_is_refused() {
     ] {
         let mut tree = S1APPDU::decode(&fixture(name)).unwrap().to_tree();
         let joined = format!("a path is the tree's names joined: write `{written}` at {path}");
-        let error = inspect::select(&tree, &path).unwrap_err();
-        assert_eq!(error.kind(), oxirush_s1ap::ErrorKind::Path, "{path}");
+        let error = paths::select(&tree, &path).unwrap_err();
+        assert_eq!(error.kind(), tree::ErrorKind::Path, "{path}");
         assert_eq!(error.to_string(), joined);
-        let checked = inspect::check_path(name, &path).map_err(|error| error.to_string());
+        let checked = paths::check_path(name, &path).map_err(|error| error.to_string());
         assert_eq!(checked, Err(joined.clone()));
         let before = tree.clone();
-        let set = inspect::set(&mut tree, &path, tree!(1)).map_err(|error| error.to_string());
+        let set = paths::set(&mut tree, &path, tree!(1)).map_err(|error| error.to_string());
         assert_eq!(set, Err(joined));
         assert_eq!(tree, before);
         assert_eq!(select(&tree, &written), [value], "{written}");
@@ -396,9 +396,9 @@ fn well_known_values_are_shown_and_taken_as_they_are_usually_written() {
     assert_eq!(S1APPDU::from_tree(&tree).unwrap().encode().unwrap(), wire);
     // Edited as they are shown, a number in hexadecimal too.
     let before = S1APPDU::decode(&wire).unwrap();
-    inspect::set(&mut tree, &format!("{area}/tAC"), tree!("0x7")).unwrap();
+    paths::set(&mut tree, &format!("{area}/tAC"), tree!("0x7")).unwrap();
     let networks = tree!(["001-01", "310-410"]);
-    inspect::set(
+    paths::set(
         &mut tree,
         &format!("{area}/broadcastPLMNs"),
         networks.clone(),
@@ -531,10 +531,10 @@ fn a_tunnel_endpoint_and_the_identities_of_a_ue_are_readable() {
 fn every_path_of_every_message_selects_its_value_and_is_one_that_its_message_can_have() {
     for (name, wire) in fixtures() {
         let tree = S1APPDU::decode(&wire).unwrap().to_tree();
-        for (path, value) in inspect::paths(&tree) {
+        for (path, value) in paths::paths(&tree) {
             assert!(!path.contains("protocolIEs"), "{name} {path}");
             assert_eq!(select(&tree, &path), [value], "{name} {path}");
-            let checked = inspect::check_path(name, &path);
+            let checked = paths::check_path(name, &path);
             assert!(checked.is_ok(), "{name} {path}: {checked:?}");
         }
     }
@@ -679,7 +679,7 @@ fn the_identifiers_of_the_registry_are_the_constants_of_the_bindings() {
 /// Without registered NGAP tables, the container still round-trips as raw bytes.
 #[test]
 fn the_octets_of_an_unregistered_container_are_written_as_they_are() {
-    use oxirush_aper::{inspect::message_in_one_pass, protocol::Pdu};
+    use oxirush_aper::{paths::message_in_one_pass, protocol::Pdu};
 
     let ie = "Source-ToTarget-TransparentContainer";
     let name = "SourceNGRANNode-ToTargetNGRANNode-TransparentContainer";
@@ -691,7 +691,7 @@ fn the_octets_of_an_unregistered_container_are_written_as_they_are() {
     .unwrap();
     let mut tree = pdu.to_tree();
     let path = tree::Path::new(&format!("/s1ap/{ie}/{name}")).unwrap();
-    inspect::open(&mut tree, &path).unwrap();
+    paths::open(&mut tree, &path).unwrap();
     assert_eq!(tree["ies"][0][ie][name], oxirush_s1ap::tree!("0102"));
     // The two forms of the octets. The message is written in one pass, and a debug build
     // compares it with what the view of the tree writes.
@@ -700,7 +700,7 @@ fn the_octets_of_an_unregistered_container_are_written_as_they_are() {
         oxirush_s1ap::tree!({"octets": "0102"}),
     ] {
         tree["ies"][0][ie][name] = octets;
-        let message = message_in_one_pass(inspect::__tables(), &tree);
+        let message = message_in_one_pass(paths::__tables(), &tree);
         assert_eq!(
             message.as_deref(),
             Some(Pdu::value(&pdu).as_ref()),
@@ -721,10 +721,10 @@ fn a_container_of_the_other_protocol_says_the_call_that_registers_its_tables() {
         {"Source-ToTarget-TransparentContainer": {"SourceNGRANNode-ToTargetNGRANNode-TransparentContainer": {}}},
     ]});
     let error = S1APPDU::from_tree(&tree).unwrap_err().to_string();
-    let call = "SourceNGRANNode-ToTargetNGRANNode-TransparentContainer is a type of NGAP: call oxirush_ngap::inspect::register()";
+    let call = "SourceNGRANNode-ToTargetNGRANNode-TransparentContainer is a type of NGAP: call oxirush_ngap::paths::register()";
     assert!(error.contains(call), "{error}");
     let path = "/s1ap/Source-ToTarget-TransparentContainer/SourceNGRANNode-ToTargetNGRANNode-TransparentContainer/rRC";
-    let error = inspect::check_path("HandoverRequired", path)
+    let error = paths::check_path("HandoverRequired", path)
         .unwrap_err()
         .to_string();
     assert!(error.contains(call), "{error}");
@@ -739,7 +739,7 @@ fn select_at_and_set_at_read_and_write_what_the_tree_of_the_pdu_does() {
     for (name, wire) in fixtures() {
         let pdu = S1APPDU::decode(&wire).unwrap();
         let tree = pdu.to_tree();
-        let listed = inspect::paths(&tree);
+        let listed = paths::paths(&tree);
         let mut texts: Vec<String> = listed.iter().map(|(path, _)| path.clone()).collect();
         // Each IE of the message, by its name, and what is not there or refused.
         let ies = (tree["ies"].as_array().into_iter().flatten()).filter_map(|ie| {
@@ -771,7 +771,7 @@ fn select_at_and_set_at_read_and_write_what_the_tree_of_the_pdu_does() {
         );
         for text in &texts {
             let path = tree::Path::new(text).unwrap();
-            let whole = inspect::select(&tree, text)
+            let whole = paths::select(&tree, text)
                 .map(|values| values.into_iter().cloned().collect::<Vec<_>>());
             let (at, whole) = (format!("{:?}", pdu.select_at(&path)), format!("{whole:?}"));
             assert_eq!(at, whole, "{name} {text}");
@@ -781,11 +781,13 @@ fn select_at_and_set_at_read_and_write_what_the_tree_of_the_pdu_does() {
         for (text, value) in listed {
             let path = tree::Path::new(&text).unwrap();
             let mut edited = tree.clone();
-            let by_tree = inspect::set(&mut edited, &text, value.clone())
+            let by_tree = paths::set(&mut edited, &text, value.clone())
                 .and_then(|()| S1APPDU::from_tree(&edited))
-                .and_then(|pdu| pdu.encode());
+                .map(|pdu| pdu.encode().unwrap());
             let mut by_path = pdu.clone();
-            let by_set_at = by_path.set_at(&path, value).and_then(|()| by_path.encode());
+            let by_set_at = by_path
+                .set_at(&path, value)
+                .map(|()| by_path.encode().unwrap());
             assert_eq!(by_set_at.is_ok(), by_tree.is_ok(), "{name} {text}");
             if let (Ok(by_set_at), Ok(by_tree)) = (by_set_at, by_tree) {
                 assert_eq!(by_set_at, by_tree, "{name} {text}");

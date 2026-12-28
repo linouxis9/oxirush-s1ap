@@ -15,16 +15,16 @@
    limitations under the License.
 */
 
-//! The tables that the generator writes for S1AP: its registry, and with `inspect` the
+//! The tables that the generator writes for S1AP: its registry, and with `tree` the
 //! tables of the trees and of the paths, as oxirush-aper checks those of each protocol.
 
 oxirush_aper::__registry_tests!(oxirush_s1ap::S1ap);
 
-#[cfg(feature = "inspect")]
-mod inspect {
-    oxirush_aper::__inspect_tests!(oxirush_s1ap::inspect::__tables());
+#[cfg(feature = "tree")]
+mod trees {
+    oxirush_aper::__paths_tests!(oxirush_s1ap::paths::__tables());
     oxirush_aper::__generated_tests!(
         oxirush_s1ap::s1ap::S1APPDU<'_>,
-        oxirush_s1ap::inspect::__tables()
+        oxirush_s1ap::paths::__tables()
     );
 }
