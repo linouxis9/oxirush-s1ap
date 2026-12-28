@@ -96,7 +96,7 @@ required-features = ["sctp"]
 [patch.crates-io]
 oxirush-aper = { git = "https://github.com/linouxis9/oxirush-aper", rev = "ade4b50e44d87cff776539c41e2d27f76f80faf8" }
 oxirush-utils = { git = "https://github.com/linouxis9/oxirush-utils", rev = "fd9186bebf7611f2bd81d3b2073fab7081b23457" }
-oxirush-ngap = { git = "https://github.com/linouxis9/oxirush-ngap", rev = "35134a151d161bc70389f39a02d855e252ddb5d2" }
+oxirush-ngap = { git = "https://github.com/linouxis9/oxirush-ngap", rev = "94d1615c8000d171bae9ba2e86de065ec27c5959" }
 
 # A test build has no debug information, as in CI: with it, a test build of the crate
 # took a quarter more time and three times the disk. A panic still names its line.
