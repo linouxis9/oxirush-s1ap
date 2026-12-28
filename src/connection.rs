@@ -26,8 +26,8 @@
 //! # Examples
 //!
 //! ```no_run
-//! use oxirush_s1ap::connection::{Connection, Listener};
-//! use oxirush_s1ap::{build_s1ap, s1ap::*};
+//! use oxirush_s1ap::connection::{Connection, ConnectionError, Listener};
+//! use oxirush_s1ap::{S1apPduKind, build_s1ap, s1ap::*};
 //!
 //! // The eNB sends its setup request, and prints what the MME sends
 //! async fn enb(request: S1APPDU<'_>) -> Result<(), Box<dyn std::error::Error>> {
@@ -40,14 +40,29 @@
 //!     Ok(())
 //! }
 //!
-//! // The MME refuses each eNB
+//! // The MME gives each eNB to a task: an error of one eNB does not stop the others
 //! async fn mme() -> Result<(), Box<dyn std::error::Error>> {
 //!     let listener = Listener::bind("10.0.0.2:36412".parse()?)?;
 //!     loop {
-//!         let (enb, _address) = listener.accept().await?;
-//!         let refusal = build_s1ap!(S1SetupFailure, Cause(CauseMisc::unknown_PLMN))?;
-//!         enb.send(&refusal).await?;
+//!         let (enb, address) = listener.accept().await?;
+//!         tokio::spawn(async move {
+//!             if let Err(error) = refuse(enb).await {
+//!                 eprintln!("{address}: {error}");
+//!             }
+//!         });
 //!     }
+//! }
+//!
+//! // Refuses the setup of one eNB, and reads until the eNB leaves
+//! async fn refuse(enb: Connection) -> Result<(), ConnectionError> {
+//!     let mut octets = Vec::new();
+//!     while let Some(pdu) = enb.recv(&mut octets).await? {
+//!         if pdu.kind() == S1apPduKind::S1SetupRequest {
+//!             let refusal = build_s1ap!(S1SetupFailure, Cause(CauseMisc::unknown_PLMN))?;
+//!             enb.send(&refusal).await?;
+//!         }
+//!     }
+//!     Ok(())
 //! }
 //! ```
 
