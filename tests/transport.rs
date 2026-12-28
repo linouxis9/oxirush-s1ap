@@ -21,9 +21,10 @@ use oxirush_s1ap::{
     Criticality, Direction, ErrorKind, PORT, PPID, S1ap, Sender, UeIds, build_s1ap, s1ap::*,
 };
 
-/// The messages of the procedures that TS 36.413 clause 8 gives non-UE-associated signalling,
-/// by the clause of each. The clause names no signalling for Paging and the private message,
-/// which have no UE identifier.
+/// The messages of the procedures that do not use UE-associated signalling, by the clause of
+/// TS 36.413 of each. Clause 8 names no signalling for Retrieve UE Information, UE Information
+/// Transfer, Paging, eNB Configuration Update, MME Configuration Update and the private
+/// message, which have no UE identifier.
 const NOT_OF_A_UE: &[(&str, &str)] = &[
     ("8.3.10", "RetrieveUEInformation"),
     ("8.3.11", "UEInformationTransfer"),
