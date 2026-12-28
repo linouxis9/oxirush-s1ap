@@ -22,6 +22,7 @@ use std::io;
 use std::net::SocketAddr;
 use std::os::fd::AsRawFd;
 use std::sync::Arc;
+use std::time::Duration;
 
 use oxirush_s1ap::connection::sctp::{
     self, ConnectedSocket, InitParams, NotificationOrData, ReceivedData, SendOptions, Socket,
@@ -65,7 +66,8 @@ async fn enb_and_socket() -> (Connection, ConnectedSocket) {
 }
 
 async fn message(socket: &ConnectedSocket) -> ReceivedData {
-    match socket.recv().await.unwrap() {
+    let received = tokio::time::timeout(Duration::from_secs(5), socket.recv()).await;
+    match received.expect("no message in 5 s").unwrap() {
         Some(NotificationOrData::Data(message)) => message,
         other => panic!("expected a message, found {other:?}"),
     }
@@ -219,7 +221,7 @@ async fn an_association_that_ended_before_accept_still_gives_its_messages() {
     let enb = Connection::connect(listener.socket().local_addr().unwrap());
     let enb = enb.await.unwrap();
     enb.send(&setup()).await.unwrap();
-    let closed = enb.into_socket().close(std::time::Duration::from_secs(5));
+    let closed = enb.into_socket().close(Duration::from_secs(5));
     closed.await.unwrap();
 
     let (mme, _) = listener.accept().await.unwrap();
