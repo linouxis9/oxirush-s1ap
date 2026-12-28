@@ -114,8 +114,12 @@ impl S1APPDU<'_> {
     /// Returns the SCTP stream to send this PDU on (TS 36.412 §7).
     ///
     /// Stream 0 carries the signalling that is not UE-associated. A UE has one of the other
-    /// streams, always the same one. Pass the node that sends the PDU, because a node picks
-    /// the stream by the identifier that it assigned itself.
+    /// streams. Pass the node that sends the PDU, because a node picks the stream by the
+    /// identifier that it assigned itself. All PDUs with this identifier go on the same stream.
+    ///
+    /// A PDU without the identifier of its sender takes the stream of the other identifier,
+    /// which can differ from the stream of the UE. Put both identifiers in an ERROR INDICATION
+    /// for a UE, as TS 36.413 §8.7.2.2 requires.
     ///
     /// `outbound_streams` is the number of streams that the association has in the direction
     /// of the peer.
