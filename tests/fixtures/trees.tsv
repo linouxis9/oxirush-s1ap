@@ -80,7 +80,7 @@ captured/DownlinkNASTransport/captured-77	118	2bdadfd36aa4a866	a94f4b768073e3c6
 captured/InitialContextSetupRequest/captured-78	883	238369d2de47b520	0c2ca21075a8b41a
 captured/DownlinkNASTransport/captured-79	198	64c1bff58f45d417	24fc66302befceb0
 captured/UEContextReleaseCommand/captured-80	167	1add06f886f08f02	690a899f11ce1381
-fuzzed/review-of-the-release-candidate/crash-494e8ff6	1099	c5c12b6fc81b58ec	b9fd87fd2cfcbb8a
+fuzzed/unknown-procedure/crash-494e8ff6	1099	c5c12b6fc81b58ec	b9fd87fd2cfcbb8a
 fuzzed/fuzzing-of-0.4.0/crash-a1384d94	305	359bed003b2c6967	50dce58761c52aba
 fuzzed/nightly-fuzzing-of-0.4.0/crash-230286ee	100	76c3027f4abb8035	3a47d4017c818045
 later/S1SetupResponse/later-0	901	a358ed04aee230eb	1c4260a2ab6da6da
