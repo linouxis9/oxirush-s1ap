@@ -39,7 +39,7 @@
 //!     Cause(CauseRadioNetwork::user_inactivity),
 //! )?;
 //! let mut tree = pdu.to_tree();
-//! let id = tree::Path::new("/s1ap/eNB-UE-S1AP-ID").unwrap();
+//! let id = tree::Path::new("/s1ap/eNB-UE-S1AP-ID")?;
 //! assert_eq!(paths::select(&tree, &id)?, [&tree!(7)]);
 //! paths::set(&mut tree, &id, tree!(9))?;
 //! assert_eq!(paths::select(&tree, &id)?, [&tree!(9)]);
@@ -67,27 +67,28 @@
 //! ```
 //! use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
 //!
-//! let bytes = hex::decode("0012401500000300000002002a000800020007000240020280").unwrap();
-//! let mut tree = S1APPDU::decode(&bytes).unwrap().to_tree();
+//! let bytes = hex::decode("0012401500000300000002002a000800020007000240020280")?;
+//! let mut tree = S1APPDU::decode(&bytes)?.to_tree();
 //!
 //! // Add an IE at the end
 //! let name = tree!({"eNBname": "enb-1", "criticality": "ignore"});
-//! paths::insert(&mut tree, "/s1ap/-", name).unwrap();
+//! paths::insert(&mut tree, "/s1ap/-", name)?;
 //!
 //! // Add an unknown IE before another IE, by its number and its octets
 //! let unknown = tree!({"60000": {"octets": "c0ffee"}, "criticality": "ignore"});
-//! paths::insert(&mut tree, "/s1ap/Cause", unknown).unwrap();
+//! paths::insert(&mut tree, "/s1ap/Cause", unknown)?;
 //!
 //! // Remove an IE
-//! paths::remove(&mut tree, "/s1ap/MME-UE-S1AP-ID").unwrap();
+//! paths::remove(&mut tree, "/s1ap/MME-UE-S1AP-ID")?;
 //!
-//! let edited = S1APPDU::from_tree(&tree).unwrap().to_tree();
+//! let edited = S1APPDU::from_tree(&tree)?.to_tree();
 //! assert_eq!(edited["ies"], tree!([
 //!     {"eNB-UE-S1AP-ID": 7},
 //!     {"60000": {"octets": "c0ffee"}, "criticality": "ignore"},
 //!     {"Cause": {"radioNetwork": "user-inactivity"}},
 //!     {"eNBname": "enb-1", "criticality": "ignore"},
 //! ]));
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! ## Read a repeated IE
@@ -103,11 +104,11 @@
 //! ]});
 //!
 //! // The name selects both, in order
-//! let both = paths::select(&tree, "/s1ap/MME-UE-S1AP-ID").unwrap();
+//! let both = paths::select(&tree, "/s1ap/MME-UE-S1AP-ID")?;
 //! assert_eq!(both, [&tree!(1), &tree!(2)]);
 //!
 //! // A position selects one. Its name can follow
-//! paths::set(&mut tree, "/s1ap/2/MME-UE-S1AP-ID", tree!(3)).unwrap();
+//! paths::set(&mut tree, "/s1ap/2/MME-UE-S1AP-ID", tree!(3))?;
 //!
 //! // The name of another IE is an error
 //! let error = paths::select(&tree, "/s1ap/2/eNB-UE-S1AP-ID").unwrap_err();
@@ -116,6 +117,7 @@
 //! // `paths` uses positions for the repeated IE
 //! let listed: Vec<String> = paths::paths(&tree).into_iter().map(|(path, _)| path).collect();
 //! assert_eq!(listed, ["/s1ap/0", "/s1ap/eNB-UE-S1AP-ID", "/s1ap/2"]);
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! ## Edit a list
@@ -132,30 +134,30 @@
 //! ]});
 //!
 //! // Read one item by its position, then every item by its name
-//! let select = |tree, path| -> Vec<Value> {
-//!     let selected = paths::select(tree, path).unwrap();
-//!     selected.into_iter().cloned().collect()
+//! let select = |tree, path| -> Result<Vec<Value>, tree::Error> {
+//!     Ok(paths::select(tree, path)?.into_iter().cloned().collect())
 //! };
-//! assert_eq!(select(&tree, "/s1ap/E-RABToBeReleasedList/1/e-RAB-ID"), [tree!(6)]);
-//! assert_eq!(select(&tree, "/s1ap/E-RABToBeReleasedList/E-RABItem/e-RAB-ID"), [tree!(5), tree!(6)]);
+//! assert_eq!(select(&tree, "/s1ap/E-RABToBeReleasedList/1/e-RAB-ID")?, [tree!(6)]);
+//! assert_eq!(select(&tree, "/s1ap/E-RABToBeReleasedList/E-RABItem/e-RAB-ID")?, [tree!(5), tree!(6)]);
 //!
 //! // The name can follow the position
-//! assert_eq!(select(&tree, "/s1ap/E-RABToBeReleasedList/1/E-RABItem/e-RAB-ID"), [tree!(6)]);
+//! assert_eq!(select(&tree, "/s1ap/E-RABToBeReleasedList/1/E-RABItem/e-RAB-ID")?, [tree!(6)]);
 //!
 //! // Add an item at the end, and remove the first one
 //! let item = tree!({"E-RABItem": {"e-RAB-ID": 7, "cause": {"radioNetwork": "unspecified"}}});
-//! paths::insert(&mut tree, "/s1ap/E-RABToBeReleasedList/-", item).unwrap();
-//! paths::remove(&mut tree, "/s1ap/E-RABToBeReleasedList/0").unwrap();
+//! paths::insert(&mut tree, "/s1ap/E-RABToBeReleasedList/-", item)?;
+//! paths::remove(&mut tree, "/s1ap/E-RABToBeReleasedList/0")?;
 //!
 //! // Change the criticality of an item
 //! let path = "/s1ap/E-RABToBeReleasedList/0/criticality";
-//! paths::set(&mut tree, path, tree!("reject")).unwrap();
+//! paths::set(&mut tree, path, tree!("reject"))?;
 //!
-//! let edited = S1APPDU::from_tree(&tree).unwrap().to_tree();
+//! let edited = S1APPDU::from_tree(&tree)?.to_tree();
 //! assert_eq!(edited["ies"], tree!([{"E-RABToBeReleasedList": [
 //!     {"E-RABItem": {"e-RAB-ID": 6, "cause": {"nas": "normal-release"}}, "criticality": "reject"},
 //!     {"E-RABItem": {"e-RAB-ID": 7, "cause": {"radioNetwork": "unspecified"}}},
 //! ]}]));
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! ## Find the type at a path
@@ -203,8 +205,8 @@
 //! use oxirush_s1ap::paths;
 //!
 //! // The names that the value can have
-//! let names = paths::enumerated_at("UEContextReleaseRequest", "/s1ap/Cause/nas").unwrap();
-//! assert_eq!(names.unwrap(), [
+//! let names = paths::enumerated_at("UEContextReleaseRequest", "/s1ap/Cause/nas")?;
+//! assert_eq!(names.ok_or("not an ENUMERATED")?, [
 //!     "normal-release",
 //!     "authentication-failure",
 //!     "detach",
@@ -217,6 +219,7 @@
 //! // This value is a CHOICE
 //! let choice = paths::enumerated_at("UEContextReleaseRequest", "/s1ap/Cause");
 //! assert_eq!(choice, Ok(None));
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! ## Check a path
@@ -266,7 +269,7 @@
 //! ]});
 //!
 //! // The tree of the PDU shows its octets
-//! let mut tree = S1APPDU::from_tree(&required).unwrap().to_tree();
+//! let mut tree = S1APPDU::from_tree(&required)?.to_tree();
 //! assert_eq!(tree["ies"][2]["Source-ToTarget-TransparentContainer"], tree!("000201020002f83900012340200100"));
 //!
 //! // The path of a value in the container has the name of the type
@@ -275,13 +278,14 @@
 //!
 //! // The path is an error until `open` decodes the octets
 //! assert_eq!(paths::select(&tree, &cell).unwrap_err().kind(), tree::ErrorKind::OctetsOnly);
-//! paths::open(&mut tree, &cell).unwrap();
-//! assert_eq!(paths::select(&tree, &cell).unwrap(), [&tree!(4660)]);
+//! paths::open(&mut tree, &cell)?;
+//! assert_eq!(paths::select(&tree, &cell)?, [&tree!(4660)]);
 //!
 //! // Edit the container
-//! paths::set(&mut tree, &cell, tree!(7)).unwrap();
-//! let edited = S1APPDU::from_tree(&tree).unwrap().to_tree();
+//! paths::set(&mut tree, &cell, tree!(7))?;
+//! let edited = S1APPDU::from_tree(&tree)?.to_tree();
 //! assert_eq!(edited["ies"][2]["Source-ToTarget-TransparentContainer"], tree!("000201020002f83900000070200100"));
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! # Paths
@@ -471,7 +475,7 @@ impl S1APPDU<'_> {
     /// use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
     ///
     /// // A UE CONTEXT RELEASE REQUEST
-    /// let octets = hex::decode("0012401500000300000002002a000800020007000240020280").unwrap();
+    /// let octets = hex::decode("0012401500000300000002002a000800020007000240020280")?;
     /// let pdu = S1APPDU::decode(&octets)?;
     /// let tree = pdu.to_tree();
     /// assert_eq!(tree["message"], tree!("UEContextReleaseRequest"));
@@ -589,9 +593,9 @@ impl S1APPDU<'_> {
     /// use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
     ///
     /// // A UE CONTEXT RELEASE REQUEST
-    /// let octets = hex::decode("0012401500000300000002002a000800020007000240020280").unwrap();
+    /// let octets = hex::decode("0012401500000300000002002a000800020007000240020280")?;
     /// let mut pdu = S1APPDU::decode(&octets)?;
-    /// let cause = tree::Path::new("/s1ap/Cause/radioNetwork").unwrap();
+    /// let cause = tree::Path::new("/s1ap/Cause/radioNetwork")?;
     /// assert_eq!(pdu.select_at(&cause)?, [tree!("user-inactivity")]);
     ///
     /// pdu.set_at(&cause, tree!("unspecified"))?;

@@ -37,7 +37,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Build the same message with another cause, and encode it
     let pdu = build_s1ap!(UEContextReleaseRequest,
         MME_UE_S1AP_ID(42u32),
-        eNB_UE_S1AP_ID(7u32),
+        eNB_UE_S1AP_ID(7),
         Cause(CauseRadioNetwork::radio_connection_with_ue_lost),
     )?;
     let octets = "0012401500000300000002002a0008000200070002400202a0";
@@ -81,13 +81,16 @@ Take their types from there, so that Cargo uses one copy of them.
 | Read every IE, including unknown ones | `pdu.protocol_ies()` |
 | Read or build a list of bearers | `pdu.items::<ie::E_RABSetupListBearerSURes>()`, or `from_items()` of the list |
 | Decode a particular message | `pdu.decode_value::<InitialUEMessage>()` |
-| Build a message or change an IE | `build_s1ap!` or `pdu.put_ie::<ie::Cause>(value)` |
-| Create a PLMN, a tracking area or a cell identity | `helpers` |
+| Build a message | `build_s1ap!` |
+| Change an IE | `pdu.put_ie::<ie::Cause>(value)` |
+| Create a value with its mandatory fields | `new()` of its type, such as `TAI::new(network, 1)` |
+| Create the identity of a node or a cell | `helpers` |
+| Convert a PLMN, a TAI or an S-TMSI | `TAI::from(tai)`, with the types of `identity` |
 | Check a message and choose the cause to answer | `pdu.check()` and `answer()` |
 | Connect to an MME, or listen as one | `connection::Connection` and `connection::Listener`, with the feature `sctp` |
 | Send a PDU over an SCTP socket of your own | `PPID`, `PORT`, and `pdu.stream(Sender::Enb, streams)` for its stream |
 | Find the UE of a PDU | `pdu.ue_ids()` |
-| Decode or encode a handover container | `oxirush_s1ap::decode()` or `oxirush_s1ap::encode()` |
+| Decode or encode a handover container | `oxirush_s1ap::decode()` and `oxirush_s1ap::encode()` |
 | Read or edit a field by path | `pdu.select_at()` or `pdu.set_at()`, with the feature `tree` |
 
 ## Follow one UE from S1 setup to initial context setup
@@ -102,24 +105,21 @@ Use [oxirush-nas](https://github.com/linouxis9/oxirush-nas) to read the NAS mess
 
 ```rust
 use oxirush_s1ap::helpers::*;
-use oxirush_s1ap::{Bits, build_s1ap, ie, extract_s1ap_ies, s1ap::*};
+use oxirush_s1ap::identity::Plmn;
+use oxirush_s1ap::{build_s1ap, ie, extract_s1ap_ies, s1ap::*};
 use std::net::Ipv4Addr;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let network = plmn("208", "93")?;
+    let network = Plmn::new("208", "93")?;
 
     // The eNB: its identity, its name and the tracking area it serves
-    let enb_id = ENBID::macroENB_ID(Bits::new(0x12345, 20)?);
-    let enb = GlobalENBID { plmn_identity: network, enb_id: enb_id.clone(), ie_extensions: None };
-    let area = SupportedTAsItem {
-        tac: TAC([0, 1]),
-        broadcast_plmns: BPLMNs(vec![network]),
-        ie_extensions: None,
-    };
+    let enb = global_enb_id(network, 0x12345, 20)?;
+    let cell = eutran_cgi(network, &enb.enb_id, 1)?;
+    let area = SupportedTAsItem::new(1, vec![network.into()]);
     let request = build_s1ap!(S1SetupRequest,
         Global_ENB_ID(enb),
         eNBname("enb-1"),
-        SupportedTAs(SupportedTAs(vec![area])),
+        SupportedTAs(vec![area]),
         DefaultPagingDRX(PagingDRX::v128),
     )?;
 
@@ -132,16 +132,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     assert_eq!(received.to_string(), "S1SetupRequest (procedure 17, initiating message)");
     assert_eq!((name.as_deref(), areas.0.len()), (Some("enb-1"), 1));
-    let served = ServedGUMMEIsItem {
-        served_plmns: ServedPLMNs(vec![network]),
-        served_group_ids: ServedGroupIDs(vec![MMEGroupID([0, 1])]),
-        served_mmecs: ServedMMECs(vec![MMECode([1])]),
-        ie_extensions: None,
-    };
+    let served = ServedGUMMEIsItem::new(
+        vec![network.into()],
+        vec![MMEGroupID::from(1)],
+        vec![MMECode::from(1)],
+    );
     let response = build_s1ap!(S1SetupResponse,
         MMEname("mme-1"),
-        ServedGUMMEIs(ServedGUMMEIs(vec![served])),
-        RelativeMMECapacity(RelativeMMECapacity(255)),
+        ServedGUMMEIs(vec![served]),
+        RelativeMMECapacity(255),
     )?;
     assert_eq!(response.to_string(), "S1SetupResponse (procedure 17, successful outcome)");
 
@@ -150,8 +149,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let initial = build_s1ap!(InitialUEMessage,
         eNB_UE_S1AP_ID(7u32),
         NAS_PDU(attach),
-        TAI(tai(network, [0, 1])),
-        EUTRAN_CGI(eutran_cgi(network, &enb_id, 1)?),
+        TAI(TAI::new(network, 1)),
+        EUTRAN_CGI(cell),
         RRC_Establishment_Cause(RRCEstablishmentCause::mo_Signalling),
     )?;
 
@@ -177,7 +176,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "07520023553cbe9637a89d218ae64dae47bf3510aa689c648350b9b9a4a8043ac07aa7e0",
     )?;
     let downlink = build_s1ap!(DownlinkNASTransport,
-        MME_UE_S1AP_ID(1u32),
+        MME_UE_S1AP_ID(1),
         eNB_UE_S1AP_ID(enb_id),
         NAS_PDU(authentication),
     )?;
@@ -188,27 +187,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // After security mode completes, the MME sends the default bearer to the eNB.
-    let priority = AllocationAndRetentionPriority {
-        priority_level: PriorityLevel(8),
-        pre_emption_capability: PreEmptionCapability::shall_not_trigger_pre_emption,
-        pre_emption_vulnerability: PreEmptionVulnerability::not_pre_emptable,
-        ie_extensions: None,
-    };
+    let priority = AllocationAndRetentionPriority::new(
+        8,
+        PreEmptionCapability::shall_not_trigger_pre_emption,
+        PreEmptionVulnerability::not_pre_emptable,
+    );
+    let qos = ERABLevelQoSParameters::new(9, priority);
+    let address = Ipv4Addr::new(10, 0, 0, 1);
     let protected = hex::decode(
         "27c90952d500deb5e3760a28f0eb1367191ed6608ca313644c686023d0b4d64b645aa108a8134e4a",
     )?;
     let bearer = ERABToBeSetupItemCtxtSUReq {
-        e_rab_id: ERABID(5),
-        e_rab_level_qos_parameters: ERABLevelQoSParameters {
-            qci: QCI(9),
-            allocation_retention_priority: priority,
-            gbr_qos_information: None,
-            ie_extensions: None,
-        },
-        transport_layer_address: Ipv4Addr::new(10, 0, 0, 1).into(),
-        gtp_teid: GTPTEID([0, 0, 0, 1]),
-        nas_pdu: Some(NASPDU::from(protected.clone())),
-        ie_extensions: None,
+        nas_pdu: Some(protected.clone().into()),
+        ..ERABToBeSetupItemCtxtSUReq::new(ERABID(5), qos, address, GTPTEID::from(1))
     };
     let bearers = ERABToBeSetupListCtxtSUReq::from_items([bearer])?;
     let rates = UEAggregateMaximumBitrate {
@@ -217,12 +208,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ie_extensions: None,
     };
     let setup = build_s1ap!(InitialContextSetupRequest,
-        MME_UE_S1AP_ID(1u32),
+        MME_UE_S1AP_ID(1),
         eNB_UE_S1AP_ID(enb_id),
         uEaggregateMaximumBitrate(rates),
         E_RABToBeSetupListCtxtSUReq(bearers),
         UESecurityCapabilities(capabilities),
-        SecurityKey([0u8; 32]),
+        SecurityKey([0; 32]),
     )?;
 
     // The eNB reads the two 16-bit masks. S1AP omits EEA0 and EIA0.
@@ -234,12 +225,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert_eq!(radio.integrity_protection_algorithms.0.as_octets(), [0xc0, 0]);
 
     // The request sets up one bearer, E-RAB 5, with QoS class (QCI) 9.
-    let mut items = received.items::<ie::E_RABToBeSetupListCtxtSUReq>();
-    let bearer = items.next().ok_or("missing bearer")??;
-    assert!(items.next().is_none());
-    assert_eq!((bearer.e_rab_id.0, bearer.e_rab_level_qos_parameters.qci.0), (5, 9));
-    let nas = bearer.nas_pdu.ok_or("missing NAS-PDU")?;
-    assert_eq!(&nas.0[..], protected.as_slice());
+    for bearer in received.items::<ie::E_RABToBeSetupListCtxtSUReq>() {
+        let bearer = bearer?;
+        assert_eq!((bearer.e_rab_id.0, bearer.e_rab_level_qos_parameters.qci.0), (5, 9));
+        let nas = bearer.nas_pdu.ok_or("missing NAS-PDU")?;
+        assert_eq!(nas.0, protected);
+    }
     Ok(())
 }
 ```
@@ -384,26 +375,51 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 | `Pre-emptionCapability` (a type) | `PreEmptionCapability` |
 | `pLMNidentity` (a field) | `plmn_identity` |
 
-## Read each bearer in an E-RAB SETUP RESPONSE
+## Build and read an E-RAB SETUP RESPONSE
 
-An E-RAB carries the UE's traffic. Each list item is an IE with its own criticality.
-`items` returns the recognized items. An absent list gives no items.
+`new()` takes the mandatory fields of a struct. The optional fields are `None`. To set
+one, write `X { field: Some(value), ..X::new(mandatory) }`.
+
+- A number, octets, an address, a `Plmn` or an alternative of a CHOICE converts to the type
+  of its field, as in `TAI::new(network, 1)`. Another type of `identity`, such as
+  a TAI, needs `into()`.
+- Two arguments that take the same values, such as two numbers, need their types, as in
+  `ERABID(6)` and `GTPTEID::from(9)`. The compiler then finds two arguments in the wrong
+  order.
+- A struct with two mandatory fields of one type, such as two bit rates, has no `new()`.
+  Name its fields.
+
+An E-RAB carries the UE's traffic. Each item of a list is an IE with its own criticality.
+`from_items()` gives each item the one of the specification. `items()` returns the
+recognized items. An absent list gives no items.
 
 ```rust
-use oxirush_s1ap::{ie, s1ap::S1APPDU};
+use oxirush_s1ap::{build_s1ap, ie, s1ap::*};
+use std::net::Ipv4Addr;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Captured E-RAB SETUP RESPONSE from tests/wireshark/corpus.tsv.
-    let wire = hex::decode(
-        "20050022000003000040020007000840020006001c400f000027400a0c1fac18002e00000009",
+    // The eNB receives the downlink of E-RAB 6 at 172.24.0.46, TEID 9
+    let address = Ipv4Addr::new(172, 24, 0, 46);
+    let bearer = ERABSetupItemBearerSURes::new(ERABID(6), address, GTPTEID::from(9));
+    let response = build_s1ap!(ERABSetupResponse,
+        MME_UE_S1AP_ID(7),
+        eNB_UE_S1AP_ID(6),
+        E_RABSetupListBearerSURes(ERABSetupListBearerSURes::from_items([bearer])?),
     )?;
-    let pdu = S1APPDU::decode(&wire)?;
-    assert!(pdu.check()?.is_empty());
-    let mut items = pdu.items::<ie::E_RABSetupListBearerSURes>();
-    let bearer = items.next().ok_or("missing setup item")??;
-    assert_eq!(bearer.e_rab_id.0, 6);
-    assert_eq!(bearer.gtp_teid.0, [0, 0, 0, 9]);
-    assert!(items.next().is_none());
+    let octets = response.encode()?;
+    // The octets of an eNB, from tests/wireshark/corpus.tsv
+    assert_eq!(
+        hex::encode(&octets),
+        "20050022000003000040020007000840020006001c400f000027400a0c1fac18002e00000009",
+    );
+
+    let received = S1APPDU::decode(&octets)?;
+    assert!(received.check()?.is_empty());
+    for bearer in received.items::<ie::E_RABSetupListBearerSURes>() {
+        let bearer = bearer?;
+        assert_eq!((bearer.e_rab_id.0, u32::from(bearer.gtp_teid)), (6, 9));
+        assert_eq!(bearer.transport_layer_address.ip_addresses(), (Some(address), None));
+    }
     Ok(())
 }
 ```
@@ -599,6 +615,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
   sensitive. They can contain subscriber identities and keys.
 - The codec keeps no association, UE or procedure state.
 - `check()` does not enforce conditions that depend on the procedure or the UE state.
+- `check()` of a PDU does not look into handover containers. Decoding one is the check.
 - Typed values drop unknown SEQUENCE additions when they are encoded again. Change one IE
   with `put_ie()` or the tree to keep the others.
 - RRC containers stay opaque. `paths::open` decodes a handover container. Call

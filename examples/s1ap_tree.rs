@@ -20,7 +20,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The message by the name that ASN.1 gives it, then each value with the path that
     // selects it: `/s1ap` stands for the IEs of the message, and an IE goes by its name.
     let set = S1ap::object_set(pdu.direction(), pdu.procedure_code());
-    let name = set.expect("a message of the specification").name;
+    let name = set.ok_or("no message of the specification")?.name;
     println!("{name}");
     for (path, value) in paths::paths(&tree) {
         println!("{path} = {value}");

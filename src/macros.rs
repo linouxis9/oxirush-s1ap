@@ -176,12 +176,12 @@
 /// }
 ///
 /// // A UE CONTEXT RELEASE REQUEST, then the same message with a wrong Cause
-/// let good = hex::decode("0012401500000300000002002a000800020007000240020280").unwrap();
-/// let wrong = hex::decode("0012401500000300000002002a000800020007000240027280").unwrap();
+/// let good = hex::decode("0012401500000300000002002a000800020007000240020280")?;
+/// let wrong = hex::decode("0012401500000300000002002a000800020007000240027280")?;
 /// let inactive = Cause::radioNetwork(CauseRadioNetwork::user_inactivity);
 /// assert_eq!(cause(&S1APPDU::decode(&good)?)?, Some(inactive));
 /// assert_eq!(cause(&S1APPDU::decode(&wrong)?)?, None);
-/// # Ok::<(), oxirush_s1ap::Error>(())
+/// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 ///
 /// The following fragment demonstrates required and optional fields.

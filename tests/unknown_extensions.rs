@@ -1,4 +1,5 @@
 use oxirush_s1ap::aper::{AsnType, Decode, Error, Reader, decode, encode};
+use oxirush_s1ap::identity::Plmn;
 use oxirush_s1ap::s1ap::*;
 
 /// Unknown SEQUENCE additions must be consumed before the next TAI in
@@ -159,10 +160,7 @@ fn extended_tai(count: usize, fragmented_open_type: bool) -> Vec<u8> {
 #[test]
 fn unknown_additions_handle_small_large_and_fragmented_bitmaps() {
     let expected = FollowingTAI {
-        value: oxirush_s1ap::helpers::tai(
-            oxirush_s1ap::helpers::plmn("208", "93").unwrap(),
-            [0, 1],
-        ),
+        value: TAI::new(Plmn::new("208", "93").unwrap(), [0, 1]),
         following: 0x7c,
     };
     for count in [1, 64, 65, 128, 16384, 65536] {
@@ -201,8 +199,7 @@ fn root_fields_keep_the_original_sequence_layout() {
     // The extension bit and the bit of the member that may be absent, then the PLMN
     // identity, which is three octets and so starts an octet, and the TAC, two octets
     // that follow it where it ends.
-    let value =
-        oxirush_s1ap::helpers::tai(oxirush_s1ap::helpers::plmn("208", "93").unwrap(), [0, 1]);
+    let value = TAI::new(Plmn::new("208", "93").unwrap(), [0, 1]);
     let wire = encode(&value).unwrap();
     assert_eq!(wire, [0x00, 0x02, 0xf8, 0x39, 0x00, 0x01]);
     assert_eq!(decode::<TAI>(&wire).unwrap(), value);
@@ -214,7 +211,7 @@ fn root_fields_keep_the_original_sequence_layout() {
 fn optional_root_extension_container_is_preserved() {
     let wire = hex::decode("4002f83900010000fde840015a").unwrap();
     let value = TAI {
-        plmn_identity: oxirush_s1ap::helpers::plmn("208", "93").unwrap(),
+        plmn_identity: Plmn::new("208", "93").unwrap().into(),
         tac: TAC([0, 1]),
         ie_extensions: Some(ProtocolExtensionContainer(vec![ProtocolExtensionField {
             id: ProtocolExtensionID(65000),

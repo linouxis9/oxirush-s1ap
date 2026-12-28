@@ -36,6 +36,18 @@ oxirush-s1ap together.
   `is_ue_associated()` whether it uses UE-associated signalling.
 - `Error::is_of_later_version()` identifies an unknown addition to an extensible type.
 - Message documentation lists IE names and types.
+- `new()` of a struct takes its mandatory fields. Write `TAI::new(network, 1)` instead of a literal
+  with `ie_extensions: None`, and `X { field: Some(value), ..X::new(mandatory) }` to set an optional
+  field. Two arguments that take the same values, such as two numbers, need their types, as in
+  `ERABID(6)` and `GTPTEID::from(9)`. A struct with two mandatory fields of one type, or with
+  two plain numbers, has no `new()`.
+- `helpers::global_enb_id(plmn, id, length)` creates the identity of an eNB, and picks the kind of eNB ID by
+  its length. Write it instead of a `GlobalENBID` with `ENBID::macroENB_ID(Bits::new(id, 20)?)`.
+- `TAI`, `STMSI` and `GUMMEI` convert from `TaiEps`, `STmsiEps` and `GutiEps` of `identity`, and the
+  first two back. An IE of `build_s1ap!` takes these types too.
+- `GTPTEID` and `MTMSI` convert from and to `u32`, `TAC` and `MMEGroupID` from and to `u16`, and
+  `MMECode` from and to `u8`. Write `GTPTEID::from(1)` instead of `GTPTEID([0, 0, 0, 1])`, and
+  `u32::from(teid)` instead of `u32::from_be_bytes(teid.0)`.
 
 ### Breaking changes
 
@@ -49,6 +61,9 @@ oxirush-s1ap together.
   Write `pdu.ie::<T>()?` instead of `pdu.ie::<T>().ok_or(..)??`, and `pdu.opt_ie::<T>()?`
   instead of `pdu.ie::<T>().transpose()?`.
 - `extract_s1ap_ies!` requires a defined IE. Use `pdu.opt_ie::<T>()` to read another one.
+- `helpers` has no `plmn` and no `tai`. Write `Plmn::new("208", "93")?`, with the `Plmn` of `identity`,
+  instead of `plmn("208", "93")?`, and `TAI::new(network, 1)` instead of `tai(network, [0, 1])`. The
+  other helpers take a `Plmn` or a `PLMNidentity`.
 - The feature `inspect` is `tree`, and the module `inspect` is `paths`.
   Write `features = ["tree"]` and `paths::select`.
 - The functions of trees and paths return `tree::Error`. `kind()` says what is

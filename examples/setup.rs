@@ -7,8 +7,9 @@ use std::error::Error;
 use std::net::SocketAddr;
 
 use oxirush_s1ap::connection::{Connection, Listener};
-use oxirush_s1ap::helpers::{eutran_cgi, plmn, tai};
-use oxirush_s1ap::{Bits, S1apPduKind, build_s1ap, extract_s1ap_ies, s1ap::*};
+use oxirush_s1ap::helpers::{eutran_cgi, global_enb_id};
+use oxirush_s1ap::identity::Plmn;
+use oxirush_s1ap::{S1apPduKind, build_s1ap, extract_s1ap_ies, s1ap::*};
 
 /// An ATTACH REQUEST with the IMSI of a test subscriber, and the algorithms of the UE.
 const ATTACH_REQUEST: &[u8] = &[
@@ -40,7 +41,7 @@ async fn mme(listener: Listener) -> Result<(), Box<dyn Error>> {
                 extract_s1ap_ies!(pdu, InitialUEMessage, req enb_id: u32 = eNB_UE_S1AP_ID(id));
                 let answer = build_s1ap!(
                     DownlinkNASTransport,
-                    MME_UE_S1AP_ID(1u32),
+                    MME_UE_S1AP_ID(1),
                     eNB_UE_S1AP_ID(enb_id),
                     NAS_PDU(IDENTITY_REQUEST),
                 )?;
@@ -67,52 +68,41 @@ async fn enb(address: SocketAddr) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn setup_request() -> Result<S1APPDU<'static>, oxirush_s1ap::Error> {
-    let network = plmn("208", "93")?;
-    let area = SupportedTAsItem {
-        tac: TAC([0, 1]),
-        broadcast_plmns: BPLMNs(vec![network]),
-        ie_extensions: None,
-    };
-    build_s1ap!(
+fn setup_request() -> Result<S1APPDU<'static>, Box<dyn Error>> {
+    let network = Plmn::new("208", "93")?;
+    let area = SupportedTAsItem::new(1, vec![network.into()]);
+    Ok(build_s1ap!(
         S1SetupRequest,
-        Global_ENB_ID(GlobalENBID {
-            plmn_identity: network,
-            enb_id: enb_id()?,
-            ie_extensions: None,
-        }),
-        SupportedTAs(SupportedTAs(vec![area])),
+        Global_ENB_ID(global_enb_id(network, 0x12345, 20)?),
+        SupportedTAs(vec![area]),
         DefaultPagingDRX(PagingDRX::v128),
-    )
+    )?)
 }
 
-fn setup_response() -> Result<S1APPDU<'static>, oxirush_s1ap::Error> {
-    let served = ServedGUMMEIsItem {
-        served_plmns: ServedPLMNs(vec![plmn("208", "93")?]),
-        served_group_ids: ServedGroupIDs(vec![MMEGroupID([0, 1])]),
-        served_mmecs: ServedMMECs(vec![MMECode([1])]),
-        ie_extensions: None,
-    };
-    build_s1ap!(
+fn setup_response() -> Result<S1APPDU<'static>, Box<dyn Error>> {
+    let network = Plmn::new("208", "93")?;
+    let served = ServedGUMMEIsItem::new(
+        vec![network.into()],
+        vec![MMEGroupID::from(1)],
+        vec![MMECode::from(1)],
+    );
+    Ok(build_s1ap!(
         S1SetupResponse,
         MMEname("mme-1"),
-        ServedGUMMEIs(ServedGUMMEIs(vec![served])),
-        RelativeMMECapacity(RelativeMMECapacity(255)),
-    )
+        ServedGUMMEIs(vec![served]),
+        RelativeMMECapacity(255),
+    )?)
 }
 
-fn initial_ue_message() -> Result<S1APPDU<'static>, oxirush_s1ap::Error> {
-    let network = plmn("208", "93")?;
-    build_s1ap!(
+fn initial_ue_message() -> Result<S1APPDU<'static>, Box<dyn Error>> {
+    let network = Plmn::new("208", "93")?;
+    let node = global_enb_id(network, 0x12345, 20)?;
+    Ok(build_s1ap!(
         InitialUEMessage,
-        eNB_UE_S1AP_ID(7u32),
+        eNB_UE_S1AP_ID(7),
         NAS_PDU(ATTACH_REQUEST),
-        TAI(tai(network, [0, 1])),
-        EUTRAN_CGI(eutran_cgi(network, &enb_id()?, 1)?),
+        TAI(TAI::new(network, 1)),
+        EUTRAN_CGI(eutran_cgi(network, &node.enb_id, 1)?),
         RRC_Establishment_Cause(RRCEstablishmentCause::mo_Signalling),
-    )
-}
-
-fn enb_id() -> Result<ENBID, oxirush_s1ap::Error> {
-    Ok(ENBID::macroENB_ID(Bits::new(0x12345, 20)?))
+    )?)
 }

@@ -70,7 +70,7 @@
 //! | Read every IE, including unknown ones | [`S1APPDU::protocol_ies`](s1ap::S1APPDU::protocol_ies) |
 //! | Read or build a list, such as E-RABs | [`S1APPDU::items`](s1ap::S1APPDU::items), and `from_items` of the list |
 //! | Build a message | [`build_s1ap!`] |
-//! | Create an identity, such as a PLMN or a cell | [`helpers`] |
+//! | Create the identity of a node or a cell, or convert one of [`identity`] | [`helpers`] |
 //! | Change or add an IE | [`S1APPDU::put_ie`](s1ap::S1APPDU::put_ie) |
 //! | Decode the octets of a handover container | [`decode`] and [`encode`] |
 //! | Check the IEs and choose the cause to answer | [`S1APPDU::check`](s1ap::S1APPDU::check) and [`answer`] |
@@ -90,8 +90,8 @@
 //! use oxirush_s1ap::{ErrorKind, s1ap::*};
 //!
 //! // Read a UE CONTEXT RELEASE REQUEST as an S1 SETUP REQUEST
-//! let bytes = hex::decode("0012401500000300000002002a000800020007000240020280").unwrap();
-//! let pdu = S1APPDU::decode(&bytes).unwrap();
+//! let bytes = hex::decode("0012401500000300000002002a000800020007000240020280")?;
+//! let pdu = S1APPDU::decode(&bytes)?;
 //! let wrong = pdu.decode_value::<S1SetupRequest>().unwrap_err();
 //! assert_eq!(wrong.kind(), ErrorKind::WrongMessage);
 //! assert_eq!(
@@ -107,6 +107,7 @@
 //!     short.to_string(),
 //!     "these octets do not decode as S1AP-PDU: the octets end before the value does, in its field `value`",
 //! );
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! A message that decodes can still lack a mandatory IE or have an invalid value.
@@ -145,15 +146,15 @@
 //!     Ok(Ue { enb_id, nas: nas.into_owned() })
 //! }
 //!
-//! use oxirush_s1ap::helpers::{eutran_cgi, plmn, tai};
-//! let network = plmn("208", "93")?;
-//! let enb = ENBID::macroENB_ID(oxirush_s1ap::Bits::new(0x12345, 20)?);
-//! let attach = hex::decode("07410108298039000000001002e0e000040201d031").unwrap();
+//! use oxirush_s1ap::{helpers::eutran_cgi, helpers::global_enb_id, identity::Plmn};
+//! let network = Plmn::new("208", "93")?;
+//! let enb = global_enb_id(network, 0x12345, 20)?;
+//! let attach = hex::decode("07410108298039000000001002e0e000040201d031")?;
 //! let pdu = build_s1ap!(InitialUEMessage,
 //!     eNB_UE_S1AP_ID(7),
 //!     NAS_PDU(attach.clone()),
-//!     TAI(tai(network, [0, 1])),
-//!     EUTRAN_CGI(eutran_cgi(network, &enb, 1)?),
+//!     TAI(TAI::new(network, 1)),
+//!     EUTRAN_CGI(eutran_cgi(network, &enb.enb_id, 1)?),
 //!     RRC_Establishment_Cause(RRCEstablishmentCause::mo_Signalling),
 //! )?;
 //! assert!(pdu.check()?.is_empty());
@@ -161,7 +162,7 @@
 //! drop(pdu);
 //! assert_eq!(ue.enb_id, 7);
 //! assert_eq!(ue.nas.0.as_ref(), attach.as_slice());
-//! # Ok::<(), Error>(())
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! The message types implement `Send`, so you can keep a message across `.await`.
@@ -199,7 +200,7 @@
 //! | Another `BIT STRING`, or one with an extension marker | [`BitString`]: `SecurityKey`, `TransportLayerAddress`, `EncryptionAlgorithms` |
 //! | A character string | `Cow<'a, str>`: `MMEname<'a>` |
 //! | `ENUMERATED`, `CHOICE` | An enum |
-//! | `SEQUENCE` | A struct |
+//! | `SEQUENCE` | A struct. `new` takes its mandatory fields: `TAI::new(network, 1)` |
 //! | `SEQUENCE OF` | A struct with a `Vec` |
 //!
 //! The bindings support integers up to 64 bits. A wider value in an extensible type does not
@@ -258,16 +259,17 @@ oxirush_aper::__pdu! {
     specification "TS 36.413", construction "9.3.0", diagnostics "9.2.1.21",
     release "0012401500000300000002002a000800020007000240020280",
     display "UEContextReleaseRequest (procedure 18, initiating message), MME-UE-S1AP-ID 42, eNB-UE-S1AP-ID 7",
-    ue MME_UE_S1AP_ID eNB_UE_S1AP_ID,
-    pair UE_S1AP_IDs UES1APIDs uE_S1AP_ID_pair(mme_ue_s1ap_id, enb_ue_s1ap_id) mME_UE_S1AP_ID
+    ue MME_UE_S1AP_ID or SourceMME_UE_S1AP_ID, eNB_UE_S1AP_ID,
+    pair UE_S1AP_IDs UES1APIDs uE_S1AP_ID_pair(mme_ue_s1ap_id, enb_ue_s1ap_id) mME_UE_S1AP_ID,
+    contained "It does not look into a handover container: a PDU without deviations can have one \
+        that does not decode. Decoding it is the check."
 }
 
 /// The aligned PER codec behind this crate, in the version that it uses.
 pub use oxirush_aper as aper;
 /// 3GPP identities, from the version of `oxirush-utils` that this crate uses.
 ///
-/// A `PLMNidentity` converts to and from [`identity::Plmn`], which has the MCC and the
-/// MNC.
+/// [`helpers`] lists the types that convert to and from those of the bindings.
 pub use oxirush_utils::identity;
 /// JSON trees, from the version of `oxirush-utils` that this crate uses.
 ///

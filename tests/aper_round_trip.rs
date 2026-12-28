@@ -131,10 +131,10 @@ fn e_rab_container_lists_encode_their_size_constraint() -> Result<(), Error> {
 /// (X.691 (02/2021) §11.9.3.3, §11.5.7), as Wireshark decodes them.
 #[test]
 fn each_ecgi_list_encodes_its_own_size_constraint() -> Result<(), Error> {
-    use oxirush_s1ap::helpers::{eutran_cgi, plmn};
+    use oxirush_s1ap::{helpers::eutran_cgi, identity::Plmn};
 
     let enb = ENBID::macroENB_ID(oxirush_s1ap::Bits::new(0x12345, 20)?);
-    let cell = eutran_cgi(plmn("208", "93")?, &enb, 1)?;
+    let cell = eutran_cgi(Plmn::new("208", "93")?, &enb, 1)?;
     // The two ASN.1 names collide before the generator disambiguates them.
     let cells = vec![cell.clone(); 257];
     assert!(encode(&ECGI_List(cells.clone())).is_err());

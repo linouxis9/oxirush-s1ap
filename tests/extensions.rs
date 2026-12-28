@@ -1,7 +1,7 @@
 //! Check each extension against the object set of its enclosing type (TS 36.413 §10.3.4.2).
 
 use oxirush_s1ap::Criticality::{Ignore, Reject};
-use oxirush_s1ap::helpers::*;
+use oxirush_s1ap::identity::Plmn;
 use oxirush_s1ap::{Bits, Criticality, Deviation, Error, build_s1ap, s1ap::*};
 
 /// An identifier that no IE has.
@@ -41,7 +41,7 @@ fn setup(
     of_area: Option<ProtocolExtensionContainer<'static>>,
     of_enb: Option<ProtocolExtensionContainer<'static>>,
 ) -> Result<S1APPDU<'static>, Error> {
-    let network = plmn("208", "93")?;
+    let network = PLMNidentity::from(Plmn::new("208", "93")?);
     let enb = GlobalENBID {
         plmn_identity: network,
         enb_id: ENBID::macroENB_ID(Bits::new(0x12345, 20)?),
@@ -134,7 +134,7 @@ fn required(
     of_target: Option<ProtocolExtensionContainer<'static>>,
     of_tai: Option<ProtocolExtensionContainer<'static>>,
 ) -> Result<S1APPDU<'static>, Error> {
-    let network = plmn("208", "93")?;
+    let network = PLMNidentity::from(Plmn::new("208", "93")?);
     let gnb = GNB {
         global_gnb_id: GlobalGNBID {
             plmn_identity: network,
@@ -207,7 +207,7 @@ fn a_fault_in_the_target_of_a_handover_to_5gs_is_reported() -> Result<(), Error>
 /// The alternative of the SONInformation for an extension is after its extension marker too.
 #[test]
 fn an_extension_of_a_choice_is_compared_too() -> Result<(), Error> {
-    let network = plmn("208", "93")?;
+    let network = PLMNidentity::from(Plmn::new("208", "93")?);
     let global = GlobalENBID {
         plmn_identity: network,
         enb_id: ENBID::macroENB_ID(Bits::new(1, 20)?),
