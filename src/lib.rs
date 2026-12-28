@@ -75,7 +75,8 @@
 //! | Decode the octets of a handover container | [`decode`] and [`encode`] |
 //! | Check the IEs and choose the cause to answer | [`S1APPDU::check`](s1ap::S1APPDU::check) and [`answer`] |
 //! | Detect octets after the message | [`S1APPDU::decode_with_faults`](s1ap::S1APPDU::decode_with_faults) |
-//! | Send a PDU over SCTP | [`PPID`], [`PORT`] and [`S1APPDU::stream`](s1ap::S1APPDU::stream) |
+//! | Connect to an MME, or listen as one (feature `sctp`) | [`connection`] |
+//! | Send a PDU over an SCTP socket of your own | [`PPID`], [`PORT`] and [`S1APPDU::stream`](s1ap::S1APPDU::stream) |
 //! | Find the UE of a PDU | [`S1APPDU::ue_ids`](s1ap::S1APPDU::ue_ids) |
 //! | Read or edit a message as JSON (feature `tree`) | [`S1APPDU::to_tree`](s1ap::S1APPDU::to_tree) and [`paths`] |
 //!
@@ -209,16 +210,21 @@
 //!
 //! # Related crates
 //!
-//! [oxirush-sctp](https://docs.rs/oxirush-sctp) transports S1AP messages.
+//! [oxirush-sctp](https://docs.rs/oxirush-sctp) has the SCTP sockets of [`connection`].
 //! [oxirush-nas](https://docs.rs/oxirush-nas) decodes NAS payloads.
 //! Use [oxirush-ngap](https://docs.rs/oxirush-ngap) for 5G signalling.
-// The links to the items of the feature `tree` are checked in a build with this feature.
-#![cfg_attr(not(feature = "tree"), allow(rustdoc::broken_intra_doc_links))]
+// The links to the items of a feature are checked in a build with the features.
+#![cfg_attr(
+    not(all(feature = "tree", feature = "sctp")),
+    allow(rustdoc::broken_intra_doc_links)
+)]
 #![forbid(unsafe_code)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
 extern crate alloc;
 
+#[cfg(feature = "sctp")]
+pub mod connection;
 pub mod helpers;
 pub mod macros;
 #[cfg(feature = "tree")]
@@ -302,6 +308,6 @@ pub use s1ap::S1apPduKind;
 pub use transport::{PORT, PPID, Sender, UeIds};
 
 /// Compiles and runs the examples of the README.
-#[cfg(all(doctest, feature = "tree"))]
+#[cfg(all(doctest, feature = "tree", feature = "sctp"))]
 #[doc = include_str!("../README.md")]
 struct Readme;
