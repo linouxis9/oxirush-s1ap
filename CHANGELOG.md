@@ -28,6 +28,8 @@ oxirush-s1ap together.
   Read the addresses with `ip_addresses()`.
 - With the feature `tree`, `select_at()` and `set_at()` take a parsed `tree::Path`.
 - `S1apPduKind::initiating()` identifies the initiating message for an outcome.
+- The feature `sctp` adds the module `connection`. A `Connection` sends and receives PDUs over
+  SCTP on Linux, and a `Listener` accepts the associations of eNBs.
 - `PPID` and `PORT` are the SCTP numbers of S1AP. `stream()` of a PDU returns its SCTP stream:
   stream 0, or the stream of its UE.
 - `ue_ids()` returns the MME UE S1AP ID and the eNB UE S1AP ID of a PDU, and

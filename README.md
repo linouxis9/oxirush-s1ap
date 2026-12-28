@@ -53,12 +53,17 @@ these dependencies.
 
 ```toml
 [dependencies]
-oxirush-s1ap = { git = "https://github.com/linouxis9/oxirush-s1ap", features = ["tree"] }
+oxirush-s1ap = { git = "https://github.com/linouxis9/oxirush-s1ap", features = ["tree", "sctp"] }
 hex = "0.4"
+tokio = { version = "1.36", features = ["macros", "rt"] }
 ```
 
-The optional feature `tree` enables JSON trees and edits by path. Omit `features` for
-the default typed API.
+No feature is enabled by default, and the typed API needs none. Tokio is only for `sctp`.
+
+| Feature | Adds |
+|---|---|
+| `tree` | JSON trees, and edits by path |
+| `sctp` | The module `connection`: S1AP over SCTP, on Linux |
 
 The crate exports the crates that it uses: `oxirush_s1ap::aper` is the PER codec,
 `oxirush_s1ap::identity` has the PLMN identities, and `oxirush_s1ap::tree` has the trees.
@@ -78,7 +83,8 @@ Take their types from there, so that Cargo uses one copy of them.
 | Build a message or change an IE | `build_s1ap!` or `pdu.put_ie::<ie::Cause>(value)` |
 | Create a PLMN, a tracking area or a cell identity | `helpers` |
 | Check a message and choose the cause to answer | `pdu.check()` and `answer()` |
-| Send a PDU over SCTP | `PPID`, `PORT`, and `pdu.stream(Sender::Enb, streams)` for its stream |
+| Connect to an MME, or listen as one | `connection::Connection` and `connection::Listener`, with the feature `sctp` |
+| Send a PDU over an SCTP socket of your own | `PPID`, `PORT`, and `pdu.stream(Sender::Enb, streams)` for its stream |
 | Find the UE of a PDU | `pdu.ue_ids()` |
 | Decode or encode a handover container | `oxirush_s1ap::decode()` or `oxirush_s1ap::encode()` |
 | Read or edit a field by path | `pdu.select_at()` or `pdu.set_at()`, with the feature `tree` |
@@ -236,6 +242,48 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 ```
+
+## Connect to an MME
+
+S1AP runs over SCTP, which Linux has in its kernel. A `Connection` sends each PDU on the
+stream of its UE, and decodes what it receives. The PDU borrows from the buffer that you
+pass to `recv()`.
+
+```rust,no_run
+use oxirush_s1ap::connection::{Connection, ConnectionError};
+use oxirush_s1ap::{S1apPduKind, build_s1ap, s1ap::*};
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mme = Connection::connect("10.0.0.2:36412".parse()?).await?;
+    // Add the IEs of your eNB, as in the example above
+    mme.send(&build_s1ap!(S1SetupRequest, eNBname("enb-1"))?).await?;
+
+    let mut octets = Vec::new();
+    loop {
+        match mme.recv(&mut octets).await {
+            Ok(Some(pdu)) if pdu.kind() == S1apPduKind::S1SetupResponse => println!("ready"),
+            Ok(Some(pdu)) => println!("{pdu}"),
+            // The MME shut the association down
+            Ok(None) => return Ok(()),
+            // The socket failed, as when the association is lost
+            Err(ConnectionError::Io(error)) => return Err(error.into()),
+            // A message that does not decode, or a restart of the MME. The association goes on
+            Err(error) => eprintln!("{error}"),
+        }
+    }
+}
+```
+
+An MME calls `Listener::bind()`, then `accept()` for each eNB. A `Connection` starts no
+task and no timer, and does not match responses with requests. To send from one task and
+receive in another, share it in an `Arc`. For options such as several local addresses,
+connect a socket of `connection::sctp` and pass it to `Connection::new()`.
+
+"Protocol not supported" means that the kernel has no SCTP: run `sudo modprobe sctp`.
+
+[`examples/setup.rs`](examples/setup.rs) has an eNB and an MME that exchange the S1 setup
+and one NAS message each way.
 
 ## Decode a PDU and read its IEs
 
@@ -581,9 +629,11 @@ cargo test --all-features
 cargo run --example s1ap_build_pdu
 cargo run --example s1ap_extract_ies
 cargo run --example s1ap_tree --features tree
+cargo run --example setup --features sctp
 ```
 
-The tests run the examples of this page. The fixtures include messages from pycrate
+The tests run the examples of this page, and compile the one of SCTP. Without SCTP in the
+kernel, the tests of `connection` skip. The fixtures include messages from pycrate
 0.8.1 and PDUs from a lab run with the MME of Open5GS.
 [CONTRIBUTING.md](CONTRIBUTING.md) describes the comparisons with other decoders and the
 fuzz targets. Report security issues privately as [SECURITY.md](SECURITY.md) says.
@@ -595,7 +645,7 @@ Copyright 2025-2026 Valentin D'Emmanuele. Licensed under the
 
 ## Related crates
 
-- [oxirush-sctp](https://github.com/linouxis9/oxirush-sctp) transports S1AP messages.
+- [oxirush-sctp](https://github.com/linouxis9/oxirush-sctp) has the SCTP sockets of `connection`.
 - [oxirush-nas](https://github.com/linouxis9/oxirush-nas) decodes NAS payloads.
 - [oxirush-ngap](https://github.com/linouxis9/oxirush-ngap) handles 5G signalling.
 
