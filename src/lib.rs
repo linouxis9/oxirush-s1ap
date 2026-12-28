@@ -65,7 +65,7 @@
 //!
 //! | Task | API |
 //! |---|---|
-//! | Read some IEs | [`extract_s1ap_ies!`], or [`S1APPDU::ie`](s1ap::S1APPDU::ie) for one |
+//! | Read some IEs | [`extract_s1ap_ies!`], or [`S1APPDU::ie`](s1ap::S1APPDU::ie) for one, and [`S1APPDU::opt_ie`](s1ap::S1APPDU::opt_ie) if it can be absent |
 //! | Decode the message and leave IE values as octets | [`S1APPDU::decode_value`](s1ap::S1APPDU::decode_value) |
 //! | Read every IE, including unknown ones | [`S1APPDU::protocol_ies`](s1ap::S1APPDU::protocol_ies) |
 //! | Read or build a list, such as E-RABs | [`S1APPDU::items`](s1ap::S1APPDU::items), and `from_items` of the list |

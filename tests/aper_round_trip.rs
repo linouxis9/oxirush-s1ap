@@ -297,7 +297,7 @@ fn a_missing_required_ie_is_a_boxed_error() {
     assert_eq!(missing.kind(), ErrorKind::MissingIe);
     assert_eq!(
         error.to_string(),
-        "this UEContextReleaseRequest has no MME-UE-S1AP-ID, which the field `mme_id` requires"
+        "this UEContextReleaseRequest has no MME-UE-S1AP-ID"
     );
     assert_eq!(id(&release_request(Some(42))).unwrap(), 42);
 }

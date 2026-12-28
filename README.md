@@ -75,7 +75,8 @@ Take their types from there, so that Cargo uses one copy of them.
 |---|---|
 | Identify the message | `S1APPDU::decode()`, then `pdu.kind()` |
 | Detect octets after the message | `S1APPDU::decode_with_faults()`. `decode()` ignores them |
-| Read one IE or every occurrence | `pdu.ie::<ie::Cause>()` or `pdu.ies::<ie::Cause>()` |
+| Read an IE | `pdu.ie::<ie::Cause>()`, or `pdu.opt_ie::<ie::Cause>()` if it can be absent |
+| Read every occurrence of an IE | `pdu.ies::<ie::Cause>()` |
 | Read several IEs by name | `extract_s1ap_ies!` |
 | Read every IE, including unknown ones | `pdu.protocol_ies()` |
 | Read or build a list of bearers | `pdu.items::<ie::E_RABSetupListBearerSURes>()`, or `from_items()` of the list |
@@ -228,7 +229,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let octets = setup.encode()?;
     let received = S1APPDU::decode(&octets)?;
     assert!(received.check()?.is_empty());
-    let radio = received.ie::<ie::UESecurityCapabilities>().ok_or("missing capabilities")??;
+    let radio = received.ie::<ie::UESecurityCapabilities>()?;
     assert_eq!(radio.encryption_algorithms.0.as_octets(), [0xc0, 0]);
     assert_eq!(radio.integrity_protection_algorithms.0.as_octets(), [0xc0, 0]);
 
@@ -308,7 +309,7 @@ fn receive(octets: &[u8]) -> Result<String, Box<dyn std::error::Error>> {
                 req enb_id: u32 = eNB_UE_S1AP_ID(id),
             );
             // One IE, by its marker type
-            let cause = pdu.ie::<ie::Cause>().transpose()?;
+            let cause = pdu.ie::<ie::Cause>()?;
             format!("release of MME UE {mme_id}, eNB UE {enb_id}: {cause:?}")
         }
         S1apPduKind::Other { direction, procedure_code } => {
@@ -322,12 +323,15 @@ fn receive(octets: &[u8]) -> Result<String, Box<dyn std::error::Error>> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // A UE CONTEXT RELEASE REQUEST, then an S1 SETUP FAILURE
     let release = receive(&hex::decode("0012401500000300000002002a000800020007000240020280")?)?;
-    assert_eq!(release, "release of MME UE 42, eNB UE 7: Some(radioNetwork(user_inactivity))");
+    assert_eq!(release, "release of MME UE 42, eNB UE 7: radioNetwork(user_inactivity)");
     let failure = receive(&hex::decode("401100080000010002400145")?)?;
     assert_eq!(failure, "S1SetupFailure is not handled here");
     Ok(())
 }
 ```
+
+If the message has no such IE, `ie()` returns an error that names both, and `opt_ie()`
+returns `None`.
 
 Reading selected IEs leaves the others undecoded. Use `check()` before acting on a
 message. The macro reads the first occurrence of each requested IE. Choose the keyword
@@ -344,7 +348,7 @@ gives `None` for a missing IE, unreadable content and the wrong message. Use it 
 when these cases can share a result.
 
 An expression after `=>` converts the value. The macro checks at compile time that the
-message can have the IE. Use `pdu.ie::<T>()` to look for another one.
+message can have the IE. Use `pdu.opt_ie::<T>()` to look for another one.
 
 ## Build a PDU
 
@@ -368,7 +372,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?;
     assert!(response.check()?.is_empty());
     assert_eq!(response.kind().initiating(), Some(S1apPduKind::S1SetupRequest));
-    let wait = response.ie::<ie::TimeToWait>().ok_or("missing retry interval")??;
+    let wait = response.ie::<ie::TimeToWait>()?;
     assert_eq!(wait.seconds(), 5);
     Ok(())
 }

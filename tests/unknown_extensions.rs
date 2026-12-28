@@ -315,7 +315,7 @@ fn a_cause_of_a_later_version_is_answered_by_the_criticality_of_its_ie() {
          has no index 9 after its extension marker",
     );
     assert_eq!((deviation.cause(), deviation.rejects()), (None, false));
-    let error = pdu.ie::<ie::Cause>().unwrap().unwrap_err();
+    let error = pdu.ie::<ie::Cause>().unwrap_err();
     assert!(error.is_of_later_version());
     assert_eq!(Deviation::of(&error).as_ref(), Some(deviation));
 }

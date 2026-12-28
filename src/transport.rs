@@ -77,18 +77,18 @@ impl S1APPDU<'_> {
     /// ```
     pub fn ue_ids(&self) -> UeIds {
         let ids = UeIds {
-            mme: (self.ie::<ie::MME_UE_S1AP_ID>()).and_then(|id| Some(id.ok()?.0)),
-            enb: (self.ie::<ie::eNB_UE_S1AP_ID>()).and_then(|id| Some(id.ok()?.0)),
+            mme: (self.opt_ie::<ie::MME_UE_S1AP_ID>().ok().flatten()).map(|id| id.0),
+            enb: (self.opt_ie::<ie::eNB_UE_S1AP_ID>().ok().flatten()).map(|id| id.0),
         };
         if ids != UeIds::default() {
             return ids;
         }
-        match self.ie::<ie::UE_S1AP_IDs>() {
-            Some(Ok(UES1APIDs::uE_S1AP_ID_pair(pair))) => UeIds {
+        match self.opt_ie::<ie::UE_S1AP_IDs>() {
+            Ok(Some(UES1APIDs::uE_S1AP_ID_pair(pair))) => UeIds {
                 mme: Some(pair.mme_ue_s1ap_id.0),
                 enb: Some(pair.enb_ue_s1ap_id.0),
             },
-            Some(Ok(UES1APIDs::mME_UE_S1AP_ID(id))) => UeIds {
+            Ok(Some(UES1APIDs::mME_UE_S1AP_ID(id))) => UeIds {
                 mme: Some(id.0),
                 enb: None,
             },

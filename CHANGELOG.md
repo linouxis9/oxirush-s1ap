@@ -44,7 +44,11 @@ oxirush-s1ap together.
   and 0–16383 for `extended-UEIdentityIndexValue`. Their APER bits are unchanged.
 - `build_s1ap!` and `Ie::field_of` require a defined IE. To send an unexpected one,
   specify a criticality with `IGNORE TimeToWait(value)` or `ie::TimeToWait::field(criticality, value)`.
-- `extract_s1ap_ies!` requires a defined IE. Use `pdu.ie::<T>()` to read another one.
+- `ie::<T>()` returns the value, or an error of the kind `MissingIe` that names the message
+  and the IE. For an IE that can be absent, `opt_ie::<T>()` returns an `Option`.
+  Write `pdu.ie::<T>()?` instead of `pdu.ie::<T>().ok_or(..)??`, and `pdu.opt_ie::<T>()?`
+  instead of `pdu.ie::<T>().transpose()?`.
+- `extract_s1ap_ies!` requires a defined IE. Use `pdu.opt_ie::<T>()` to read another one.
 - The feature `inspect` is `tree`, and the module `inspect` is `paths`.
   Write `features = ["tree"]` and `paths::select`.
 - The functions of trees and paths return `tree::Error`. `kind()` says what is

@@ -115,7 +115,7 @@ fn time_to_wait_distinguishes_a_spare_root_index_from_an_extension() -> Result<(
     let mut fields = pdu.protocol_ies()?.into_owned();
     assert_eq!(fields.0[1].value.as_ref(), &[0x50]);
     assert!(pdu.check()?.is_empty());
-    assert_eq!(pdu.ie::<ie::TimeToWait>().unwrap()?.seconds(), 60);
+    assert_eq!(pdu.ie::<ie::TimeToWait>()?.seconds(), 60);
 
     fields.0[1].value = vec![0x80].into();
     pdu.set_protocol_ies(fields.clone())?;
