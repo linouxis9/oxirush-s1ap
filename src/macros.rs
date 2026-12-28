@@ -50,7 +50,7 @@
 //!
 //! # Change one IE
 //!
-//! A message has the methods `set_ie` and `put_ie`. A PDU has `put_ie`:
+//! Messages provide `set_ie` and `put_ie`. PDUs provide `put_ie`.
 //!
 //! | The message | `set_ie::<T>(value)` | `put_ie::<T>(value)` |
 //! |---|---|---|
@@ -102,29 +102,29 @@
 /// | `opt` | `Option<Type>` | `None` | Error `UndecodableIe` |
 /// | `lax` | `Option<Type>` | `None` | `None` |
 ///
-/// Use `lax` for best-effort reads such as a trace summary. The macro does
-/// not check criticality or report a discarded IE. A receiver must check the
-/// whole PDU before deciding whether to ignore an IE, reject the message or
-/// notify the sender (TS 36.413 §§10.2–10.3).
+/// Use `lax` only if a missing or undecodable IE can produce the same result.
+/// The macro does not check criticality. Check the message first when acting
+/// as a receiver.
 ///
-/// An [`ErrorKind::Limit`](crate::ErrorKind::Limit) reports a local decoder
-/// limit. With `lax` this error also becomes `None`.
+/// For an unrecognized IE, `ignore` allows the procedure to continue. With
+/// `notify`, also report the IE. With `reject`, reject the procedure
+/// (TS 36.413 §10.3.4.2). Transfer syntax errors follow §10.2.
 ///
-/// An IE that the message cannot have does not compile. The method `ie` of a PDU or a message
-/// reads one.
+/// The compiler checks that the specified IE belongs to the message. Use
+/// `pdu.ie::<T>()` to look for an IE outside the message definition.
 ///
-/// Only the IEs in the call are decoded. If the message has an IE twice, the variable
-/// has the first one. `ies` of the message returns all of them.
+/// Only the requested IEs are decoded. The macro reads the first occurrence
+/// of each IE. Use `ies::<T>()` to read all occurrences.
 ///
-/// A value borrows its octets from the source. Call `into_owned()` to keep it longer.
+/// Values can borrow bytes from the source. Use `into_owned()` to keep them.
 ///
 /// # Errors
 ///
 /// The macro returns an error from the enclosing function, as `?` does. The function
 /// must return a `Result` whose error implements `From<Error>`.
 ///
-/// If every keyword is `lax`, there is no error, and the function can return anything.
-/// With another message, every variable is then `None`: look at `kind()` first.
+/// A call with only `lax` fields propagates no errors. Check `kind()` first,
+/// since a different message leaves every field `None`.
 ///
 /// - `MissingIe`: an IE with `req` is missing.
 /// - `UndecodableIe`: an IE with `req` or `opt` does not decode.
@@ -132,7 +132,7 @@
 /// - `Decode`: the list of IEs cannot be read, for example because the octets end too
 ///   early.
 ///
-/// [`Error::ie`](crate::Error::ie) returns the IE.
+/// [`Error::ie`](crate::Error::ie) identifies the affected IE, if any.
 ///
 /// # Examples
 ///
@@ -162,41 +162,29 @@
 /// # Ok::<(), Error>(())
 /// ```
 ///
-/// A `lax` variable is `None` if the IE is wrong:
+/// A `lax` variable becomes `None` when the IE does not decode.
 ///
 /// ```
-/// # use std::fmt::Write as _;
-/// # let mut printed = String::new();
-/// # macro_rules! println { ($($argument:tt)*) => { writeln!(printed, $($argument)*).unwrap() } }
 /// use oxirush_s1ap::{extract_s1ap_ies, s1ap::*};
 ///
 /// // Returns the cause, if the message has one that decodes
-/// fn cause(request: &UEContextReleaseRequest) -> Option<Cause> {
-///     extract_s1ap_ies!(request, UEContextReleaseRequest,
+/// fn cause(pdu: &S1APPDU<'_>) -> Result<Option<Cause>, oxirush_s1ap::Error> {
+///     extract_s1ap_ies!(pdu, UEContextReleaseRequest,
 ///         lax cause: Cause = Cause(value),
 ///     );
-///     cause
+///     Ok(cause)
 /// }
 ///
 /// // A UE CONTEXT RELEASE REQUEST, then the same message with a wrong Cause
-/// for octets in [
-///     "0012401500000300000002002a000800020007000240020280",
-///     "0012401500000300000002002a000800020007000240027280",
-/// ] {
-///     let pdu = S1APPDU::decode(&hex::decode(octets).unwrap()).unwrap().into_owned();
-///     println!("{:?}", cause(&pdu.decode_value().unwrap()));
-/// }
-/// # assert_eq!(printed, r##"Some(radioNetwork(user_inactivity))
-/// # None
-/// # "##);
+/// let good = hex::decode("0012401500000300000002002a000800020007000240020280").unwrap();
+/// let wrong = hex::decode("0012401500000300000002002a000800020007000240027280").unwrap();
+/// let inactive = Cause::radioNetwork(CauseRadioNetwork::user_inactivity);
+/// assert_eq!(cause(&S1APPDU::decode(&good)?)?, Some(inactive));
+/// assert_eq!(cause(&S1APPDU::decode(&wrong)?)?, None);
+/// # Ok::<(), oxirush_s1ap::Error>(())
 /// ```
 ///
-/// ```text
-/// Some(radioNetwork(user_inactivity))
-/// None
-/// ```
-///
-/// A message without an IE that `req` reads:
+/// The following fragment demonstrates required and optional fields.
 ///
 /// ```
 /// use oxirush_s1ap::{Error, ErrorKind, Ie, extract_s1ap_ies, ie, s1ap::*};
@@ -211,7 +199,6 @@
 ///     Ok(nas_pdu)
 /// }
 ///
-/// // A partial message for testing field extraction only.
 /// let mut message = UplinkNASTransport { protocol_ies: ProtocolIEContainer(vec![
 ///     ie::MME_UE_S1AP_ID::field(Criticality::Reject, 1)?,
 ///     ie::NAS_PDU::field(Criticality::Reject, vec![0x07, 0x6a])?,
@@ -224,7 +211,7 @@
 /// # Ok::<(), Error>(())
 /// ```
 ///
-/// This does not compile, because a UE CONTEXT RELEASE REQUEST cannot have this IE:
+/// A UE CONTEXT RELEASE REQUEST cannot contain a TimeToWait IE.
 ///
 /// ```compile_fail
 /// use oxirush_s1ap::{Error, extract_s1ap_ies, s1ap::*};
@@ -273,8 +260,8 @@ macro_rules! extract_s1ap_ies {
 ///
 /// `Encode`: a value does not encode, such as an integer outside its constraint.
 ///
-/// A value outside a constraint with an extension marker, such as the length of a name, is
-/// not an error: `check()` reports it.
+/// Extensible constraints can encode values outside the current root.
+/// `check()` reports these values.
 ///
 /// # Examples
 ///
@@ -324,7 +311,7 @@ macro_rules! extract_s1ap_ies {
 /// # Ok::<(), Error>(())
 /// ```
 ///
-/// This does not compile, because a UE CONTEXT RELEASE REQUEST cannot have this IE:
+/// A UE CONTEXT RELEASE REQUEST cannot contain a TimeToWait IE.
 ///
 /// ```compile_fail
 /// use oxirush_s1ap::{build_s1ap, s1ap::*};

@@ -1,43 +1,24 @@
-//! Create the identities, addresses and capabilities that many messages contain.
+//! Build network and cell identities and UE security capabilities.
+//!
+//! Use the same PLMN and eNB ID for the global node identity and the cells it serves.
+//! In this example the three-digit MNC is 410 and the tracking area code is 42.
 //!
 //! ```
-//! # use std::fmt::Write as _;
-//! # let mut printed = String::new();
-//! # macro_rules! println { ($($argument:tt)*) => { writeln!(printed, $($argument)*).unwrap() } }
-//! use oxirush_s1ap::helpers::*;
-//! use oxirush_s1ap::{Bits, s1ap::{ENBID, TransportLayerAddress}};
+//! use oxirush_s1ap::helpers::{eutran_cgi, plmn, tai};
+//! use oxirush_s1ap::{Bits, s1ap::ENBID};
 //!
-//! // A PLMN, and identities in it
-//! let network = plmn("208", "93").unwrap();
-//! let mme = gummei(network, 1, 1); // group, code
-//! let tracking_area = tai(network, [0x00, 0x01]); // TAC
-//! let enb = ENBID::macroENB_ID(Bits::new(0x12345, 20).unwrap());
-//! let cell = eutran_cgi(network, &enb, 7).unwrap(); // eNB, cell
-//!
-//! // A bit string from octets, and the algorithms of a UE from its NAS message
-//! let algorithm_mask = oxirush_s1ap::BitString::from([0xe0]);
-//! let capabilities = ue_security_capabilities(&[0xf0, 0xf0]);
-//!
-//! // An IP address. IPv6 works too, and a pair of both
-//! let address = std::net::Ipv4Addr::new(10, 0, 0, 1);
-//! let held = TransportLayerAddress::from(address);
-//! assert_eq!(held.ip_addresses(), (Some(address), None));
-//!
-//! // Wrong values: an MCC of 2 digits, and a cell number of 9 bits
-//! println!("{}", plmn("20", "93").unwrap_err());
-//! println!("{}", eutran_cgi(network, &enb, 0x100).unwrap_err());
-//! # assert_eq!(printed, r##"invalid mcc: expected 3 digits, found 2
-//! # the cell number 256 does not fit in 8 bits
-//! # "##);
+//! let network = plmn("310", "410")?;
+//! let enb = ENBID::macroENB_ID(Bits::new(0x12345, 20)?);
+//! let cell = eutran_cgi(network, &enb, 7)?;
+//! let area = tai(network, [0, 42]);
+//! assert_eq!(area.plmn_identity, cell.plmn_identity);
+//! assert_eq!(area.tac.0, [0, 42]);
+//! # Ok::<(), oxirush_s1ap::Error>(())
 //! ```
 //!
-//! ```text
-//! invalid mcc: expected 3 digits, found 2
-//! the cell number 256 does not fit in 8 bits
-//! ```
-//!
-//! A PLMN has another order of digits than in NAS. `plmn("310", "410")` is the octets
-//! `13 40 01` here (TS 36.413 §9.2.3.8), and `13 00 14` in NAS.
+//! When the MNC has three digits, S1AP and NAS place those digits differently.
+//! The PLMN 310-410 encodes as `13 40 01` in S1AP (TS 36.413 §9.2.3.8) and
+//! `13 00 14` in NAS.
 
 use oxirush_aper::{BitString, Bits};
 use oxirush_utils::identity::Plmn;
@@ -51,7 +32,7 @@ use crate::{Error, ErrorKind};
 ///
 /// # Errors
 ///
-/// `Argument`: `mcc` does not have 3 decimal digits, or `mnc` does not have 2 or 3.
+/// Returns [`ErrorKind::Argument`] if `mcc` does not have 3 decimal digits, or `mnc` does not have 2 or 3.
 ///
 /// # Examples
 ///
@@ -115,7 +96,8 @@ pub fn tai(plmn_identity: PLMNidentity, tac: [u8; 2]) -> TAI {
 
 /// Creates the identity of an LTE cell from its eNB and its number.
 ///
-/// An E-UTRAN cell identity has 28 bits: the eNB ID, then the cell number.
+/// The eNB ID occupies the leftmost bits of the 28-bit cell identity
+/// (TS 36.413 §9.2.1.38). The cell number occupies the remaining bits.
 ///
 /// | eNB ID | Its length | Bits for the cell number |
 /// |---|---|---|
@@ -126,10 +108,8 @@ pub fn tai(plmn_identity: PLMNidentity, tac: [u8; 2]) -> TAI {
 ///
 /// # Errors
 ///
-/// `Argument`:
-///
-/// - `enb_id` does not have the length of its kind.
-/// - `cell_id` does not fit in the other bits.
+/// Returns [`ErrorKind::Argument`] if the eNB ID has the wrong width, or if the cell
+/// number exceeds the remaining bits.
 ///
 /// # Examples
 ///
@@ -182,15 +162,18 @@ pub fn eutran_cgi(
 /// Creates the security capabilities of a UE from its NAS message.
 ///
 /// `nas` is the value of the NAS IE "UE network capability" (TS 24.301 §9.9.3.34),
-/// without its header. Two octets are read, each with the algorithms 0 to 7:
+/// without its type and length. The first two octets each describe algorithms 0 to 7.
 ///
 /// | Octet | Algorithms |
 /// |---|---|
 /// | 1 | EPS encryption (EEA) |
 /// | 2 | EPS integrity (EIA) |
 ///
-/// A missing octet gives a zero mask. Validate the NAS IE separately.
-/// The result omits algorithm 0 because S1AP assigns it no bit (TS 36.413 §9.2.1.40).
+/// Validate the NAS IE length before calling this function. Each missing octet
+/// produces a zero bitmap. The helper ignores octets beyond the second.
+///
+/// Each S1AP bitmap has 16 bits. The first bit represents algorithm 1.
+/// Algorithm 0 has no bit in S1AP (TS 36.413 §9.2.1.40).
 ///
 /// # Examples
 ///
