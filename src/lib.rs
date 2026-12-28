@@ -15,13 +15,13 @@
    limitations under the License.
 */
 
-//! Decode, build and check S1AP messages, which an eNB and an MME exchange over SCTP
-//! (3GPP TS 36.413, aligned PER).
+//! Decode, build and check S1AP messages between an LTE base station (eNB) and the core
+//! network's Mobility Management Entity (MME). The codec implements aligned PER for the
+//! ASN.1 types in 3GPP TS 36.413 V19.2.0.
 //!
-//! Each protocol data unit (PDU) carries one message. A message contains information
-//! elements (IEs) such as a UE identifier or a cause. An IE's criticality says how
-//! to handle an unknown IE. The receiver can reject the message, ignore the IE or
-//! ignore it and notify the sender.
+//! Each protocol data unit (PDU) carries one message. Its information elements (IEs)
+//! have names and a criticality. For an unknown IE the criticality tells the receiver
+//! to reject the message, ignore the IE, or ignore it and notify the sender.
 //!
 //! ```rust
 //! use oxirush_s1ap::{build_s1ap, extract_s1ap_ies, s1ap::*};
@@ -36,7 +36,8 @@
 //!          eNB-UE-S1AP-ID 7",
 //!     );
 //!
-//!     // Each mandatory IE must be present and decode successfully.
+//!     // Check the message, then read the required IEs by name.
+//!     assert!(pdu.check()?.is_empty());
 //!     extract_s1ap_ies!(pdu, UEContextReleaseRequest,
 //!         req mme_id: u32 = MME_UE_S1AP_ID(id),
 //!         req enb_id: u32 = eNB_UE_S1AP_ID(id),
@@ -47,8 +48,8 @@
 //!
 //!     // Build the same message with another cause, and encode it
 //!     let pdu = build_s1ap!(UEContextReleaseRequest,
-//!         MME_UE_S1AP_ID(42),
-//!         eNB_UE_S1AP_ID(7),
+//!         MME_UE_S1AP_ID(mme_id),
+//!         eNB_UE_S1AP_ID(enb_id),
 //!         Cause(CauseRadioNetwork::radio_connection_with_ue_lost),
 //!     )?;
 //!     let octets = "0012401500000300000002002a0008000200070002400202a0";
@@ -57,30 +58,32 @@
 //! }
 //! ```
 //!
-//! The [README](https://github.com/linouxis9/oxirush-s1ap#readme) has an example of each
-//! task.
+//! The [README](https://github.com/linouxis9/oxirush-s1ap#readme) follows a UE through S1
+//! setup, attach and initial context setup.
 //!
-//! # Which function do I use?
+//! # Which function to use
 //!
-//! | To | Use |
+//! | Task | API |
 //! |---|---|
 //! | Read some IEs | [`extract_s1ap_ies!`], or [`S1APPDU::ie`](s1ap::S1APPDU::ie) for one |
-//! | Keep or change a message | [`S1APPDU::decode_value`](s1ap::S1APPDU::decode_value): a struct with the list of its IEs. They stay octets until you read them |
-//! | Read the IEs of any message, also unknown IEs | [`S1APPDU::protocol_ies`](s1ap::S1APPDU::protocol_ies) |
+//! | Decode the message and leave IE values as octets | [`S1APPDU::decode_value`](s1ap::S1APPDU::decode_value) |
+//! | Read every IE, including unknown ones | [`S1APPDU::protocol_ies`](s1ap::S1APPDU::protocol_ies) |
 //! | Read or build a list, such as E-RABs | [`S1APPDU::items`](s1ap::S1APPDU::items), and `from_items` of the list |
 //! | Build a message | [`build_s1ap!`] |
 //! | Create an identity, such as a PLMN or a cell | [`helpers`] |
 //! | Change or add an IE | [`S1APPDU::put_ie`](s1ap::S1APPDU::put_ie) |
 //! | Decode the octets of a handover container | [`decode`] and [`encode`] |
-//! | Find deviations and choose a protocol cause | [`S1APPDU::check`](s1ap::S1APPDU::check) and [`answer`] |
-//! | Find encoding errors of a peer | [`S1APPDU::check`](s1ap::S1APPDU::check), and [`aper::decode_with_faults`] for the octets around the message |
-//! | Print or edit a message as JSON (feature `tree`) | [`S1APPDU::to_tree`](s1ap::S1APPDU::to_tree) and [`paths`] |
+//! | Check the IEs and choose the cause to answer | [`S1APPDU::check`](s1ap::S1APPDU::check) and [`answer`] |
+//! | Detect octets after the message | [`S1APPDU::decode_with_faults`](s1ap::S1APPDU::decode_with_faults) |
+//! | Send a PDU over SCTP | [`PPID`], [`PORT`] and [`S1APPDU::stream`](s1ap::S1APPDU::stream) |
+//! | Find the UE of a PDU | [`S1APPDU::ue_ids`](s1ap::S1APPDU::ue_ids) |
+//! | Read or edit a message as JSON (feature `tree`) | [`S1APPDU::to_tree`](s1ap::S1APPDU::to_tree) and [`paths`] |
 //!
 //! # Errors
 //!
-//! Match on [`ErrorKind`]. [`Error::ie`] identifies the affected IE when known.
-//! [`ErrorKind::Limit`] means that the value exceeds a local decoder limit.
-//! This error alone does not establish a fault at the peer.
+//! Match on [`ErrorKind`]. [`Error::ie`] identifies the affected IE, when it is known.
+//! [`ErrorKind::Limit`] means that the decoder reached a local limit. It does not show that
+//! the sender made an error.
 //!
 //! ```
 //! use oxirush_s1ap::{ErrorKind, s1ap::*};
@@ -105,15 +108,14 @@
 //! );
 //! ```
 //!
-//! Decoding a PDU reads the outer envelope. A message can still lack a mandatory IE
-//! or contain an invalid value. [`S1APPDU::check`](s1ap::S1APPDU::check) reports those
-//! [deviations](Deviation). A receiver must also enforce the rules of the procedure.
+//! A message that decodes can still lack a mandatory IE or have an invalid value.
+//! [`S1APPDU::check`](s1ap::S1APPDU::check) returns a list of [`Deviation`]s. Pass all of them to
+//! [`answer`] to choose a cause. The application checks the rules of the procedure.
 //!
 //! # Borrowed and owned values
 //!
-//! A decoded value borrows its octets from the buffer. For example, a NAS-PDU is a slice
-//! of the received PDU. The type of such a value has a lifetime, such as `NASPDU<'a>`. A
-//! type without octets has none, such as `Cause`.
+//! A decoded PDU normally borrows your receive buffer. Fragmented open types require a copy.
+//! The type of a value with octets has a lifetime, such as `NASPDU<'a>`.
 //!
 //! | To | Write |
 //! |---|---|
@@ -125,7 +127,7 @@
 //! ```
 //! use oxirush_s1ap::{Error, build_s1ap, extract_s1ap_ies, s1ap::*};
 //!
-//! // What a program keeps of a UE after the first message.
+//! // Keep the eNB ID and NAS payload after releasing the PDU.
 //! struct Ue {
 //!     enb_id: u32,
 //!     // `'static`: the struct owns the octets
@@ -161,11 +163,11 @@
 //! # Ok::<(), Error>(())
 //! ```
 //!
-//! Messages implement `Send` and can be held across an `.await`.
+//! The message types implement `Send`, so you can keep a message across `.await`.
 //!
 //! # Names
 //!
-//! The names come from the ASN.1 of the specification:
+//! The bindings use the ASN.1 names from TS 36.413.
 //!
 //! | ASN.1 | Rust |
 //! |---|---|
@@ -199,11 +201,17 @@
 //! | `SEQUENCE` | A struct |
 //! | `SEQUENCE OF` | A struct with a `Vec` |
 //!
-//! Rust integer bindings hold at most 64 bits. An extensible ASN.1 integer can be
-//! larger. Reading a larger value returns [`ErrorKind::Limit`].
+//! The bindings support integers up to 64 bits. A wider value in an extensible type does not
+//! decode. `check()` reports it as a value of a later version. Other IEs remain readable.
 //!
-//! Use [`aper`] for the aligned PER codec, [`identity`] for 3GPP identities and
-//! [oxirush-nas](https://docs.rs/oxirush-nas) to decode a NAS-PDU.
+//! [`aper`] is the crate oxirush-aper, in the version that this crate uses. Take its types
+//! from there instead of adding a dependency.
+//!
+//! # Related crates
+//!
+//! [oxirush-sctp](https://docs.rs/oxirush-sctp) transports S1AP messages.
+//! [oxirush-nas](https://docs.rs/oxirush-nas) decodes NAS payloads.
+//! Use [oxirush-ngap](https://docs.rs/oxirush-ngap) for 5G signalling.
 // The links to the items of the feature `tree` are checked in a build with this feature.
 #![cfg_attr(not(feature = "tree"), allow(rustdoc::broken_intra_doc_links))]
 #![forbid(unsafe_code)]
@@ -262,26 +270,6 @@ pub use oxirush_utils::identity;
 ///
 /// To read and edit the tree of a PDU, use [`paths`]. The functions of this module take
 /// plain paths, such as `/ies/0`.
-///
-/// With the matching `oxirush-aper` 0.5 checkout, reuse a parsed S1AP
-/// path for reads and edits. The [`tree::Tree`] implementation reads and
-/// writes the same message tree as [`s1ap::S1APPDU::to_tree`].
-///
-/// ```
-/// use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
-///
-/// let mut message = tree!({"message": "UEContextReleaseRequest", "ies": [
-///     {"MME-UE-S1AP-ID": 42},
-///     {"eNB-UE-S1AP-ID": 7},
-///     {"Cause": {"radioNetwork": "user-inactivity"}},
-/// ]});
-/// let enb_id = tree::Path::new("/s1ap/eNB-UE-S1AP-ID")?;
-/// paths::set(&mut message, &enb_id, tree!(9))?;
-/// assert_eq!(paths::select(&message, &enb_id)?, [&tree!(9)]);
-/// let pdu: S1APPDU<'static> = tree::from_value(&message)?;
-/// assert_eq!(pdu.to_tree(), message);
-/// # Ok::<(), Box<dyn std::error::Error>>(())
-/// ```
 #[cfg(feature = "tree")]
 pub use oxirush_utils::tree;
 
@@ -291,8 +279,7 @@ pub use oxirush_aper::{
     AsnType, BitString, Bits, Criticality, Decode, Direction, Encode, Error, ErrorKind, Fault,
     Faults, ObjectSet, Octets, OwnedOctets, Presence, decode, encode,
 };
-/// A difference between a PDU and its specification. `check()` of a PDU returns a list of
-/// them.
+/// A discrepancy reported by [`S1APPDU::check`](s1ap::S1APPDU::check).
 ///
 /// ```
 /// use oxirush_s1ap::{Deviation, build_s1ap, s1ap::*};
@@ -312,7 +299,6 @@ pub use registry::S1ap;
 /// [`Ie`], which has the number of the IE and the type of its value.
 pub use registry::ie;
 pub use s1ap::S1apPduKind;
-
 pub use transport::{PORT, PPID, Sender, UeIds};
 
 /// Compiles and runs the examples of the README.

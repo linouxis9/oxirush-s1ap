@@ -4,11 +4,13 @@
 [![Documentation](https://docs.rs/oxirush-s1ap/badge.svg)](https://docs.rs/oxirush-s1ap)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Decode, build and check S1AP messages in Rust. An LTE base station (eNB) and a mobility
-management entity (MME) exchange these messages over SCTP (3GPP TS 36.413 V19.2.0, aligned PER).
+Decode, build and check S1AP messages between an LTE base station (eNB) and the core
+network's Mobility Management Entity (MME). The codec implements aligned PER for the
+ASN.1 types in 3GPP TS 36.413 V19.2.0.
 
-A protocol data unit (PDU) carries one message. Each message contains information elements
-(IEs), such as the two identifiers for a user equipment (UE) connection.
+Each protocol data unit (PDU) carries one message. Its information elements (IEs)
+have names and a criticality. For an unknown IE the criticality tells the receiver
+to reject the message, ignore the IE, or ignore it and notify the sender.
 
 ```rust
 use oxirush_s1ap::{build_s1ap, extract_s1ap_ies, s1ap::*};
@@ -46,46 +48,50 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## Installation
 
-Version 0.7 is unreleased. The examples below use the Git version and Rust 1.88 or later.
+Use Rust 1.88 or later. Version 0.7 is unreleased. The examples on this page use
+these dependencies.
 
 ```toml
 [dependencies]
 oxirush-s1ap = { git = "https://github.com/linouxis9/oxirush-s1ap", features = ["tree"] }
-hex = "0.4" # for the examples of this page
+hex = "0.4"
 ```
 
-No features are enabled by default. Enable `tree` to read and edit JSON trees.
-Use `oxirush_s1ap::aper`, `oxirush_s1ap::identity` and, with `tree`,
-`oxirush_s1ap::tree` for the versions that this crate uses.
+The optional feature `tree` enables JSON trees and edits by path. Omit `features` for
+the default typed API.
 
-Parsed paths in `tree` and the `tree::Tree` implementation require the matching
-`oxirush-aper` 0.5 checkout. If you depend directly on a shared Git crate, copy
-both its URL and revision from [`Cargo.toml`](Cargo.toml) so Cargo uses one copy
-of its types.
+The crate exports the crates that it uses: `oxirush_s1ap::aper` is the PER codec,
+`oxirush_s1ap::identity` has the PLMN identities, and `oxirush_s1ap::tree` has the trees.
+Take their types from there, so that Cargo uses one copy of them.
 
-## Which function do I use?
+## Which function to use
 
 | Task | API |
 |---|---|
-| Read one IE or a group of IEs | `pdu.ie::<ie::Cause>()` or `extract_s1ap_ies!` |
+| Identify the message | `S1APPDU::decode()`, then `pdu.kind()` |
+| Detect octets after the message | `S1APPDU::decode_with_faults()`. `decode()` ignores them |
+| Read one IE or every occurrence | `pdu.ie::<ie::Cause>()` or `pdu.ies::<ie::Cause>()` |
+| Read several IEs by name | `extract_s1ap_ies!` |
 | Read every IE, including unknown ones | `pdu.protocol_ies()` |
-| Read or build a list of bearers | `pdu.items::<ie::E_RABSetupListBearerSURes>()` or the list's `from_items` |
-| Build a message | `build_s1ap!` and the `helpers` module |
-| Change an IE | `pdu.put_ie::<ie::Cause>(value)` |
-| Find deviations and select a protocol cause | `pdu.check()` and `answer()` |
-| Check the outer encoding, including trailing octets | `aper::decode_with_faults::<S1APPDU>` |
-| Read or edit a JSON tree | `pdu.to_tree()` and [`paths`] |
+| Read or build a list of bearers | `pdu.items::<ie::E_RABSetupListBearerSURes>()`, or `from_items()` of the list |
+| Decode a particular message | `pdu.decode_value::<InitialUEMessage>()` |
+| Build a message or change an IE | `build_s1ap!` or `pdu.put_ie::<ie::Cause>(value)` |
+| Create a PLMN, a tracking area or a cell identity | `helpers` |
+| Check a message and choose the cause to answer | `pdu.check()` and `answer()` |
+| Send a PDU over SCTP | `PPID`, `PORT`, and `pdu.stream(Sender::Enb, streams)` for its stream |
+| Find the UE of a PDU | `pdu.ue_ids()` |
+| Decode or encode a handover container | `oxirush_s1ap::decode()` or `oxirush_s1ap::encode()` |
+| Read or edit a field by path | `pdu.select_at()` or `pdu.set_at()`, with the feature `tree` |
 
-## Answer an eNB, from S1 SETUP to INITIAL CONTEXT SETUP
+## Follow one UE from S1 setup to initial context setup
 
-The base station (eNB) sets up the S1 interface and forwards the phone's ATTACH REQUEST.
-The MME sends an AUTHENTICATION REQUEST, then sets up the default bearer after NAS security starts.
-The example omits the intermediate exchanges.
+The eNB advertises its identity and tracking areas, and the MME answers. The eNB then
+forwards the UE's NAS attach request in an INITIAL UE MESSAGE. The MME assigns its UE
+ID and sends a downlink NAS message. After the security procedures of NAS, it sends the
+UE context and the default bearer to the eNB.
 
-S1AP carries NAS messages as bytes. The protected ATTACH ACCEPT comes from
-[`protected_attach_accept_keeps_the_inner_message`](https://github.com/linouxis9/oxirush-nas/blob/79107315a4306891723ca95bc07f78aa948809b5/src/nas_eps/security.rs)
-in oxirush-nas. That test verifies the message at the receiver. This example checks that S1AP
-forwards the same bytes. The security key here is a placeholder for the codec example.
+The example omits the exchanges in between, and its security key is a placeholder.
+Use [oxirush-nas](https://github.com/linouxis9/oxirush-nas) to read the NAS messages.
 
 ```rust
 use oxirush_s1ap::helpers::*;
@@ -233,9 +239,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## Decode a PDU and read its IEs
 
-`decode` reads the envelope of a PDU: its direction, its procedure, its
-criticality and the octets of its message. An IE is decoded when you read
-it: an IE that does not decode fails only the read that asks for it.
+Identify the protocol by the SCTP payload protocol identifier: `PPID` is 18 for S1AP and
+60 for NGAP. Bytes of one protocol can decode as a message of the other.
+
+`S1APPDU::decode` reads the envelope. It normally borrows the message bytes from the
+receive buffer. Fragmented open types require a copy. To reuse the buffer, call
+`into_owned()` on the PDU or on the fields you need to keep.
 
 ```rust
 use oxirush_s1ap::{S1apPduKind, extract_s1ap_ies, ie, s1ap::*};
@@ -272,29 +281,33 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-`pdu.decode_value()` returns the message and its encoded IEs. The extractor reads the
-first occurrence of each requested IE. Use `ies::<T>()` to read every occurrence.
-An expression after `=>` converts the decoded value.
+Reading selected IEs leaves the others undecoded. Use `check()` before acting on a
+message. The macro reads the first occurrence of each requested IE. Choose the keyword
+for each field separately.
 
-| Field | Type | Missing IE | IE fails to decode |
-|---|---|---|---|
-| `req` | `T` | `MissingIe` | Error |
-| `opt` | `Option<T>` | `None` | Error |
+| Keyword | Type | IE is missing | IE does not decode |
+|-------|----|------------------------|-------------------------|
+| `req` | `T` | Error `MissingIe` | Error `UndecodableIe` |
+| `opt` | `Option<T>` | `None` | Error `UndecodableIe` |
 | `lax` | `Option<T>` | `None` | `None` |
 
-Use `lax` for best-effort reads such as a trace summary. It hides errors regardless of
-the IE's criticality. Check the message separately when deciding how to respond.
+`req` and `opt` return errors from the enclosing function. A call with only `lax` fields
+gives `None` for a missing IE, unreadable content and the wrong message. Use it only
+when these cases can share a result.
+
+An expression after `=>` converts the value. The macro checks at compile time that the
+message can have the IE. Use `pdu.ie::<T>()` to look for another one.
 
 ## Build a PDU
 
-An IE name drops the ASN.1 prefix `id-` and replaces each hyphen with an underscore.
-For example, `id-MME-UE-S1AP-ID` becomes `MME_UE_S1AP_ID`.
+The macro uses the criticalities of the procedure and its IEs from TS 36.413. Write the IEs
+in the order of the message's documentation.
 
 | Syntax | Result |
 |---|---|
-| `Name(value)` | Use the criticality assigned by the message's ASN.1 object set |
-| `OPT Name(option)` | Add the IE only for `Some(value)` |
-| `REJECT Name(value)`, `IGNORE ...`, `NOTIFY ...` | Set the criticality explicitly |
+| `Name(value)` | Adds the IE with the criticality of the specification |
+| `OPT Name(option)` | Adds the IE only for `Some(value)` |
+| `REJECT Name(value)`, `IGNORE ...`, `NOTIFY ...` | Adds the IE with this criticality, also one that the message cannot have |
 
 ```rust
 use oxirush_s1ap::{build_s1ap, ie, s1ap::*};
@@ -313,10 +326,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+| ASN.1 | Rust |
+|---|---|
+| `id-MME-UE-S1AP-ID` (an IE) | `MME_UE_S1AP_ID` |
+| `Pre-emptionCapability` (a type) | `PreEmptionCapability` |
+| `pLMNidentity` (a field) | `plmn_identity` |
+
 ## Read each bearer in an E-RAB SETUP RESPONSE
 
-An E-RAB carries the phone's traffic. Each list item has its own identifier and criticality.
-`items` returns the recognized items. An absent list produces an empty iterator.
+An E-RAB carries the UE's traffic. Each list item is an IE with its own criticality.
+`items` returns the recognized items. An absent list gives no items.
 
 ```rust
 use oxirush_s1ap::{ie, s1ap::S1APPDU};
@@ -339,8 +358,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## Decode a handover container
 
-For a handover within LTE, the source eNB encodes the target cell and UE history in
-`Source-ToTarget-TransparentContainer` (TS 36.413 §9.2.1.56).
+Choose the type of the transparent container by the handover procedure and direction
+(TS 36.413 §§9.2.1.56–57). This example reads a source-to-target container for LTE.
+The RRC container stays opaque.
 
 ```rust
 use oxirush_s1ap::s1ap::SourceeNBToTargeteNBTransparentContainer;
@@ -354,14 +374,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-## Diagnose an S1 SETUP REQUEST
+## Check a message and answer it
 
-`check` reports deviations from the message's object set. For this initiating request,
-`answer` chooses a rejecting error ahead of an error that only requires notification.
-The MME reports the errors in an S1 SETUP FAILURE when it rejects this request.
+`check()` decodes the known IEs and compares them with the message definition. It
+returns an empty list when it finds no deviations. `check_structure()` checks presence,
+criticality, order and duplicates without decoding the values. Both return an error if
+the list of IEs cannot be read.
 
-Responses, transfer syntax errors and ERROR INDICATION have separate rules (TS 36.413 §§10.2–10.5).
-Never answer an ERROR INDICATION with another ERROR INDICATION.
+Use `deviation.inner()` for the problem inside a list item or an extension. The outer
+deviation has the place.
+
+Pass the complete list of deviations to `answer()`. It returns a cause and a rejection
+flag, or `None` if there is nothing to report. A rejection takes precedence over an
+earlier notification (TS 36.413 §10.5).
 
 ```rust
 use oxirush_s1ap::{answer, build_s1ap, s1ap::*};
@@ -393,22 +418,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-`check_structure()` checks IE presence, order, multiplicity and criticality.
-`check()` also checks known values, including assigned extensions. Use
-`Deviation::inner()` to inspect the fault inside a list item.
+The MME can send S1 SETUP FAILURE here because it received an initiating message.
+Apply the rules of the procedure before you send anything:
 
-A transfer syntax error takes precedence over abstract syntax errors.
-`ErrorKind::Limit` reports a local decoder limit. It does not show that the
-peer sent an invalid message.
+- Handle a response that lacks a mandatory IE locally (§10.3.5).
+- Never answer an ERROR INDICATION with another one (§10.5).
+- A notification alone lets the procedure continue.
+
+A transfer syntax error takes precedence over abstract syntax errors, even for an IE
+with criticality `ignore` (§10.2). `Deviation::OutsideRoot` is a value of a later version:
+the criticality of its IE decides.
 
 ## Edit a PDU as JSON
 
-With the `tree` feature, [`paths`] reads and edits a PDU as a JSON tree.
-A path starts with `/s1ap` followed by the IE name. Pass a string or parse
-a `tree::Path` once for repeated reads and edits. The `tree::Tree` implementation
-of `S1APPDU` uses the same message tree as `S1APPDU::to_tree`.
+With the feature `tree`, call `to_tree()` to read several fields or edit several IEs.
+Each value has a path, which starts with `/s1ap` and the name of the IE. An unchanged IE
+keeps its value octets, position and criticality.
 
-A tree can contain key material and complete NAS messages. Keep it out of logs.
+For repeated reads of one IE, parse a `tree::Path` once and use `select_at()`. The same
+path works with `paths::select`, `set`, `insert`, `remove` and `open`.
+
+A tree can contain keys and complete NAS messages. Keep it out of logs.
 
 ```rust
 use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
@@ -460,29 +490,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-The tree is the crate's own JSON, with the names of the specification, and
-not the JSON Encoding Rules (ITU-T X.697).
-[The `tree` module](https://docs.rs/oxirush-s1ap/latest/oxirush_s1ap/paths/)
-has the rules of the paths and more examples: adding and removing IEs,
-repeated IEs, list items, ENUMERATED names, handover containers, and
-`paths::at`, which names the type at a path and what its tree takes.
-
-The three paging indexes are unsigned numbers in the message tree.
-The wire encoding uses the fixed widths in TS 36.413 §§9.2.3.10, 9.2.3.46 and 9.2.3.47.
-
-| Paging IE | Range in the tree | Bits on the wire |
-|---|---:|---:|
-| `UEIdentityIndexValue` | 0–1023 | 10 |
-| `NB-IoT-UEIdentityIndexValue` | 0–4095 | 12 |
-| `extended-UEIdentityIndexValue` | 0–16383 | 14 |
+The tree has the names of the ASN.1, in a JSON form of this crate. The module [`paths`]
+describes paths, repeated IEs, wildcards, lists, ENUMERATED names and handover
+containers.
 
 ## Write a message from its tree
 
-A tree names the message, in any case, and lists its IEs. The name gives the
-direction, the procedure code and the criticalities. An IE can also be
-written as its octets, whatever they are, to send a broken message on
-purpose. A tree implements `Serialize` and `Deserialize`, so any format of
-serde writes it and reads it back.
+Name the message and list its IEs in order. The message definition gives the procedure
+code, the direction and the criticalities. An IE that the message cannot have needs a
+`criticality`. Any IE can be written as its octets, right or wrong.
+
+The tree implements serde's `Serialize` and `Deserialize`. To read JSON text, use
+`text.parse::<tree::Value>()`.
 
 ```rust
 use oxirush_s1ap::{paths, s1ap::S1APPDU, tree};
@@ -522,13 +541,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## Limits
 
-- The application manages SCTP, procedure state and conditional IE requirements.
-- A decoded PDU preserves opaque extension data. Rebuilding a typed value can discard
-  additions unknown to the bindings.
-- RRC and most inter-system handover containers stay opaque. Call
-  `oxirush_ngap::paths::register()` to open supported NG-RAN containers.
-- Bound incoming PDU sizes before allocating trees. Memory use depends on the IE types,
-  lengths and nesting.
+- `ErrorKind::Limit` means that the decoder reached a local limit. It does not show that
+  the sender made an error.
+- `Debug` shows only the length of opaque octets. Treat trees and encoded PDUs as
+  sensitive. They can contain subscriber identities and keys.
+- The codec keeps no association, UE or procedure state.
+- `check()` does not enforce conditions that depend on the procedure or the UE state.
+- Typed values drop unknown SEQUENCE additions when they are encoded again. Change one IE
+  with `put_ie()` or the tree to keep the others.
+- RRC containers stay opaque. `paths::open` decodes a handover container. Call
+  `oxirush_ngap::paths::register()` first for the containers of NGAP.
+- Bound the size of received PDUs. A tree of many small IEs takes far more memory than
+  the octets.
 
 ## Performance
 
@@ -550,28 +574,31 @@ never overlap those of this crate.
 [`benches/README.md`](benches/README.md) has each PDU, the readers and the
 checks, the method and the command.
 
-## Tests and fuzzing
+## Tests
 
 ```sh
 cargo test --all-features
 cargo run --example s1ap_build_pdu
+cargo run --example s1ap_extract_ies
+cargo run --example s1ap_tree --features tree
 ```
 
-The Rust examples above run as documentation tests. The test corpus includes pycrate
-vectors and messages captured from an Open5GS MME in a lab.
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to regenerate the bindings, check the
-fixtures with TShark and run the fuzz targets.
-[SECURITY.md](SECURITY.md) explains how to report a vulnerability.
-
-## Related crates
-
-Use [oxirush-nas](https://github.com/linouxis9/oxirush-nas) to read the carried NAS message,
-[oxirush-ngap](https://github.com/linouxis9/oxirush-ngap) for 5G access signalling and
-[oxirush-sctp](https://github.com/linouxis9/oxirush-sctp) for the transport.
+The tests run the examples of this page. The fixtures include messages from pycrate
+0.8.1 and PDUs from a lab run with the MME of Open5GS.
+[CONTRIBUTING.md](CONTRIBUTING.md) describes the comparisons with other decoders and the
+fuzz targets. Report security issues privately as [SECURITY.md](SECURITY.md) says.
 
 ## License
 
-Copyright 2025-2026 Valentin D'Emmanuele. Licensed under the Apache License,
-Version 2.0: see [LICENSE](LICENSE).
+Copyright 2025-2026 Valentin D'Emmanuele. Licensed under the
+[Apache License, Version 2.0](LICENSE).
+
+## Related crates
+
+- [oxirush-sctp](https://github.com/linouxis9/oxirush-sctp) transports S1AP messages.
+- [oxirush-nas](https://github.com/linouxis9/oxirush-nas) decodes NAS payloads.
+- [oxirush-ngap](https://github.com/linouxis9/oxirush-ngap) handles 5G signalling.
+
+See the [crate index](https://docs.rs/oxirush) for other protocols.
 
 [`paths`]: https://docs.rs/oxirush-s1ap/latest/oxirush_s1ap/paths/index.html
