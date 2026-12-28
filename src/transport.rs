@@ -19,6 +19,7 @@
 //! PDU and its SCTP stream.
 
 use oxirush_aper::Presence;
+use oxirush_aper::protocol::Source;
 
 use crate::s1ap::{S1APPDU, UES1APIDs};
 use crate::{Error, ErrorKind, Ie, S1ap, ie};
@@ -29,11 +30,12 @@ pub const PPID: u32 = 18;
 /// The SCTP port of the MME (TS 36.412 §7).
 pub const PORT: u16 = 36412;
 
-// The IEs with an identifier of the UE.
-const UE_IDS: [u16; 3] = [
+// The IEs with an identifier of the UE. The last one is in a PATH SWITCH REQUEST.
+const UE_IDS: [u16; 4] = [
     ie::MME_UE_S1AP_ID::ID,
     ie::eNB_UE_S1AP_ID::ID,
     ie::UE_S1AP_IDs::ID,
+    ie::SourceMME_UE_S1AP_ID::ID,
 ];
 
 /// The identifiers of a UE that a PDU has. [`S1APPDU::ue_ids`] returns them.
@@ -59,40 +61,52 @@ impl S1APPDU<'_> {
     ///
     /// An identifier is `None` if the PDU does not have it, or if it does not decode.
     ///
+    /// A PATH SWITCH REQUEST has the MME UE S1AP ID under the name Source MME UE S1AP ID.
+    ///
     /// # Examples
     ///
     /// ```
     /// use oxirush_s1ap::{UeIds, build_s1ap, s1ap::*};
     ///
     /// let pdu = build_s1ap!(UEContextReleaseCommand,
-    ///     UE_S1AP_IDs(UES1APIDPair {
-    ///         mme_ue_s1ap_id: MMEUES1APID(42),
-    ///         enb_ue_s1ap_id: ENBUES1APID(7),
-    ///         ie_extensions: None,
-    ///     }),
+    ///     UE_S1AP_IDs(UES1APIDPair::new(MMEUES1APID(42), ENBUES1APID(7))),
     ///     Cause(CauseNas::normal_release),
     /// )?;
     /// assert_eq!(pdu.ue_ids(), UeIds { mme: Some(42), enb: Some(7) });
     /// # Ok::<(), oxirush_s1ap::Error>(())
     /// ```
     pub fn ue_ids(&self) -> UeIds {
-        let ids = UeIds {
-            mme: (self.opt_ie::<ie::MME_UE_S1AP_ID>().ok().flatten()).map(|id| id.0),
-            enb: (self.opt_ie::<ie::eNB_UE_S1AP_ID>().ok().flatten()).map(|id| id.0),
-        };
-        if ids != UeIds::default() {
-            return ids;
+        // The first IE with an identifier decides, also one that does not decode.
+        let (mut mme, mut enb) = (None, None);
+        let mut ies = Source::<S1ap>::__of_pdu(self).__walk();
+        while (mme.is_none() || enb.is_none())
+            && let Some(Ok(ie)) = ies.next_where(|id| UE_IDS.contains(&id))
+        {
+            let (first, second) = match ie.id() {
+                // The two IEs have one type.
+                ie::MME_UE_S1AP_ID::ID | ie::SourceMME_UE_S1AP_ID::ID => {
+                    let id = ie.decode::<ie::MME_UE_S1AP_ID>("").ok();
+                    (Some(id.map(|id| id.0)), None)
+                }
+                ie::eNB_UE_S1AP_ID::ID => {
+                    let id = ie.decode::<ie::eNB_UE_S1AP_ID>("").ok();
+                    (None, Some(id.map(|id| id.0)))
+                }
+                _ => match ie.decode::<ie::UE_S1AP_IDs>("") {
+                    Ok(UES1APIDs::uE_S1AP_ID_pair(pair)) => (
+                        Some(Some(pair.mme_ue_s1ap_id.0)),
+                        Some(Some(pair.enb_ue_s1ap_id.0)),
+                    ),
+                    Ok(UES1APIDs::mME_UE_S1AP_ID(id)) => (Some(Some(id.0)), None),
+                    _ => (None, None),
+                },
+            };
+            mme = mme.or(first);
+            enb = enb.or(second);
         }
-        match self.opt_ie::<ie::UE_S1AP_IDs>() {
-            Ok(Some(UES1APIDs::uE_S1AP_ID_pair(pair))) => UeIds {
-                mme: Some(pair.mme_ue_s1ap_id.0),
-                enb: Some(pair.enb_ue_s1ap_id.0),
-            },
-            Ok(Some(UES1APIDs::mME_UE_S1AP_ID(id))) => UeIds {
-                mme: Some(id.0),
-                enb: None,
-            },
-            _ => ids,
+        UeIds {
+            mme: mme.flatten(),
+            enb: enb.flatten(),
         }
     }
 

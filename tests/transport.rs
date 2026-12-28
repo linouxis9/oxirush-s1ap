@@ -18,7 +18,7 @@
 //! The UE identifiers, the signalling and the SCTP stream of a PDU.
 
 use oxirush_s1ap::{
-    Criticality, Direction, ErrorKind, PORT, PPID, S1ap, Sender, UeIds, build_s1ap, s1ap::*,
+    Criticality, Direction, ErrorKind, Ie, PORT, PPID, S1ap, Sender, UeIds, build_s1ap, ie, s1ap::*,
 };
 
 /// The messages of the procedures that do not use UE-associated signalling, by the clause of
@@ -152,6 +152,50 @@ fn a_node_sends_each_message_of_a_ue_on_one_stream() {
     }
     // Two streams: the second one is that of every UE
     assert_eq!(both.stream(Sender::Mme, 2).unwrap(), 1);
+}
+
+/// TS 36.413 clause 8.4.4: the request has the identifier under the name of the source.
+#[test]
+fn a_path_switch_request_names_the_ue_of_the_source() {
+    let pdu = build_s1ap!(
+        PathSwitchRequest,
+        eNB_UE_S1AP_ID(7),
+        SourceMME_UE_S1AP_ID(42)
+    )
+    .unwrap();
+    let ids = UeIds {
+        mme: Some(42),
+        enb: Some(7),
+    };
+    assert_eq!(pdu.ue_ids(), ids);
+    assert_eq!(pdu.stream(Sender::Enb, 10).unwrap(), 8);
+    let shown = pdu.to_string();
+    assert!(
+        shown.ends_with("SourceMME-UE-S1AP-ID 42, eNB-UE-S1AP-ID 7"),
+        "{shown}"
+    );
+}
+
+#[test]
+fn the_first_identifier_decides() {
+    // The identifier has no octets
+    let id = |octets: &'static [u8]| ProtocolIEField {
+        id: ie::MME_UE_S1AP_ID::ID.into(),
+        criticality: Criticality::Reject,
+        value: octets.into(),
+    };
+    let of = |fields| {
+        let message = UplinkNASTransport {
+            protocol_ies: ProtocolIEContainer(fields),
+        };
+        S1APPDU::of_message(&message, Criticality::Ignore)
+            .unwrap()
+            .ue_ids()
+            .mme
+    };
+    assert_eq!(of(vec![id(&[])]), None);
+    assert_eq!(of(vec![id(&[]), id(&[0, 2])]), None);
+    assert_eq!(of(vec![id(&[0, 1]), id(&[0, 2])]), Some(1));
 }
 
 #[test]

@@ -33,7 +33,8 @@ oxirush-s1ap together.
 - `PPID` and `PORT` are the SCTP numbers of S1AP. `stream()` of a PDU returns its SCTP stream:
   stream 0, or the stream of its UE.
 - `ue_ids()` returns the MME UE S1AP ID and the eNB UE S1AP ID of a PDU, and
-  `is_ue_associated()` whether it uses UE-associated signalling.
+  `is_ue_associated()` whether it uses UE-associated signalling. In a PATH SWITCH REQUEST, the first
+  one is the Source MME UE S1AP ID. The text of the PDU shows it too.
 - `Error::is_of_later_version()` identifies an unknown addition to an extensible type.
 - Message documentation lists IE names and types.
 - `new()` of a struct takes its mandatory fields. Write `TAI::new(network, 1)` instead of a literal
