@@ -633,7 +633,9 @@ cargo run --example setup --features sctp
 ```
 
 The tests run the examples of this page, and compile the one of SCTP. Without SCTP in the
-kernel, the tests of `connection` skip. The fixtures include messages from pycrate
+kernel, the tests of `connection` skip.
+
+The fixtures include messages from pycrate
 0.8.1 and PDUs from a lab run with the MME of Open5GS.
 [CONTRIBUTING.md](CONTRIBUTING.md) describes the comparisons with other decoders and the
 fuzz targets. Report security issues privately as [SECURITY.md](SECURITY.md) says.
