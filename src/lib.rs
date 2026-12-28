@@ -237,6 +237,7 @@ mod tree_registry;
 pub mod s1ap;
 #[doc(hidden)]
 pub mod registry;
+mod transport;
 
 oxirush_aper::__pdu! {
     pdu S1APPDU, protocol S1ap, name oxirush_s1ap, bindings s1ap,
@@ -311,6 +312,8 @@ pub use registry::S1ap;
 /// [`Ie`], which has the number of the IE and the type of its value.
 pub use registry::ie;
 pub use s1ap::S1apPduKind;
+
+pub use transport::{PORT, PPID, Sender, UeIds};
 
 /// Compiles and runs the examples of the README.
 #[cfg(all(doctest, feature = "tree"))]
