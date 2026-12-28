@@ -269,8 +269,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 An MME calls `Listener::bind()`, then `accept()` for each eNB. A `Connection` starts no
 task and no timer, and does not match responses with requests. To send from one task and
-receive in another, share it in an `Arc`. For options such as several local addresses,
-connect a socket of `connection::sctp` and pass it to `Connection::new()`.
+receive in another, share it in an `Arc`. For options such as several local addresses or
+a larger receive buffer, connect a socket of `connection::sctp` and pass it to
+`Connection::new()`.
 
 "Protocol not supported" means that the kernel has no SCTP: run `sudo modprobe sctp`.
 
