@@ -14,15 +14,6 @@ The published table used rasn 0.29.
 python3 ../oxirush-aper/protocols/benches/compare/compare.py --core 3
 ```
 
-## E-RAB list checks
-
-Run `cargo bench --manifest-path benches/Cargo.toml --bench erab`. The input sizes are
-1, 16 and 256 items. Repeated bearer IDs exercise the list's ASN.1 bounds and do not
-describe a UE with 256 distinct bearers.
-
-The benchmark checks the expected item counts and distinguishes a wrong first or last item.
-It reports allocations and separates typed reads, structure and value checks, inspection and edits.
-
 ## The six PDUs
 
 Each implementation decodes a PDU with all its IEs as their types, and encodes it from the values

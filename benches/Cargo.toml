@@ -45,10 +45,6 @@ path = "../../oxirush-aper/protocols/benches/benches/allocations.rs"
 harness = false
 
 [[bench]]
-name = "erab"
-harness = false
-
-[[bench]]
 name = "heap"
 path = "../../oxirush-aper/protocols/benches/benches/heap.rs"
 harness = false

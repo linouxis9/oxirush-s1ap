@@ -164,7 +164,6 @@ The benchmark package in `benches/` uses the same oxirush-aper checkout.
 cd benches
 cargo bench --bench codec -- decode/            # time
 cargo bench --bench allocations                 # allocations
-cargo bench --bench erab                        # S1AP bearer lists
 cargo bench --bench heap -- to-tree/fixtures    # where they are made
 ```
 
