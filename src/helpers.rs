@@ -29,6 +29,7 @@
 //! | [`TaiEps`] | [`TAI`] | `TaiEps::try_from` |
 //! | [`STmsiEps`] | [`STMSI`] | `STmsiEps::from` |
 //! | [`GutiEps`] | [`GUMMEI`] | |
+//! | [`EpsBearerId`] | [`ERABID`] | `EpsBearerId::try_from` |
 //! | `u32` | [`GTPTEID`], [`MTMSI`] | `u32::from` |
 //! | `u16` | [`TAC`], [`MMEGroupID`] | `u16::from` |
 //! | `u8` | [`MMECode`] | `u8::from` |
@@ -38,7 +39,7 @@
 //! `13 00 14` in NAS.
 
 use oxirush_aper::{BitString, Bits};
-use oxirush_utils::identity::{self, GutiEps, Plmn, STmsiEps, TaiEps};
+use oxirush_utils::identity::{self, EpsBearerId, GutiEps, Plmn, STmsiEps, TaiEps};
 
 use crate::s1ap::*;
 use crate::{Error, ErrorKind};
@@ -258,6 +259,22 @@ impl From<STMSI> for STmsiEps {
 impl From<GutiEps> for GUMMEI {
     fn from(id: GutiEps) -> Self {
         gummei(id.plmn(), id.mme_group_id(), id.mme_code())
+    }
+}
+
+impl From<EpsBearerId> for ERABID {
+    fn from(bearer: EpsBearerId) -> Self {
+        Self(bearer.0.into())
+    }
+}
+
+/// Fails if the number does not fit in the 8 bits of an [`EpsBearerId`]. The type of the
+/// E-RAB ID is extensible, so a peer can send such a number.
+impl TryFrom<ERABID> for EpsBearerId {
+    type Error = Error;
+
+    fn try_from(id: ERABID) -> Result<Self, Error> {
+        Ok(Self(fits("the E-RAB ID", id.0, 8)? as u8))
     }
 }
 

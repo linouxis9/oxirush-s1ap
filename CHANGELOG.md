@@ -47,6 +47,7 @@ oxirush-s1ap together.
   its length. Write it instead of a `GlobalENBID` with `ENBID::macroENB_ID(Bits::new(id, 20)?)`.
 - `TAI`, `STMSI` and `GUMMEI` convert from `TaiEps`, `STmsiEps` and `GutiEps` of `identity`, and the
   first two back. An IE of `build_s1ap!` takes these types too.
+- `ERABID` converts from the `EpsBearerId` of `identity`, and back with `try_from()`.
 - `GTPTEID` and `MTMSI` convert from and to `u32`, `TAC` and `MMEGroupID` from and to `u16`, and
   `MMECode` from and to `u8`. Write `GTPTEID::from(1)` instead of `GTPTEID([0, 0, 0, 1])`, and
   `u32::from(teid)` instead of `u32::from_be_bytes(teid.0)`.

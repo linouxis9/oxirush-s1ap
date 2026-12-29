@@ -6,7 +6,7 @@
 use oxirush_s1ap::ErrorKind;
 use oxirush_s1ap::aper::{BitString, Bits};
 use oxirush_s1ap::helpers::*;
-use oxirush_s1ap::identity::{GutiEps, Plmn, STmsiEps, TaiEps};
+use oxirush_s1ap::identity::{EpsBearerId, GutiEps, Plmn, STmsiEps, TaiEps};
 use oxirush_s1ap::s1ap::*;
 use oxirush_s1ap::{build_s1ap, ie};
 
@@ -66,6 +66,12 @@ fn an_identity_converts_to_the_value_of_s1ap() {
     assert_eq!(written.mmec, MMECode([0xca]));
     assert_eq!(written.m_tmsi, MTMSI([0xde, 0xad, 0xbe, 0xef]));
     assert_eq!(STmsiEps::from(written), id);
+
+    let bearer = EpsBearerId(6);
+    assert_eq!(ERABID::from(bearer), ERABID(6));
+    assert_eq!(EpsBearerId::try_from(ERABID(6)), Ok(bearer));
+    let error = EpsBearerId::try_from(ERABID(256)).unwrap_err();
+    assert_eq!(error.to_string(), "the E-RAB ID 256 does not fit in 8 bits");
 
     // An IE takes them too
     let pdu = build_s1ap!(InitialUEMessage, S_TMSI(id)).unwrap();
