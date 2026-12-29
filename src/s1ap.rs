@@ -760,6 +760,11 @@ pub mod s1_ap_containers {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ProtocolIEContainer<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ProtocolIEContainer<'_> {
         const NAME: &'static str = "ProtocolIE-Container";
     }
@@ -859,6 +864,11 @@ pub mod s1_ap_containers {
     impl<'a> From<Vec<ProtocolExtensionField<'a>>> for ProtocolExtensionContainer<'a> {
         fn from(value: Vec<ProtocolExtensionField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolExtensionField<'a>; N]> for ProtocolExtensionContainer<'a> {
+        fn from(value: [ProtocolExtensionField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ProtocolExtensionContainer<'_> {
@@ -1542,6 +1552,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[PLMNidentity; N]> for BPLMNs {
+        fn from(value: [PLMNidentity; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for BPLMNs {
         const NAME: &'static str = "BPLMNs";
     }
@@ -1678,6 +1693,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for BearersSubjectToDLDiscardingList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for BearersSubjectToDLDiscardingList<'_> {
         const NAME: &'static str = "Bearers-SubjectToDLDiscardingList";
     }
@@ -1789,6 +1809,13 @@ pub mod s1_ap_ies {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for BearersSubjectToEarlyStatusTransferList<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]>
+        for BearersSubjectToEarlyStatusTransferList<'a>
+    {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for BearersSubjectToEarlyStatusTransferList<'_> {
@@ -1929,6 +1956,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for BearersSubjectToStatusTransferList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for BearersSubjectToStatusTransferList<'_> {
         const NAME: &'static str = "Bearers-SubjectToStatusTransferList";
     }
@@ -2036,6 +2068,11 @@ pub mod s1_ap_ies {
     impl<'a> From<Vec<BluetoothName<'a>>> for BluetoothMeasConfigNameList<'a> {
         fn from(value: Vec<BluetoothName<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[BluetoothName<'a>; N]> for BluetoothMeasConfigNameList<'a> {
+        fn from(value: [BluetoothName<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for BluetoothMeasConfigNameList<'_> {
@@ -2677,6 +2714,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[CNTypeRestrictionsItem; N]> for CNTypeRestrictions {
+        fn from(value: [CNTypeRestrictionsItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for CNTypeRestrictions {
         const NAME: &'static str = "CNTypeRestrictions";
     }
@@ -3031,6 +3073,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[CSGIdListItem; N]> for CSGIdList {
+        fn from(value: [CSGIdListItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for CSGIdList {
         const NAME: &'static str = "CSG-IdList";
     }
@@ -3151,6 +3198,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[CancelledCellinEAIItem; N]> for CancelledCellinEAI {
+        fn from(value: [CancelledCellinEAIItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for CancelledCellinEAI {
         const NAME: &'static str = "CancelledCellinEAI";
     }
@@ -3246,6 +3298,11 @@ pub mod s1_ap_ies {
     impl From<Vec<CancelledCellinTAIItem>> for CancelledCellinTAI {
         fn from(value: Vec<CancelledCellinTAIItem>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[CancelledCellinTAIItem; N]> for CancelledCellinTAI {
+        fn from(value: [CancelledCellinTAIItem; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for CancelledCellinTAI {
@@ -4376,6 +4433,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[CellIDBroadcastItem; N]> for CellIDBroadcast {
+        fn from(value: [CellIDBroadcastItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for CellIDBroadcast {
         const NAME: &'static str = "CellID-Broadcast";
     }
@@ -4464,6 +4526,11 @@ pub mod s1_ap_ies {
     impl From<Vec<CellIDCancelledItem>> for CellIDCancelled {
         fn from(value: Vec<CellIDCancelledItem>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[CellIDCancelledItem; N]> for CellIDCancelled {
+        fn from(value: [CellIDCancelledItem; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for CellIDCancelled {
@@ -4563,6 +4630,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[EUTRANCGI; N]> for CellIdListforMDT {
+        fn from(value: [EUTRANCGI; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for CellIdListforMDT {
         const NAME: &'static str = "CellIdListforMDT";
     }
@@ -4599,6 +4671,11 @@ pub mod s1_ap_ies {
     impl From<Vec<EUTRANCGI>> for CellIdListforQMC {
         fn from(value: Vec<EUTRANCGI>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[EUTRANCGI; N]> for CellIdListforQMC {
+        fn from(value: [EUTRANCGI; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for CellIdListforQMC {
@@ -4884,6 +4961,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[CompletedCellinEAIItem; N]> for CompletedCellinEAI {
+        fn from(value: [CompletedCellinEAIItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for CompletedCellinEAI {
         const NAME: &'static str = "CompletedCellinEAI";
     }
@@ -4972,6 +5054,11 @@ pub mod s1_ap_ies {
     impl From<Vec<CompletedCellinTAIItem>> for CompletedCellinTAI {
         fn from(value: Vec<CompletedCellinTAIItem>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[CompletedCellinTAIItem; N]> for CompletedCellinTAI {
+        fn from(value: [CompletedCellinTAIItem; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for CompletedCellinTAI {
@@ -5171,6 +5258,11 @@ pub mod s1_ap_ies {
     impl<'a> From<Vec<ConnectedengNBItem<'a>>> for ConnectedengNBList<'a> {
         fn from(value: Vec<ConnectedengNBItem<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ConnectedengNBItem<'a>; N]> for ConnectedengNBList<'a> {
+        fn from(value: [ConnectedengNBItem<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ConnectedengNBList<'_> {
@@ -5525,6 +5617,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[CriticalityDiagnosticsIEItem; N]> for CriticalityDiagnosticsIEList {
+        fn from(value: [CriticalityDiagnosticsIEItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for CriticalityDiagnosticsIEList {
         const NAME: &'static str = "CriticalityDiagnostics-IE-List";
     }
@@ -5800,6 +5897,11 @@ pub mod s1_ap_ies {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for DAPSResponseInfoList<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for DAPSResponseInfoList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for DAPSResponseInfoList<'_> {
@@ -6307,6 +6409,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABInformationList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABInformationList<'_> {
         const NAME: &'static str = "E-RABInformationList";
     }
@@ -6556,6 +6663,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABList<'_> {
         const NAME: &'static str = "E-RABList";
     }
@@ -6661,6 +6773,11 @@ pub mod s1_ap_ies {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for ERABSecurityResultList<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABSecurityResultList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ERABSecurityResultList<'_> {
@@ -6777,6 +6894,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABUsageReportList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABUsageReportList<'_> {
         const NAME: &'static str = "E-RABUsageReportList";
     }
@@ -6891,6 +7013,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[EUTRANCGI; N]> for ECGI_List {
+        fn from(value: [EUTRANCGI; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ECGI_List {
         const NAME: &'static str = "ECGI-List";
     }
@@ -6929,6 +7056,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[EUTRANCGI; N]> for ECGIList {
+        fn from(value: [EUTRANCGI; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ECGIList {
         const NAME: &'static str = "ECGIList";
     }
@@ -6965,6 +7097,11 @@ pub mod s1_ap_ies {
     impl From<Vec<EUTRANCGI>> for ECGIListForRestart {
         fn from(value: Vec<EUTRANCGI>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[EUTRANCGI; N]> for ECGIListForRestart {
+        fn from(value: [EUTRANCGI; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ECGIListForRestart {
@@ -7747,6 +7884,13 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[TransportLayerAddress<'a>; N]>
+        for ENBIndirectX2TransportLayerAddresses<'a>
+    {
+        fn from(value: [TransportLayerAddress<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ENBIndirectX2TransportLayerAddresses<'_> {
         const NAME: &'static str = "ENBIndirectX2TransportLayerAddresses";
     }
@@ -7875,6 +8019,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ENBX2ExtTLA<'a>; N]> for ENBX2ExtTLAs<'a> {
+        fn from(value: [ENBX2ExtTLA<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ENBX2ExtTLAs<'_> {
         const NAME: &'static str = "ENBX2ExtTLAs";
     }
@@ -7920,6 +8069,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[TransportLayerAddress<'a>; N]> for ENBX2GTPTLAs<'a> {
+        fn from(value: [TransportLayerAddress<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ENBX2GTPTLAs<'_> {
         const NAME: &'static str = "ENBX2GTPTLAs";
     }
@@ -7963,6 +8117,11 @@ pub mod s1_ap_ies {
     impl<'a> From<Vec<TransportLayerAddress<'a>>> for ENBX2TLAs<'a> {
         fn from(value: Vec<TransportLayerAddress<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[TransportLayerAddress<'a>; N]> for ENBX2TLAs<'a> {
+        fn from(value: [TransportLayerAddress<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ENBX2TLAs<'_> {
@@ -8049,6 +8208,11 @@ pub mod s1_ap_ies {
     impl From<Vec<PLMNidentity>> for EPLMNs {
         fn from(value: Vec<PLMNidentity>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[PLMNidentity; N]> for EPLMNs {
+        fn from(value: [PLMNidentity; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for EPLMNs {
@@ -8223,6 +8387,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[EmergencyAreaIDBroadcastItem; N]> for EmergencyAreaIDBroadcast {
+        fn from(value: [EmergencyAreaIDBroadcastItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for EmergencyAreaIDBroadcast {
         const NAME: &'static str = "EmergencyAreaID-Broadcast";
     }
@@ -8324,6 +8493,11 @@ pub mod s1_ap_ies {
     impl From<Vec<EmergencyAreaIDCancelledItem>> for EmergencyAreaIDCancelled {
         fn from(value: Vec<EmergencyAreaIDCancelledItem>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[EmergencyAreaIDCancelledItem; N]> for EmergencyAreaIDCancelled {
+        fn from(value: [EmergencyAreaIDCancelledItem; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for EmergencyAreaIDCancelled {
@@ -8429,6 +8603,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[EmergencyAreaID; N]> for EmergencyAreaIDList {
+        fn from(value: [EmergencyAreaID; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for EmergencyAreaIDList {
         const NAME: &'static str = "EmergencyAreaIDList";
     }
@@ -8465,6 +8644,11 @@ pub mod s1_ap_ies {
     impl From<Vec<EmergencyAreaID>> for EmergencyAreaIDListForRestart {
         fn from(value: Vec<EmergencyAreaID>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[EmergencyAreaID; N]> for EmergencyAreaIDListForRestart {
+        fn from(value: [EmergencyAreaID; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for EmergencyAreaIDListForRestart {
@@ -9497,6 +9681,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[LAC; N]> for ForbiddenLACs {
+        fn from(value: [LAC; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ForbiddenLACs {
         const NAME: &'static str = "ForbiddenLACs";
     }
@@ -9533,6 +9722,11 @@ pub mod s1_ap_ies {
     impl From<Vec<ForbiddenLAsItem>> for ForbiddenLAs {
         fn from(value: Vec<ForbiddenLAsItem>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[ForbiddenLAsItem; N]> for ForbiddenLAs {
+        fn from(value: [ForbiddenLAsItem; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ForbiddenLAs {
@@ -9637,6 +9831,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[TAC; N]> for ForbiddenTACs {
+        fn from(value: [TAC; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ForbiddenTACs {
         const NAME: &'static str = "ForbiddenTACs";
     }
@@ -9673,6 +9872,11 @@ pub mod s1_ap_ies {
     impl From<Vec<ForbiddenTAsItem>> for ForbiddenTAs {
         fn from(value: Vec<ForbiddenTAsItem>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[ForbiddenTAsItem; N]> for ForbiddenTAs {
+        fn from(value: [ForbiddenTAsItem; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ForbiddenTAs {
@@ -10144,6 +10348,11 @@ pub mod s1_ap_ies {
     impl From<Vec<GUMMEI>> for GUMMEIList {
         fn from(value: Vec<GUMMEI>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[GUMMEI; N]> for GUMMEIList {
+        fn from(value: [GUMMEI; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for GUMMEIList {
@@ -11578,6 +11787,13 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[InterSystemMeasurementItem<'a>; N]>
+        for InterSystemMeasurementList<'a>
+    {
+        fn from(value: [InterSystemMeasurementItem<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for InterSystemMeasurementList<'_> {
         const NAME: &'static str = "InterSystemMeasurementList";
     }
@@ -12637,6 +12853,11 @@ pub mod s1_ap_ies {
     impl From<Vec<LastVisitedPSCellInformation>> for LastVisitedPSCellList {
         fn from(value: Vec<LastVisitedPSCellInformation>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[LastVisitedPSCellInformation; N]> for LastVisitedPSCellList {
+        fn from(value: [LastVisitedPSCellInformation; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for LastVisitedPSCellList {
@@ -14106,6 +14327,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[MBSFNResultToLogInfo; N]> for MBSFNResultToLog {
+        fn from(value: [MBSFNResultToLogInfo; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for MBSFNResultToLog {
         const NAME: &'static str = "MBSFN-ResultToLog";
     }
@@ -14487,6 +14713,11 @@ pub mod s1_ap_ies {
     impl From<Vec<PLMNidentity>> for MDTPLMNList {
         fn from(value: Vec<PLMNidentity>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[PLMNidentity; N]> for MDTPLMNList {
+        fn from(value: [PLMNidentity; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for MDTPLMNList {
@@ -16738,6 +16969,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[PC5QoSFlowItem; N]> for PC5QoSFlowList {
+        fn from(value: [PC5QoSFlowItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for PC5QoSFlowList {
         const NAME: &'static str = "PC5QoSFlowList";
     }
@@ -16991,6 +17227,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[PLMNidentity; N]> for PLMNListforQMC {
+        fn from(value: [PLMNidentity; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for PLMNListforQMC {
         const NAME: &'static str = "PLMNListforQMC";
     }
@@ -17171,6 +17412,11 @@ pub mod s1_ap_ies {
     impl From<Vec<EUTRANCGI>> for PWSfailedECGIList {
         fn from(value: Vec<EUTRANCGI>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[EUTRANCGI; N]> for PWSfailedECGIList {
+        fn from(value: [EUTRANCGI; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for PWSfailedECGIList {
@@ -18310,6 +18556,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[RATRestrictionsItem<'a>; N]> for RATRestrictions<'a> {
+        fn from(value: [RATRestrictionsItem<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for RATRestrictions<'_> {
         const NAME: &'static str = "RAT-Restrictions";
     }
@@ -19132,6 +19383,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for RecommendedCellList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for RecommendedCellList<'_> {
         const NAME: &'static str = "RecommendedCellList";
     }
@@ -19294,6 +19550,11 @@ pub mod s1_ap_ies {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for RecommendedENBList<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for RecommendedENBList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for RecommendedENBList<'_> {
@@ -20465,6 +20726,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for SecondaryRATDataUsageReportList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for SecondaryRATDataUsageReportList<'_> {
         const NAME: &'static str = "SecondaryRATDataUsageReportList";
     }
@@ -20888,6 +21154,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[SensorMeasConfigNameItem; N]> for SensorMeasConfigNameList {
+        fn from(value: [SensorMeasConfigNameItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for SensorMeasConfigNameList {
         const NAME: &'static str = "SensorMeasConfigNameList";
     }
@@ -21121,6 +21392,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[ServedDCNsItem; N]> for ServedDCNs {
+        fn from(value: [ServedDCNsItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ServedDCNs {
         const NAME: &'static str = "ServedDCNs";
     }
@@ -21218,6 +21494,11 @@ pub mod s1_ap_ies {
     impl From<Vec<ServedGUMMEIsItem>> for ServedGUMMEIs {
         fn from(value: Vec<ServedGUMMEIsItem>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[ServedGUMMEIsItem; N]> for ServedGUMMEIs {
+        fn from(value: [ServedGUMMEIsItem; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ServedGUMMEIs {
@@ -21330,6 +21611,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[MMEGroupID; N]> for ServedGroupIDs {
+        fn from(value: [MMEGroupID; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ServedGroupIDs {
         const NAME: &'static str = "ServedGroupIDs";
     }
@@ -21368,6 +21654,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[MMECode; N]> for ServedMMECs {
+        fn from(value: [MMECode; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ServedMMECs {
         const NAME: &'static str = "ServedMMECs";
     }
@@ -21404,6 +21695,11 @@ pub mod s1_ap_ies {
     impl From<Vec<PLMNidentity>> for ServedPLMNs {
         fn from(value: Vec<PLMNidentity>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[PLMNidentity; N]> for ServedPLMNs {
+        fn from(value: [PLMNidentity; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ServedPLMNs {
@@ -22364,6 +22660,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[SupportedTAsItem; N]> for SupportedTAs {
+        fn from(value: [SupportedTAsItem; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for SupportedTAs {
         const NAME: &'static str = "SupportedTAs";
     }
@@ -22748,6 +23049,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[TAC; N]> for TACListInLTENTN {
+        fn from(value: [TAC; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for TACListInLTENTN {
         const NAME: &'static str = "TACList-In-LTE-NTN";
     }
@@ -22842,6 +23148,11 @@ pub mod s1_ap_ies {
     impl From<Vec<TAIBroadcastItem>> for TAIBroadcast {
         fn from(value: Vec<TAIBroadcastItem>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[TAIBroadcastItem; N]> for TAIBroadcast {
+        fn from(value: [TAIBroadcastItem; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for TAIBroadcast {
@@ -22939,6 +23250,11 @@ pub mod s1_ap_ies {
     impl From<Vec<TAICancelledItem>> for TAICancelled {
         fn from(value: Vec<TAICancelledItem>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[TAICancelledItem; N]> for TAICancelled {
+        fn from(value: [TAICancelledItem; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for TAICancelled {
@@ -23146,6 +23462,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[TAI; N]> for TAIListForRestart {
+        fn from(value: [TAI; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for TAIListForRestart {
         const NAME: &'static str = "TAIListForRestart";
     }
@@ -23182,6 +23503,11 @@ pub mod s1_ap_ies {
     impl From<Vec<TAI>> for TAIListforMDT {
         fn from(value: Vec<TAI>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[TAI; N]> for TAIListforMDT {
+        fn from(value: [TAI; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for TAIListforMDT {
@@ -23222,6 +23548,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[TAI; N]> for TAIListforQMC {
+        fn from(value: [TAI; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for TAIListforQMC {
         const NAME: &'static str = "TAIListforQMC";
     }
@@ -23258,6 +23589,11 @@ pub mod s1_ap_ies {
     impl From<Vec<TAI>> for TAIListforWarning {
         fn from(value: Vec<TAI>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[TAI; N]> for TAIListforWarning {
+        fn from(value: [TAI; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for TAIListforWarning {
@@ -23298,6 +23634,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<const N: usize> From<[TAC; N]> for TAListforMDT {
+        fn from(value: [TAC; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for TAListforMDT {
         const NAME: &'static str = "TAListforMDT";
     }
@@ -23334,6 +23675,11 @@ pub mod s1_ap_ies {
     impl From<Vec<TAC>> for TAListforQMC {
         fn from(value: Vec<TAC>) -> Self {
             Self(value)
+        }
+    }
+    impl<const N: usize> From<[TAC; N]> for TAListforQMC {
+        fn from(value: [TAC; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for TAListforQMC {
@@ -24816,6 +25162,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[LastVisitedCellItem<'a>; N]> for UEHistoryInformation<'a> {
+        fn from(value: [LastVisitedCellItem<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for UEHistoryInformation<'_> {
         const NAME: &'static str = "UE-HistoryInformation";
     }
@@ -26275,6 +26626,11 @@ pub mod s1_ap_ies {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[WLANName<'a>; N]> for WLANMeasConfigNameList<'a> {
+        fn from(value: [WLANName<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for WLANMeasConfigNameList<'_> {
         const NAME: &'static str = "WLANMeasConfigNameList";
     }
@@ -27524,6 +27880,11 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABAdmittedList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABAdmittedList<'_> {
         const NAME: &'static str = "E-RABAdmittedList";
     }
@@ -27814,6 +28175,11 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABFailedToResumeListResumeReq<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABFailedToResumeListResumeReq<'_> {
         const NAME: &'static str = "E-RABFailedToResumeListResumeReq";
     }
@@ -27862,6 +28228,11 @@ pub mod s1_ap_pdu_contents {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for ERABFailedToResumeListResumeRes<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABFailedToResumeListResumeRes<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ERABFailedToResumeListResumeRes<'_> {
@@ -27968,6 +28339,11 @@ pub mod s1_ap_pdu_contents {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for ERABFailedtoSetupListHOReqAck<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABFailedtoSetupListHOReqAck<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ERABFailedtoSetupListHOReqAck<'_> {
@@ -28223,6 +28599,11 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABModifyListBearerModConf<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABModifyListBearerModConf<'_> {
         const NAME: &'static str = "E-RABModifyListBearerModConf";
     }
@@ -28269,6 +28650,11 @@ pub mod s1_ap_pdu_contents {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for ERABModifyListBearerModRes<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABModifyListBearerModRes<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ERABModifyListBearerModRes<'_> {
@@ -28501,6 +28887,13 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]>
+        for ERABNotToBeModifiedListBearerModInd<'a>
+    {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABNotToBeModifiedListBearerModInd<'_> {
         const NAME: &'static str = "E-RABNotToBeModifiedListBearerModInd";
     }
@@ -28696,6 +29089,11 @@ pub mod s1_ap_pdu_contents {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for ERABReleaseListBearerRelComp<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABReleaseListBearerRelComp<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ERABReleaseListBearerRelComp<'_> {
@@ -28953,6 +29351,11 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABSetupListBearerSURes<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABSetupListBearerSURes<'_> {
         const NAME: &'static str = "E-RABSetupListBearerSURes";
     }
@@ -28999,6 +29402,11 @@ pub mod s1_ap_pdu_contents {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for ERABSetupListCtxtSURes<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABSetupListCtxtSURes<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ERABSetupListCtxtSURes<'_> {
@@ -29147,6 +29555,11 @@ pub mod s1_ap_pdu_contents {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for ERABSubjecttoDataForwardingList<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABSubjecttoDataForwardingList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ERABSubjecttoDataForwardingList<'_> {
@@ -29357,6 +29770,11 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABToBeModifiedListBearerModInd<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABToBeModifiedListBearerModInd<'_> {
         const NAME: &'static str = "E-RABToBeModifiedListBearerModInd";
     }
@@ -29405,6 +29823,11 @@ pub mod s1_ap_pdu_contents {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for ERABToBeModifiedListBearerModReq<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABToBeModifiedListBearerModReq<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ERABToBeModifiedListBearerModReq<'_> {
@@ -29741,6 +30164,11 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABToBeSetupListBearerSUReq<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABToBeSetupListBearerSUReq<'_> {
         const NAME: &'static str = "E-RABToBeSetupListBearerSUReq";
     }
@@ -29789,6 +30217,11 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABToBeSetupListCtxtSUReq<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABToBeSetupListCtxtSUReq<'_> {
         const NAME: &'static str = "E-RABToBeSetupListCtxtSUReq";
     }
@@ -29835,6 +30268,11 @@ pub mod s1_ap_pdu_contents {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for ERABToBeSetupListHOReq<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABToBeSetupListHOReq<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ERABToBeSetupListHOReq<'_> {
@@ -29963,6 +30401,11 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABToBeSwitchedDLList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABToBeSwitchedDLList<'_> {
         const NAME: &'static str = "E-RABToBeSwitchedDLList";
     }
@@ -30089,6 +30532,11 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABToBeSwitchedULList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for ERABToBeSwitchedULList<'_> {
         const NAME: &'static str = "E-RABToBeSwitchedULList";
     }
@@ -30203,6 +30651,11 @@ pub mod s1_ap_pdu_contents {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for ERABToBeUpdatedList<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for ERABToBeUpdatedList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for ERABToBeUpdatedList<'_> {
@@ -32687,6 +33140,13 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[AnonymousPrivateMessagePrivateIEs<'a>; N]>
+        for PrivateMessagePrivateIEs<'a>
+    {
+        fn from(value: [AnonymousPrivateMessagePrivateIEs<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for PrivateMessagePrivateIEs<'_> {
         const NAME: &'static str = "PrivateMessagePrivateIEs";
     }
@@ -33431,6 +33891,11 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]> for TAIList<'a> {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for TAIList<'_> {
         const NAME: &'static str = "TAIList";
     }
@@ -33576,6 +34041,13 @@ pub mod s1_ap_pdu_contents {
             Self(value)
         }
     }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]>
+        for UEAssociatedLogicalS1ConnectionListRes<'a>
+    {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
+        }
+    }
     impl AsnType for UEAssociatedLogicalS1ConnectionListRes<'_> {
         const NAME: &'static str = "UE-associatedLogicalS1-ConnectionListRes";
     }
@@ -33624,6 +34096,13 @@ pub mod s1_ap_pdu_contents {
     impl<'a> From<Vec<ProtocolIEField<'a>>> for UEAssociatedLogicalS1ConnectionListResAck<'a> {
         fn from(value: Vec<ProtocolIEField<'a>>) -> Self {
             Self(value)
+        }
+    }
+    impl<'a, const N: usize> From<[ProtocolIEField<'a>; N]>
+        for UEAssociatedLogicalS1ConnectionListResAck<'a>
+    {
+        fn from(value: [ProtocolIEField<'a>; N]) -> Self {
+            Self(value.into())
         }
     }
     impl AsnType for UEAssociatedLogicalS1ConnectionListResAck<'_> {

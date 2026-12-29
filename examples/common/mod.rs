@@ -4,12 +4,12 @@ use std::error::Error;
 use std::net::Ipv4Addr;
 
 use oxirush_s1ap::helpers::{eutran_cgi, global_enb_id};
-use oxirush_s1ap::identity::Plmn;
+use oxirush_s1ap::identity::{Gummei, Plmn};
 use oxirush_s1ap::s1ap::*;
 use oxirush_s1ap::{build_s1ap, encode};
 
 pub fn context_request(mme_ue_id: u32, enb_ue_id: u32) -> Result<S1APPDU<'static>, Box<dyn Error>> {
-    use oxirush_s1ap::helpers::{gummei, ue_security_capabilities};
+    use oxirush_s1ap::helpers::ue_security_capabilities;
 
     let network = Plmn::new("208", "93")?;
     let bit_rate = UEAggregateMaximumBitrate {
@@ -30,7 +30,7 @@ pub fn context_request(mme_ue_id: u32, enb_ue_id: u32) -> Result<S1APPDU<'static
         UESecurityCapabilities(ue_security_capabilities(&[0xe0, 0xe0])),
         SecurityKey([0; 32]),
         // Its MME
-        GUMMEI_ID(gummei(network, 1, 1)),
+        GUMMEI_ID(Gummei::new(network, 1, 1)),
     )?)
 }
 
@@ -51,7 +51,7 @@ pub fn handover_required(
     let to_target = SourceeNBToTargeteNBTransparentContainer::new(
         vec![1, 2],
         eutran_cgi(network, &target.enb_id, 1)?,
-        vec![last.into()],
+        [last.into()],
     );
 
     Ok(build_s1ap!(

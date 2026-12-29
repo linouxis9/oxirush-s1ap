@@ -115,11 +115,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The eNB: its identity, its name and the tracking area it serves
     let enb = global_enb_id(network, 0x12345, 20)?;
     let cell = eutran_cgi(network, &enb.enb_id, 1)?;
-    let area = SupportedTAsItem::new(1, vec![network.into()]);
+    let area = SupportedTAsItem::new(1, [network.into()]);
     let request = build_s1ap!(S1SetupRequest,
         Global_ENB_ID(enb),
         eNBname("enb-1"),
-        SupportedTAs(vec![area]),
+        SupportedTAs([area]),
         DefaultPagingDRX(PagingDRX::v128),
     )?;
 
@@ -132,14 +132,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     assert_eq!(received.to_string(), "S1SetupRequest (procedure 17, initiating message)");
     assert_eq!((name.as_deref(), areas.0.len()), (Some("enb-1"), 1));
-    let served = ServedGUMMEIsItem::new(
-        vec![network.into()],
-        vec![MMEGroupID::from(1)],
-        vec![MMECode::from(1)],
-    );
+    let served =
+        ServedGUMMEIsItem::new([network.into()], [MMEGroupID::from(1)], [MMECode::from(1)]);
     let response = build_s1ap!(S1SetupResponse,
         MMEname("mme-1"),
-        ServedGUMMEIs(vec![served]),
+        ServedGUMMEIs([served]),
         RelativeMMECapacity(255),
     )?;
     assert_eq!(response.to_string(), "S1SetupResponse (procedure 17, successful outcome)");

@@ -70,26 +70,23 @@ async fn enb(address: SocketAddr) -> Result<(), Box<dyn Error>> {
 
 fn setup_request() -> Result<S1APPDU<'static>, Box<dyn Error>> {
     let network = Plmn::new("208", "93")?;
-    let area = SupportedTAsItem::new(1, vec![network.into()]);
+    let area = SupportedTAsItem::new(1, [network.into()]);
     Ok(build_s1ap!(
         S1SetupRequest,
         Global_ENB_ID(global_enb_id(network, 0x12345, 20)?),
-        SupportedTAs(vec![area]),
+        SupportedTAs([area]),
         DefaultPagingDRX(PagingDRX::v128),
     )?)
 }
 
 fn setup_response() -> Result<S1APPDU<'static>, Box<dyn Error>> {
     let network = Plmn::new("208", "93")?;
-    let served = ServedGUMMEIsItem::new(
-        vec![network.into()],
-        vec![MMEGroupID::from(1)],
-        vec![MMECode::from(1)],
-    );
+    let served =
+        ServedGUMMEIsItem::new([network.into()], [MMEGroupID::from(1)], [MMECode::from(1)]);
     Ok(build_s1ap!(
         S1SetupResponse,
         MMEname("mme-1"),
-        ServedGUMMEIs(vec![served]),
+        ServedGUMMEIs([served]),
         RelativeMMECapacity(255),
     )?)
 }

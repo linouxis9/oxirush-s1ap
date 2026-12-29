@@ -28,7 +28,7 @@
 //! | [`Plmn`] | [`PLMNidentity`] | `Plmn::try_from` |
 //! | [`TaiEps`] | [`TAI`] | `TaiEps::try_from` |
 //! | [`STmsiEps`] | [`STMSI`] | `STmsiEps::from` |
-//! | [`GutiEps`] | [`GUMMEI`] | |
+//! | [`Gummei`] | [`GUMMEI`] | `Gummei::try_from` |
 //! | [`EpsBearerId`] | [`ERABID`] | `EpsBearerId::try_from` |
 //! | `u32` | [`GTPTEID`], [`MTMSI`] | `u32::from` |
 //! | `u16` | [`TAC`], [`MMEGroupID`] | `u16::from` |
@@ -39,7 +39,7 @@
 //! `13 00 14` in NAS.
 
 use oxirush_aper::{BitString, Bits};
-use oxirush_utils::identity::{self, EpsBearerId, GutiEps, Plmn, STmsiEps, TaiEps};
+use oxirush_utils::identity::{self, EpsBearerId, Gummei, Plmn, STmsiEps, TaiEps};
 
 use crate::s1ap::*;
 use crate::{Error, ErrorKind};
@@ -52,28 +52,6 @@ fn fits(what: &str, value: u64, bits: u32) -> Result<u64, Error> {
         ));
     }
     Ok(value)
-}
-
-/// Creates the identity of an MME (GUMMEI).
-///
-/// # Examples
-///
-/// ```
-/// use oxirush_s1ap::helpers::gummei;
-/// use oxirush_s1ap::identity::Plmn;
-///
-/// // MME Group 2 and MME Code 1, in PLMN 208-93
-/// let mme = gummei(Plmn::new("208", "93")?, 2, 1);
-/// assert_eq!((mme.mme_group_id.0, mme.mme_code.0), ([0x00, 0x02], [0x01]));
-/// # Ok::<(), oxirush_s1ap::Error>(())
-/// ```
-pub fn gummei(plmn_identity: impl Into<PLMNidentity>, mme_group_id: u16, mme_code: u8) -> GUMMEI {
-    GUMMEI {
-        plmn_identity: plmn_identity.into(),
-        mme_group_id: mme_group_id.into(),
-        mme_code: mme_code.into(),
-        ie_extensions: None,
-    }
 }
 
 /// Creates the identity of an eNB from its PLMN and its number.
@@ -255,10 +233,24 @@ impl From<STMSI> for STmsiEps {
     }
 }
 
-/// The MME that assigned the GUTI.
-impl From<GutiEps> for GUMMEI {
-    fn from(id: GutiEps) -> Self {
-        gummei(id.plmn(), id.mme_group_id(), id.mme_code())
+impl From<Gummei> for GUMMEI {
+    fn from(mme: Gummei) -> Self {
+        let (group, code) = (mme.mme_group_id(), mme.mme_code());
+        Self::new(mme.plmn(), group.into(), code.into())
+    }
+}
+
+/// Fails if the PLMN identity has a digit that is not decimal.
+impl TryFrom<GUMMEI> for Gummei {
+    type Error = identity::Error;
+
+    fn try_from(mme: GUMMEI) -> Result<Self, Self::Error> {
+        let plmn = Plmn::try_from(mme.plmn_identity)?;
+        Ok(Self::new(
+            plmn,
+            mme.mme_group_id.into(),
+            mme.mme_code.into(),
+        ))
     }
 }
 

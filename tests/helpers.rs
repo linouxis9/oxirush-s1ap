@@ -6,7 +6,7 @@
 use oxirush_s1ap::ErrorKind;
 use oxirush_s1ap::aper::{BitString, Bits};
 use oxirush_s1ap::helpers::*;
-use oxirush_s1ap::identity::{EpsBearerId, GutiEps, Plmn, STmsiEps, TaiEps};
+use oxirush_s1ap::identity::{EpsBearerId, Gummei, Plmn, STmsiEps, TaiEps};
 use oxirush_s1ap::s1ap::*;
 use oxirush_s1ap::{build_s1ap, ie};
 
@@ -59,9 +59,14 @@ fn an_identity_converts_to_the_value_of_s1ap() {
     let error = TaiEps::try_from(TAI::new(PLMNidentity(TBCDSTRING([0x02, 0xf8, 0xf9])), 1));
     assert_eq!(error.unwrap_err().member, "mnc");
 
-    let guti = GutiEps::new(network, 0x8001, 0xca, 0xdead_beef);
-    assert_eq!(GUMMEI::from(guti), gummei(network, 0x8001, 0xca));
-    let id = guti.s_tmsi();
+    let mme = Gummei::new(network, 0x8001, 0xca);
+    let written = GUMMEI::from(mme);
+    assert_eq!(written.plmn_identity.0.0, [0x13, 0x40, 0x01]);
+    assert_eq!(written.mme_group_id, MMEGroupID([0x80, 0x01]));
+    assert_eq!(written.mme_code, MMECode([0xca]));
+    assert_eq!(Gummei::try_from(written), Ok(mme));
+
+    let id = STmsiEps::new(0xca, 0xdead_beef);
     let written = STMSI::from(id);
     assert_eq!(written.mmec, MMECode([0xca]));
     assert_eq!(written.m_tmsi, MTMSI([0xde, 0xad, 0xbe, 0xef]));

@@ -40,13 +40,14 @@ oxirush-s1ap together.
 - Message documentation lists IE names and types.
 - `new()` of a struct takes its mandatory fields. Write `TAI::new(network, 1)` instead of a literal
   with `ie_extensions: None`, and `X { field: Some(value), ..X::new(mandatory) }` to set an optional
-  field. Two arguments that take the same values, such as two numbers, need their types, as in
+  field. A list takes an array, a `Vec` or its own type: `SupportedTAsItem::new(1, [network.into()])`.
+  Two arguments that take the same values, such as two numbers, need their types, as in
   `ERABID(6)` and `GTPTEID::from(9)`. A struct with two mandatory fields of one type, or with
   two plain numbers, has no `new()`.
 - `helpers::global_enb_id(plmn, id, length)` creates the identity of an eNB, and picks the kind of eNB ID by
   its length. Write it instead of a `GlobalENBID` with `ENBID::macroENB_ID(Bits::new(id, 20)?)`.
-- `TAI`, `STMSI` and `GUMMEI` convert from `TaiEps`, `STmsiEps` and `GutiEps` of `identity`, and the
-  first two back. An IE of `build_s1ap!` takes these types too.
+- `TAI`, `STMSI` and `GUMMEI` convert from `TaiEps`, `STmsiEps` and `Gummei` of `identity`, and
+  back. An IE of `build_s1ap!` takes these types too.
 - `ERABID` converts from the `EpsBearerId` of `identity`, and back with `try_from()`.
 - `GTPTEID` and `MTMSI` convert from and to `u32`, `TAC` and `MMEGroupID` from and to `u16`, and
   `MMECode` from and to `u8`. Write `GTPTEID::from(1)` instead of `GTPTEID([0, 0, 0, 1])`, and
@@ -67,6 +68,8 @@ oxirush-s1ap together.
 - `helpers` has no `plmn` and no `tai`. Write `Plmn::new("208", "93")?`, with the `Plmn` of `identity`,
   instead of `plmn("208", "93")?`, and `TAI::new(network, 1)` instead of `tai(network, [0, 1])`. The
   other helpers take a `Plmn` or a `PLMNidentity`.
+- `helpers` has no `gummei`. Write `Gummei::new(network, 1, 1).into()`, with the `Gummei` of
+  `identity`, instead of `gummei(network, 1, 1)`. An IE takes the `Gummei` itself.
 - The feature `inspect` is `tree`, and the module `inspect` is `paths`.
   Write `features = ["tree"]` and `paths::select`.
 - The functions of trees and paths return `tree::Error`. `kind()` says what is

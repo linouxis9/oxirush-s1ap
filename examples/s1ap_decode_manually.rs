@@ -9,9 +9,9 @@ fn main() -> Result<(), Error> {
     // The response has the name, the GUMMEIs and the capacity of the MME.
     let plmn_identity = PLMNidentity(TBCDSTRING([0x02, 0xF8, 0x39]));
     let served_gummeis = ServedGUMMEIs(vec![ServedGUMMEIsItem::new(
-        vec![plmn_identity],
-        vec![MMEGroupID([0x00, 0x01])],
-        vec![MMECode([0x01])],
+        [plmn_identity],
+        [MMEGroupID([0x00, 0x01])],
+        [MMECode([0x01])],
     )]);
 
     // An IE has a number, a criticality and the octets of its value.
